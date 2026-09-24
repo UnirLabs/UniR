@@ -22,13 +22,13 @@
 
 While tokenized stocks (Apple, Nvidia, Tesla) enable access to single equities on-chain, an investor holding $1,000 or $10,000 still faces analysis paralysis: what to buy and how to allocate. UniR turns proven investment methodologies (e.g. Equal-Weight US Market Leaders) into executable, 1-click index tokens directly on Stellar Soroban.
 
-Completion is verifiable through deployed Soroban smart contracts, automated test suites, and live Stellar Mainnet smoke tests ($5 \- $10 real capital) with verifiable Stellar Expert and SODAX Scan references.
+Completion is verifiable through deployed Soroban smart contracts, automated test suites, and end-to-end Stellar Testnet smoke tests with verifiable Stellar Expert references.
 
 # **3\. Problem Statement & Objective**
 
-| Problem Being Addressed | Investors face heavy friction: picking single stocks, calculating allocations, managing multiple trustlines, and executing separate swaps. Stellar lacks an index protocol that enables instant 1-click investment into a tokenized equity basket with automated on-chain NAV calculation and native trade execution. |
+| Problem Being Addressed | Tokenized stocks are actively expanding onto Stellar, highlighted by recent ecosystem milestones such as SODAX making 13 Robinhood tokenized stock assets (including AAPL, NVDA, TSLA, SPY) accessible across the network. However, as individual stock tokens enter the ecosystem, investors face heavy friction: picking single stocks, calculating portfolio allocations, managing multiple trustlines, and executing separate swaps. Stellar currently lacks an index protocol that enables instant 1-click investment into a tokenized equity basket with automated on-chain NAV calculation and native trade execution. |
 | :---- | :---- |
-| **Objective for this Instaward** | Within 30 days, build, deploy, and demonstrate the UniR technical MVP natively on Stellar across four functional areas: 1\. Core Vault & Instant Minting: 1-click USDC deposit pulling SAC and immediately minting SEP-41 index shares based on on-chain NAV calculation. 2\. Pyth Oracle Integration & Mock Pyth: On-chain NAV pricing adhering to Pyth Stellar consumer patterns, with a Mock Pyth oracle for tokenized equity price feeds. 3\. Direct SODAX Execution & Keeper: Direct contract call adapter to SODAX Stellar Asset Manager without hot wallets, and a NestJS Keeper dispatching swap intents. 4\. Next.js UI & Mainnet Smoke Tests: 1-click investor interface, Stellar Mainnet deployment, and live smoke tests ($5–$10 USDC) validating deposit, instant issuance, swap execution, and redemption on Stellar Mainnet. |
+| **Objective for this Instaward** | **1. How UniR Works (End-to-End Protocol Flow):**<br>**1-Click USDC Deposit** → **On-Chain NAV Pricing** (Pyth Oracle) → **Instant SEP-41 Index Minting** → **Automated Basket Execution** (SODAX via Keeper) → **Burn-to-Redeem**.<br>UniR packages fragmented tokenized stocks on Stellar into a non-custodial, 1-click buyable index strategy with instant share issuance and zero bridge risks.<br><br>**2. 30-Day Instaward Scope & System Roles:**<br>Deliver and demonstrate the complete technical MVP on Stellar across 4 functional layers:<br>• **Core Vault & Instant Minting (Soroban):** *Tokenization Layer* — Manages non-custodial USDC deposits, SEP-41 index share accounting, and instant mint/burn mechanisms.<br>• **Pyth Oracle & Mock Feeds:** *Valuation Engine* — Implements Pyth Stellar consumer patterns for real-time, manipulation-resistant on-chain basket NAV pricing.<br>• **SODAX Adapter & Mock Execution:** *Execution Layer* — Implements Mock SODAX contract for testnet to automate constituent swaps via SODAX Asset Manager interface.<br>• **Next.js UI & Testnet Smoke Tests:** *Validation & UX Layer* — Provides a 1-click investor interface and proves full end-to-end execution on Stellar Testnet with verifiable on-chain proof (Stellar Expert). |
 
 # **4\. Scope of Work (30-Day Deliverables)**
 
@@ -39,19 +39,19 @@ Completion is verifiable through deployed Soroban smart contracts, automated tes
 | Deliverable |
 | ----- |
 | **1\. Soroban Vault & Pyth Oracle Integration**  Implement Soroban smart contracts for the index lifecycle: 1-click deposit pulling USDC via SAC, instant SEP-41 Index Shares minting based on on-chain NAV, and redemption. Implement a Mock Pyth oracle contract (mirroring Pyth's Stellar consumer interface) to provide price feeds for tokenized equities (AAPL, NVDA, TSLA, SPY) and compute basket NAV directly on-chain during deposit.  **Why this matters:** Establishes non-custodial, instant share issuance powered by transparent on-chain oracle pricing without requiring users to wait for off-chain attestation. |
-| **2\. Direct SODAX Execution Adapter & Keeper Swap Dispatcher**  Implement direct contract call adapter to SODAX Stellar Asset Manager (transfer) via env.authorize\_as\_current\_contract with mock and live modes. Build a lightweight NestJS Keeper whose sole role is monitoring vault deposits and dispatching multi-leg swap intents to SODAX to purchase basket constituents.  **Why this matters:** Eliminates cross-chain bridge risks by routing trades directly into native Stellar liquidity while delegating swap dispatching to an automated keeper.  |
+| **2\. SODAX Execution Adapter & Keeper Swap Dispatcher**  Implement a Mock SODAX contract (mirroring SODAX Stellar Asset Manager interface) for testnet since SODAX lacks testnet support, alongside a direct contract call adapter (transfer via env.authorize\_as\_current\_contract). Build a lightweight NestJS Keeper whose sole role is monitoring vault deposits and dispatching multi-leg swap intents to purchase basket constituents.  **Why this matters:** Enables end-to-end testnet execution via Mock SODAX while eliminating cross-chain bridge risks and delegating execution to an automated keeper.  |
 | **3\. Next.js 1-Click Investor Application**  Build full-stack Next.js web application: Freighter wallet connection, Soroban RPC integration, real-time basket NAV and constituent breakdown visualizer, 1-click deposit modal with instant share minting, redemption interface, and swap intent execution tracking.  **Why this matters:** Delivers a seamless, transparent 1-click investor experience for acquiring and redeeming index tokens on Stellar.  |
-| **4\. Stellar Mainnet Deployment, Smoke Tests & Handover** Deploy Soroban vault, Mock Pyth oracle, and SODAX adapter to Stellar Mainnet. Execute live smoke tests with small real capital ($5–$10 USDC across AAPL, NVDA, TSLA, SPY) verifying 1-click deposit, instant share minting, SODAX swap dispatch, and redemption settlement. Collate Stellar Expert / SODAX Scan links, record Loom demo video (\< 5 mins), and publish documentation/runbook.  **Why this matters:** Verifies production feasibility and end-to-end index lifecycle on Stellar Mainnet with verifiable on-chain proof. |
-| **Out-of-Scope (Explicitly Not Included)** Production mainnet launch with large TVL; legal, compliance, broker-dealer, KYC/AML, tax, or securities licensing; third-party smart-contract audit; mobile app; fiat on/off-ramp; market making or liquidity guarantees. |
+| **4\. Stellar Testnet Deployment, Smoke Tests & Handover** Deploy Soroban vault, Mock Pyth oracle, and Mock SODAX adapter to Stellar Testnet. Execute end-to-end smoke tests verifying 1-click deposit, instant share minting, swap dispatch, and redemption settlement. Collate Stellar Expert testnet links, record Loom demo video (\< 5 mins), and publish documentation/runbook.  **Why this matters:** Verifies technical feasibility and the complete end-to-end index lifecycle on Stellar Testnet with verifiable on-chain proof. |
+| **Out-of-Scope (Explicitly Not Included)** Mainnet deployment or production launch with real TVL; legal, compliance, broker-dealer, KYC/AML, tax, or securities licensing; third-party smart-contract audit; mobile app; fiat on/off-ramp; market making or liquidity guarantees. |
 
 **4.2  Deliverable-Aligned Budget Request** 
 
 | Category | Amount | % | Description |
 | :---- | ----: | ----: | :---- |
 | **Soroban vault & Pyth oracle integration** | 1500 | 30% | Deliverable 1: Core vault, SEP-41 shares, instant minting, Mock Pyth oracle contract, on-chain NAV calculation, unit tests. |
-| **Direct SODAX execution adapter & keeper dispatcher** | 1250 | 25% | Deliverable 2: Direct AssetManager caller, mock/live execution adapters, NestJS Keeper swap intent dispatcher. |
+| **SODAX execution adapter & keeper dispatcher** | 1250 | 25% | Deliverable 2: Mock SODAX contract (testnet), execution adapter, NestJS Keeper swap intent dispatcher. |
 | **Next.js 1-click investor application** | 1250 | 25% | Deliverable 3: Next.js 1-click UI, Freighter wallet integration, basket & NAV visualizer, deposit/redeem modals, swap tracking. |
-| **Mainnet deployment, smoke test ($5-$10) & demo** | 1000 | 20% | Deliverable 4: Stellar Mainnet deployment, end-to-end smoke test ($5–$10 USDC), video demo, docs, and runbook. |
+| **Testnet deployment, smoke tests & demo** | 1000 | 20% | Deliverable 4: Stellar Testnet deployment, end-to-end smoke tests, video demo, docs, and runbook. |
 | **TOTAL** | **5000** | **100%** |  |
 
 # 
@@ -63,9 +63,9 @@ Completion is verifiable through deployed Soroban smart contracts, automated tes
 | Week | Planned Work & Expected Output |
 | :---- | :---- |
 | **Week 1** | **Soroban Core Vault & Mock Pyth Oracle Integration** Scaffold Next.js, NestJS, and Soroban repositories. Implement core vault contract primitives: 1-click USDC deposit via SAC, instant SEP-41 Index Shares minting, and redemption logic. Implement Mock Pyth oracle contract adhering to Pyth's Stellar consumer interface (`verify_update` / price reading) for tokenized equities (AAPL, NVDA, TSLA, SPY). Integrate on-chain basket NAV calculation into the deposit flow. **Output:** Core vault and Mock Pyth contracts with instant NAV-based minting passing unit and integration tests locally.  |
-| **Week 2** | **Direct SODAX Execution Adapter & Keeper Swap Dispatcher** Implement direct contract call adapter to SODAX Stellar Asset Manager (transfer) via env.authorize\_as\_current\_contract with mock and live modes. Build NestJS Keeper service focused on listening to on-chain deposit events and dispatching multi-leg swap intents to SODAX to purchase underlying basket assets. **Output:** SODAX execution adapter and Keeper swap dispatcher tested and verified against local/testnet environments.  |
+| **Week 2** | **Mock SODAX Contract & Execution Adapter** Implement Mock SODAX contract (mirroring SODAX Asset Manager) for testnet and direct contract call adapter (transfer via env.authorize\_as\_current\_contract). Build NestJS Keeper service focused on listening to on-chain deposit events and dispatching multi-leg swap intents to purchase underlying basket assets. **Output:** Mock SODAX contract, execution adapter, and Keeper swap dispatcher tested and verified on testnet.  |
 | **Week 3** | **Next.js 1-Click Investor Application** Build Next.js frontend with Freighter wallet connection and Soroban RPC integration. Implement 1-click investor interface: basket constituent breakdown, real-time NAV display, deposit modal with instant share minting confirmation, and redemption interface. Connect frontend to track Keeper swap execution status. **Output:** Functional Next.js web application interacting with deployed testnet contracts and Keeper service.  |
-| **Week 4** | **Stellar Mainnet Deployment, Smoke Tests & Handover** Deploy Soroban core vault, Mock Pyth oracle, and SODAX adapter to Stellar Mainnet. Execute end-to-end live smoke tests with small real capital ($5–$10 USDC across AAPL, NVDA, TSLA, SPY), verifying deposits, instant share minting via on-chain NAV, SODAX swap dispatch, and redemption. Collate Stellar Expert and SODAX Scan verification links, record Loom demo video (\< 5 mins), and publish documentation/runbook. **Output:** Deployed MVP on Stellar Mainnet, verified on-chain transactions, demo video, and final documentation.  |
+| **Week 4** | **Stellar Testnet Deployment, Smoke Tests & Handover** Deploy Soroban core vault, Mock Pyth oracle, and Mock SODAX adapter to Stellar Testnet. Execute end-to-end smoke tests verifying deposits, instant share minting via on-chain NAV, swap dispatch, and redemption. Collate Stellar Expert testnet verification links, record Loom demo video (\< 5 mins), and publish documentation/runbook. **Output:** Deployed MVP on Stellar Testnet, verified on-chain transactions, demo video, and final documentation.  |
 
 # **6\. Evidence of Completion (Required)**
 
@@ -76,10 +76,10 @@ Completion is verifiable through deployed Soroban smart contracts, automated tes
 | Deliverable | Evidence type | Description |
 | :---- | :---- | :---- |
 | **Soroban vault & Pyth oracle integration** | Source repository, contract IDs, automated test report | Reviewer can inspect core vault contracts, SEP-41 share accounting, Mock Pyth oracle contract, on-chain NAV calculation, and unit tests. |
-| **Direct SODAX execution adapter & keeper dispatcher** | Source repository, integration test logs, SDK references | Reviewer can inspect direct SODAX AssetManager invocation, mock/live execution adapters, and NestJS Keeper swap intent dispatcher logs. |
+| **SODAX execution adapter & keeper dispatcher** | Source repository, integration test logs, SDK references | Reviewer can inspect Mock SODAX contract (testnet), execution adapter, and NestJS Keeper swap intent dispatcher logs. |
 | **Next.js 1-click investor application** | Live UI URL / screenshots, recorded walkthrough | Reviewer can inspect Next.js 1-click UI, Freighter wallet connection, basket NAV breakdown, and deposit/redeem flows. |
-| **Mainnet deployment, smoke tests & handover** | Stellar Expert links, SODAX Scan links, demo video, runbook | Real on-chain proof: live $5–$10 USDC deposit, instant share issuance, SODAX swap dispatch, and redemption settlement; recorded video walkthrough (\< 5 mins). |
-| **Documentation and handover** | Architecture diagram, README/runbook, video walkthrough | Documentation explaining vault architecture, Mock Pyth oracle integration, SODAX execution adapter, deployed mainnet addresses, and demo video. |
+| **Testnet deployment, smoke tests & handover** | Stellar Expert testnet links, demo video, runbook | On-chain testnet proof: deposit, instant share issuance, swap dispatch, and redemption settlement; recorded video walkthrough (\< 5 mins). |
+| **Documentation and handover** | Architecture diagram, README/runbook, video walkthrough | Documentation explaining vault architecture, Mock Pyth & Mock SODAX integration, deployed testnet contract addresses, and demo video. |
 
 **6.2  Evidence Verification Checklist (Ambassador Use)**
 
@@ -133,15 +133,15 @@ Note: Focus on customer development
 | Deliverable  | Planned Activity   | Expected Outcome   |
 | :---- | :---- | :---- |
 | **Deliverable 1** | Interview 5 Soroban developers on vault safety, Mock Pyth oracle integration, and on-chain NAV calculation. | Validated contract architecture, NAV math precision, and oracle consumer patterns. |
-| **Deliverable 2** | Validate direct SODAX swap execution adapter and keeper swap dispatching with DeFi builders. | 15+ logged testnet transactions showing seamless swap intent execution. |
+| **Deliverable 2** | Validate Mock SODAX swap execution adapter and keeper swap dispatching with DeFi builders on testnet. | 15+ logged testnet transactions showing seamless swap intent execution. |
 | **Deliverable …** |  |  |
 
 **Detailed plan breakdown for this instaward** 
 
 | Timeline  | Planned Activity   | Expected Outcome   | Tied to Deliverable  |
 | :---- | :---- | :---- | :---- |
-| **Week 1-2** | Conduct technical review sessions with Vietnam Web3 community builders in HCMC to evaluate Soroban vault architecture, Mock Pyth oracle NAV pricing, and direct SODAX execution adapter. | Validated contract interfaces, confirmed NAV calculation accuracy, and tested swap dispatching on testnet. | Deliverable 1 & 2 |
-| **Week 3-4** | Test Next.js 1-click UI with beta users; execute live Mainnet smoke test ($5–$10 USDC) verifying deposit, instant minting, and redemption; conduct walkthrough reviews with 5 testers. | Verified on-chain transactions on Stellar Expert / SODAX Scan, completed demo video, and 5 user feedback logs. | Deliverable 3 & 4 |
+| **Week 1-2** | Conduct technical review sessions with Vietnam Web3 community builders in HCMC to evaluate Soroban vault architecture, Mock Pyth oracle NAV pricing, and Mock SODAX execution adapter. | Validated contract interfaces, confirmed NAV calculation accuracy, and tested swap dispatching on testnet. | Deliverable 1 & 2 |
+| **Week 3-4** | Test Next.js 1-click UI with beta users; execute Testnet smoke tests verifying deposit, instant minting, and redemption; conduct walkthrough reviews with 5 testers. | Verified on-chain transactions on Stellar Expert (testnet), completed demo video, and 5 user feedback logs. | Deliverable 3 & 4 |
 |  |  |  |  |
 
 # **8\. Next-Step Alignment**
