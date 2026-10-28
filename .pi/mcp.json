@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "stellar-raven": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote@latest",
+        "https://raven.stellar.buzz/mcp",
+        "--transport",
+        "http-only"
+      ]
+    }
+  }
+}
