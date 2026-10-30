@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Shell(git diff)",
+      "Shell(git status)",
+      "Shell(ls *)",
+      "Write(src/**)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(credentials/**)",
+      "Shell(rm -rf *)"
+    ]
+  }
+}

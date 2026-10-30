@@ -1,0 +1,19 @@
+{
+  "hooks": {},
+  "permissions": {
+    "deny": [
+      "Bash(rm -rf *)",
+      "Read(.env)",
+      "Read(credentials/**)"
+    ],
+    "allow": [
+      "Bash(git diff)",
+      "Bash(git status)",
+      "Bash(ls *)",
+      "Edit(src/**)"
+    ],
+    "ask": [
+      "Bash"
+    ]
+  }
+}

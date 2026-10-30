@@ -1,0 +1,18 @@
+# Rulesync-generated AI configuration
+/.agents/
+/.antigravity/settings.json
+/.claude/settings.json
+/.claude/skills/
+/.codex/config.toml
+/.codex/hooks.json
+/.codex/rules/
+/.cursor/cli.json
+/.cursor/hooks.json
+/.cursor/mcp.json
+/.cursor/rules/
+/.cursor/skills/
+/.mcp.json
+/.pi/extensions/rulesync-hooks.ts
+/.pi/skills/
+/AGENTS.md
+/CLAUDE.md

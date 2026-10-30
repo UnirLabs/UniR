@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "command(git diff)",
+      "command(git status)",
+      "command(ls *)",
+      "write_file(src/**)"
+    ],
+    "ask": [
+      "command"
+    ],
+    "deny": [
+      "command(rm -rf *)",
+      "read_file(.env)",
+      "read_file(credentials/**)"
+    ]
+  }
+}

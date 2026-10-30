@@ -1,0 +1,136 @@
+<h1 align="center">
+  NestJS Starter Boilerplate (v2)
+</h1>
+
+<p align="center">A robust <a href="http://nodejs.org" target="_blank">NestJS</a> modular monolith boilerplate tailored for modern backend development.</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/nestjs/docs.nestjs.com/refs/heads/master/src/assets/logo-small.svg" height="80" alt="Nest logo" />
+  <img src="https://avatars.githubusercontent.com/u/20165699" height="80" alt="TypeORM logo" />
+  <img src="https://www.postgresql.org/media/img/about/press/elephant.png" height="80" alt="PostgreSQL logo" />
+</p>
+
+## Description
+
+This template provides a production-ready foundation with NestJS, TypeScript, PostgreSQL, and TypeORM. It embraces a modular monolith architecture, ensuring consistency, high performance, and ease of scalability.
+
+## Architecture & Structure
+
+- **Modular Monolith**: Feature modules belong in `src/api/*` (combining controllers, services, DTOs, and entities).
+- **Shared Code**: Global and reusable components are located in `src/common`, `src/shared`, `src/constants`, and `src/utils`.
+- **Database**: Powered by PostgreSQL and TypeORM. All entities extend `AbstractEntity`.
+- **Generated Code**: Anything inside `src/generated/` is auto-generated—do not edit manually. Ensure regeneration when changes are needed.
+- **Path Aliases**: Pre-configured path aliases like `@/api/*`, `@/common/*`, `@/config/*`, and `@/database/*` are used instead of deep relative imports.
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js
+- **pnpm** (Required package manager. Do not use npm or yarn)
+- PostgreSQL running locally or via Docker
+
+### Installation
+
+```bash
+# Clone the repository
+git clone <repository-url>
+
+# Create environment variables file
+cp .env.example .env
+
+# Install dependencies strictly with pnpm
+pnpm install
+```
+
+### Running the App
+
+```bash
+# development watch mode
+pnpm start:dev
+
+# production mode
+pnpm start:prod
+```
+
+## Stellar wallet authentication
+
+Authentication uses the Stellar SEP-10 challenge transaction flow. The frontend connects a Stellar wallet with Stellar Wallets Kit, signs a short-lived challenge, and sends the signed XDR to this API. The account identity is the wallet's `G...` address.
+
+Configure these variables in `.env`:
+
+```env
+AUTH_STELLAR_SIGNING_SECRET=S...
+AUTH_STELLAR_NETWORK_PASSPHRASE=Test SDF Network ; September 2015
+AUTH_STELLAR_HOME_DOMAIN=localhost:3001
+AUTH_STELLAR_WEB_AUTH_DOMAIN=localhost:3000
+AUTH_STELLAR_CHALLENGE_TIMEOUT=300
+```
+
+Public endpoints:
+
+- `POST /v1/auth/stellar/challenge` with `{ "address": "G..." }`
+- `POST /v1/auth/stellar/login` with `{ "transaction": "<signed XDR>" }`
+
+The server stores challenge nonces in Redis and consumes each challenge once to prevent replay.
+
+## Database Management
+
+Always make sure PostgreSQL is running and credentials in `.env` are correct before executing migrations or tests.
+
+### Migrations
+
+**Important:** Do not generate migrations manually. Always use the CLI command provided.
+
+- **Generate Migration:**
+  ```bash
+  pnpm migration:generate src/database/migrations/name-of-migration
+  ```
+- **Run/Apply Migrations:**
+  ```bash
+  pnpm migration:up
+  ```
+- **Revert Migration:**
+  ```bash
+  pnpm migration:down
+  ```
+
+### Seeding
+
+- **Create Seed:** `pnpm seed:create`
+- **Run Seeds:** `pnpm seed:run`
+
+## Development Workflow
+
+- **Build & Type-Check:** Run `pnpm build` after modifying `.ts` files or adding packages.
+- **Linting & Formatting:**
+  - The project enforces two-space indent, single quotes, and semicolons via Prettier and ESLint.
+  - Run `pnpm lint` after making code changes.
+  - Import order is enforced: polyfills → node builtins → externals → internal alias → parent → sibling.
+
+## Core Guidelines & Quirks
+
+- **DTOs & Validation:** Always validate inputs using DTOs with `class-validator` & `class-transformer`. Use shared decorators in `@/decorators/field.decorators` where possible.
+- **Controllers & Services:** Keep controllers thin. All core business logic belongs in services. Rely on guards for AuthN/AuthZ instead of doing it in controllers.
+- **Enums:** Status and type columns are **int** backed by numeric enums (e.g., `UserStatus = 1, 2, 3`). Please do not switch to strings.
+- **Pagination:** For `GET` list endpoints, always default to **offset pagination** unless specified otherwise. Apply `PageOptionsDto` for requests and wrap results with `OffsetPaginatedDto`.
+
+## Repository Etiquette
+
+- Use **Conventional Commits** for commit messages (e.g., `feat(auth): add login endpoint`).
+- Work on scoped feature branches to keep `main` clean.
+- Avoid force pushes. Keep commits atomic and reviewable.
+
+## Built-in Features
+
+- [x] Fastify support
+- [x] Database Configuration (TypeORM + PostgreSQL)
+- [x] Migrations & Seeding (Typeorm Extension)
+- [x] Environment & Config Parsing (`@nestjs/config`)
+- [x] Stellar SEP-10 wallet authentication
+- [x] Authentication sessions with JWT access and refresh tokens
+- [x] Pagination (Offset & Cursor)
+- [x] i18n Translations (`nestjs-i18n`)
+- [x] Swagger Integration
+- [x] E2E and Unit Tests
+- [x] Dockerization & CI (GitHub Actions)
