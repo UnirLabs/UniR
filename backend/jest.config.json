@@ -3,8 +3,12 @@
   "rootDir": "src",
   "testRegex": ".*\\.spec\\.ts$",
   "transform": {
-    "^.+\\.(t|j)s$": "ts-jest"
+    "^.+\\.ts$": "ts-jest",
+    "^.+\\.m?js$": "<rootDir>/../test/jest-swc-transformer.cjs"
   },
+  "transformIgnorePatterns": [
+    "node_modules/(?!(?:\\.pnpm/(?:@exodus\\+bytes|@noble\\+ed25519|@noble\\+hashes|@stellar\\+js-xdr|eventsource|feaxios|smol-toml|uint8array-extras)@|@exodus/bytes|@noble/ed25519|@noble/hashes|@stellar/js-xdr|eventsource|feaxios|smol-toml|uint8array-extras))"
+  ],
   "collectCoverageFrom": ["**/*.(t|j)s", "!**/*.spec.(t|j)s"],
   "coveragePathIgnorePatterns": [
     "/node_modules/",

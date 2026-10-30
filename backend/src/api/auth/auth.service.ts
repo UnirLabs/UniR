@@ -1,9 +1,10 @@
 import { Uuid } from '@/common/types/common.type';
 import { Branded } from '@/common/types/types';
-import { AllConfigType } from '@/config/config.type';
+import type { AllConfigType } from '@/config/config.type';
 import { SYSTEM_USER_ID } from '@/constants/app.constant';
 import { CacheKey } from '@/constants/cache.constant';
 import { UserRole } from '@/constants/role.constant';
+import { StellarService } from '@/libs/stellar/stellar.service';
 import { createCacheKey } from '@/utils/cache.util';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
@@ -49,6 +50,7 @@ type SessionUser = Pick<UserEntity, 'id' | 'role'>;
 export class AuthService {
   constructor(
     private readonly configService: ConfigService<AllConfigType>,
+    private readonly stellarService: StellarService,
     private readonly jwtService: JwtService,
     @InjectDataSource()
     private readonly dataSource: DataSource,
@@ -272,10 +274,7 @@ export class AuthService {
 
   private getStellarConfig() {
     return {
-      networkPassphrase: this.configService.getOrThrow(
-        'auth.stellarNetworkPassphrase',
-        { infer: true },
-      ),
+      networkPassphrase: this.stellarService.networkPassphrase,
       homeDomain: this.configService.getOrThrow('auth.stellarHomeDomain', {
         infer: true,
       }),

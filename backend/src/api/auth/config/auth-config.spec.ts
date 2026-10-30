@@ -12,7 +12,6 @@ describe('AuthConfig', () => {
       AUTH_REFRESH_TOKEN_EXPIRES_IN: '365d',
       AUTH_STELLAR_SIGNING_SECRET:
         'SBDJYD35R4SYI2KPFCJPAQCFUK3XAKJ36EFPB3LL7XFAP2PFKUVGIPYH',
-      AUTH_STELLAR_NETWORK_PASSPHRASE: 'Test SDF Network ; September 2015',
       AUTH_STELLAR_HOME_DOMAIN: 'localhost:3001',
       AUTH_STELLAR_WEB_AUTH_DOMAIN: 'localhost:3000',
       AUTH_STELLAR_CHALLENGE_TIMEOUT: '300',
@@ -38,7 +37,6 @@ describe('AuthConfig', () => {
       refreshExpires: '365d',
       stellarSigningSecret:
         'SBDJYD35R4SYI2KPFCJPAQCFUK3XAKJ36EFPB3LL7XFAP2PFKUVGIPYH',
-      stellarNetworkPassphrase: 'Test SDF Network ; September 2015',
       stellarHomeDomain: 'localhost:3001',
       stellarWebAuthDomain: 'localhost:3000',
       stellarChallengeTimeout: 300,
@@ -51,7 +49,6 @@ describe('AuthConfig', () => {
     'AUTH_REFRESH_SECRET',
     'AUTH_REFRESH_TOKEN_EXPIRES_IN',
     'AUTH_STELLAR_SIGNING_SECRET',
-    'AUTH_STELLAR_NETWORK_PASSPHRASE',
     'AUTH_STELLAR_HOME_DOMAIN',
     'AUTH_STELLAR_WEB_AUTH_DOMAIN',
     'AUTH_STELLAR_CHALLENGE_TIMEOUT',

@@ -53,19 +53,19 @@ export const connectWallet = async (): Promise<string> => {
   return address;
 };
 
-export const signChallenge = async (
-  transaction: string,
+export const signTransaction = async (
+  xdr: string,
   networkPassphrase: string,
   address: string
 ): Promise<string> => {
   ensureInitialized();
-  const { signedTxXdr } = await StellarWalletsKit.signTransaction(transaction, {
+  const { signedTxXdr } = await StellarWalletsKit.signTransaction(xdr, {
     address,
     networkPassphrase
   });
 
   if (!signedTxXdr) {
-    throw new Error("The wallet did not return a signed challenge.");
+    throw new Error("The wallet did not return a signed transaction.");
   }
 
   return signedTxXdr;

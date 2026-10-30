@@ -6,7 +6,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { routes } from "@/config/routes";
 
-import { connectWallet, signChallenge } from "@/lib/stellar-wallet";
+import { connectWallet, signTransaction } from "@/lib/stellar-wallet";
 
 import { setAuthSession } from "@/stores/auth.store";
 
@@ -21,7 +21,7 @@ export const useWalletSignIn = () => {
     mutationFn: async () => {
       const address = await connectWallet();
       const challenge = await getStellarChallenge(address);
-      const signedTransaction = await signChallenge(
+      const signedTransaction = await signTransaction(
         challenge.transaction,
         challenge.networkPassphrase,
         address

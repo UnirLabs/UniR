@@ -60,6 +60,32 @@ NEXT_PUBLIC_API_URL=http://localhost:3000
 NEXT_PUBLIC_STELLAR_NETWORK=TESTNET
 ```
 
+## Stellar wallet readiness
+
+The shared wallet feature is available at `/dashboard/wallet`. After signing in with a Stellar wallet, it shows XLM and Circle testnet USDC balances, whether the account has an authorized USDC trustline, and links to Stellar Expert.
+
+For a fresh testnet wallet:
+
+1. Use **Fund with Friendbot** to create/fund the account.
+2. Use **Add USDC trustline** and approve the transaction in the wallet.
+3. Use the [Circle faucet](https://faucet.circle.com/) to receive testnet USDC.
+4. Refresh the wallet page to see the USDC balance.
+
+The reusable wallet hooks live in `src/features/wallet/`:
+
+```tsx
+const { data: network } = useStellarNetwork();
+const { data: account } = useAccountStatus(walletAddress);
+const addTrustline = useAddUsdcTrustline();
+const signAndSubmit = useSignAndSubmit();
+
+// Fetch an unsigned transaction, then let the connected wallet sign and submit it.
+const unsigned = await addTrustline.mutateAsync();
+await signAndSubmit.mutateAsync(unsigned);
+```
+
+`useSignAndSubmit` accepts `{ transaction, networkPassphrase }`, signs with the connected Stellar wallet, submits to `/v1/stellar/transactions`, shows a Stellar Expert link, and refreshes account readiness. Feature-specific flows such as UniR deposits or STEAI payments can reuse this layer without duplicating wallet or transaction handling.
+
 ## Getting Started
 
 To run this project locally, follow the steps below.

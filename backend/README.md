@@ -61,11 +61,13 @@ Configure these variables in `.env`:
 
 ```env
 AUTH_STELLAR_SIGNING_SECRET=S...
-AUTH_STELLAR_NETWORK_PASSPHRASE=Test SDF Network ; September 2015
+STELLAR_NETWORK_PASSPHRASE=Test SDF Network ; September 2015
 AUTH_STELLAR_HOME_DOMAIN=localhost:3001
 AUTH_STELLAR_WEB_AUTH_DOMAIN=localhost:3000
 AUTH_STELLAR_CHALLENGE_TIMEOUT=300
 ```
+
+`STELLAR_NETWORK_PASSPHRASE` is shared by authentication and the Stellar service; configure it once under the `STELLAR_*` settings below.
 
 Public endpoints:
 
@@ -73,6 +75,37 @@ Public endpoints:
 - `POST /v1/auth/stellar/login` with `{ "transaction": "<signed XDR>" }`
 
 The server stores challenge nonces in Redis and consumes each challenge once to prevent replay.
+
+## Stellar core and testnet USDC
+
+The shared Stellar module is available to both the API and background applications. Configure it in `.env`:
+
+```env
+STELLAR_NETWORK=TESTNET
+STELLAR_NETWORK_PASSPHRASE=Test SDF Network ; September 2015
+STELLAR_RPC_URL=https://soroban-testnet.stellar.org
+STELLAR_FRIENDBOT_URL=https://friendbot.stellar.org
+STELLAR_EXPLORER_URL=https://stellar.expert/explorer/testnet
+STELLAR_USDC_CODE=USDC
+STELLAR_USDC_ISSUER=GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5
+STELLAR_USDC_CONTRACT_ID=CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA
+```
+
+The default asset is Circle's Stellar testnet USDC with 7 decimals. Use the [Circle faucet](https://faucet.circle.com/) after adding the USDC trustline. The Stellar API exposes account readiness, trustline XDR creation, signed transaction submission, Friendbot funding, and Stellar Expert links under `/v1/stellar`.
+
+Reusable backend services:
+
+```ts
+import { StellarService } from '@/libs/stellar/stellar.service';
+import { StellarAccountService } from '@/api/stellar/stellar-account.service';
+
+// StellarService exposes rpc, networkPassphrase, usdcAsset, usdcContractId,
+// and explorerUrl.tx/account/contract helpers.
+const status = await stellarAccountService.getAccountStatus(walletAddress);
+await stellarAccountService.assertCanReceiveUsdc(payoutWalletAddress);
+```
+
+Use `StellarService` for shared network/asset configuration and `StellarAccountService` for wallet readiness checks; keep feature-specific payment or vault logic in its own API module.
 
 ## Database Management
 

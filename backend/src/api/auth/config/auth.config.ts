@@ -29,10 +29,6 @@ class EnvironmentVariablesValidator {
 
   @IsString()
   @IsNotEmpty()
-  AUTH_STELLAR_NETWORK_PASSPHRASE: string;
-
-  @IsString()
-  @IsNotEmpty()
   AUTH_STELLAR_HOME_DOMAIN: string;
 
   @IsString()
@@ -54,7 +50,6 @@ export default registerAs<AuthConfig>('auth', () => {
     refreshSecret: config.AUTH_REFRESH_SECRET,
     refreshExpires: config.AUTH_REFRESH_TOKEN_EXPIRES_IN,
     stellarSigningSecret: config.AUTH_STELLAR_SIGNING_SECRET,
-    stellarNetworkPassphrase: config.AUTH_STELLAR_NETWORK_PASSPHRASE,
     stellarHomeDomain: config.AUTH_STELLAR_HOME_DOMAIN,
     stellarWebAuthDomain: config.AUTH_STELLAR_WEB_AUTH_DOMAIN,
     stellarChallengeTimeout: config.AUTH_STELLAR_CHALLENGE_TIMEOUT,

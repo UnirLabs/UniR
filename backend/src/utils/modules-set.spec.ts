@@ -1,6 +1,7 @@
 import { ApiModule } from '@/api/api.module';
 import { BackgroundModule } from '@/background/background.module';
 import { AwsModule } from '@/libs/aws/aws.module';
+import { StellarModule } from '@/libs/stellar/stellar.module';
 import { BullModule } from '@nestjs/bullmq';
 import { CacheModule } from '@nestjs/cache-manager';
 import { type DynamicModule } from '@nestjs/common';
@@ -33,6 +34,7 @@ describe('modules-set', () => {
       TypeOrmModule,
       BullModule,
       CacheModule,
+      StellarModule,
       ApiModule,
       AwsModule,
     ]);
@@ -47,6 +49,7 @@ describe('modules-set', () => {
       TypeOrmModule,
       BullModule,
       CacheModule,
+      StellarModule,
       BackgroundModule,
       AwsModule,
     ]);

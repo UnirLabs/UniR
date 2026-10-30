@@ -3,9 +3,17 @@ import { AuthModule } from './auth/auth.module';
 import { HealthModule } from './health/health.module';
 import { HomeModule } from './home/home.module';
 import { PostModule } from './post/post.module';
+import { StellarModule } from './stellar/stellar.module';
 import { UserModule } from './user/user.module';
 
 @Module({
-  imports: [UserModule, HealthModule, AuthModule, HomeModule, PostModule],
+  imports: [
+    UserModule,
+    HealthModule,
+    AuthModule,
+    HomeModule,
+    PostModule,
+    StellarModule,
+  ],
 })
 export class ApiModule {}

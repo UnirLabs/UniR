@@ -209,6 +209,16 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         return 'User not found';
       case ErrorCode.E003:
         return 'Wallet address already exists';
+      case ErrorCode.STELLAR_ACCOUNT_NOT_FOUND:
+        return 'Stellar account not found';
+      case ErrorCode.STELLAR_TRUSTLINE_EXISTS:
+        return 'USDC trustline already exists';
+      case ErrorCode.STELLAR_TX_INVALID:
+        return 'Invalid Stellar transaction';
+      case ErrorCode.STELLAR_TX_FAILED:
+        return 'Stellar transaction failed';
+      case ErrorCode.STELLAR_FRIENDBOT_DISABLED:
+        return 'Stellar Friendbot is disabled';
       default:
         return 'An error occurred';
     }

@@ -7,6 +7,8 @@ import databaseConfig from '@/database/config/database.config';
 import { TypeOrmConfigService } from '@/database/typeorm-config.service';
 import { AwsModule } from '@/libs/aws/aws.module';
 import s3Config from '@/libs/aws/config/s3.config';
+import stellarConfig from '@/libs/stellar/config/stellar.config';
+import { StellarModule } from '@/libs/stellar/stellar.module';
 import redisConfig from '@/redis/config/redis.config';
 import { BullModule } from '@nestjs/bullmq';
 import { CacheModule } from '@nestjs/cache-manager';
@@ -24,7 +26,14 @@ type ModuleImport = ModuleImports[number];
 function createConfigModule(): ModuleImport {
   return ConfigModule.forRoot({
     isGlobal: true,
-    load: [appConfig, databaseConfig, redisConfig, authConfig, s3Config],
+    load: [
+      appConfig,
+      databaseConfig,
+      redisConfig,
+      authConfig,
+      s3Config,
+      stellarConfig,
+    ],
     envFilePath: ['.env'],
   });
 }
@@ -114,6 +123,7 @@ function createInfrastructureModules(): ModuleImports {
     createTypeOrmModule(),
     createBullModule(),
     createCacheModule(),
+    StellarModule,
   ];
 }
 

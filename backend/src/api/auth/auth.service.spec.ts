@@ -1,5 +1,6 @@
 import { Uuid } from '@/common/types/common.type';
 import { UserRole } from '@/constants/role.constant';
+import { StellarService } from '@/libs/stellar/stellar.service';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
@@ -26,7 +27,6 @@ const authConfig = {
   'auth.refreshSecret': 'refresh-secret',
   'auth.refreshExpires': '365d',
   'auth.stellarSigningSecret': serverKeypair.secret(),
-  'auth.stellarNetworkPassphrase': Networks.TESTNET,
   'auth.stellarHomeDomain': 'localhost:3001',
   'auth.stellarWebAuthDomain': 'localhost:3000',
   'auth.stellarChallengeTimeout': 300,
@@ -106,6 +106,12 @@ describe('AuthService', () => {
           provide: ConfigService,
           useValue: {
             getOrThrow: jest.fn((key: string) => authConfig[key]),
+          },
+        },
+        {
+          provide: StellarService,
+          useValue: {
+            networkPassphrase: Networks.TESTNET,
           },
         },
         {

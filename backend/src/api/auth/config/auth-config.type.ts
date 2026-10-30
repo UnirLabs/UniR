@@ -4,7 +4,6 @@ export type AuthConfig = {
   refreshSecret: string;
   refreshExpires: string;
   stellarSigningSecret: string;
-  stellarNetworkPassphrase: string;
   stellarHomeDomain: string;
   stellarWebAuthDomain: string;
   stellarChallengeTimeout: number;
