@@ -1,0 +1,339 @@
+{
+  "version": 1,
+  "network": "TESTNET",
+  "mockOracle": true,
+  "vault": "CDFBRYZCIFR6AHKKOACI6VWMULCBPEIMC6UAK6KJMQSV5N7AP5VEVXIW",
+  "investor": "GCZH5LHQCFV37ROQW7ASWFCPR3DUSTLVNSHSNUX7H7CLESFKOKZWCENN",
+  "issuer": "GAM6UMIDEHSUTJCBWOK5M6YDDTFTPA5IALVIOQDPON7CNPEHDLFXPBFQ",
+  "startedAt": "2026-10-31T16:36:36.477Z",
+  "status": "SUCCESS",
+  "negativeTests": [
+    {
+      "name": "older-per-feed",
+      "stage": "simulation-only",
+      "expectedCode": 9,
+      "actualCode": 9,
+      "stateUnchanged": true
+    },
+    {
+      "name": "stale-payload",
+      "stage": "simulation-only",
+      "expectedCode": 7,
+      "actualCode": 7,
+      "stateUnchanged": true
+    },
+    {
+      "name": "stale-per-feed",
+      "stage": "simulation-only",
+      "expectedCode": 7,
+      "actualCode": 7,
+      "stateUnchanged": true
+    },
+    {
+      "name": "insufficient-liquidity",
+      "stage": "simulation-only",
+      "expectedCode": 12,
+      "actualCode": 12,
+      "stateUnchanged": true
+    },
+    {
+      "name": "deposit-slippage",
+      "stage": "simulation-only",
+      "expectedCode": 11,
+      "actualCode": 11,
+      "stateUnchanged": true
+    },
+    {
+      "name": "deposit-rounding-over-1bp",
+      "stage": "simulation-only",
+      "expectedCode": 11,
+      "actualCode": 11,
+      "stateUnchanged": true
+    },
+    {
+      "name": "redeem-slippage",
+      "stage": "simulation-only",
+      "expectedCode": 11,
+      "actualCode": 11,
+      "stateUnchanged": true
+    }
+  ],
+  "assertionCount": 283,
+  "snapshots": {
+    "initial": {
+      "supply": "0",
+      "investorShares": "0",
+      "vaultUsdc": "0",
+      "investorUsdc": "409749000",
+      "stocks": [
+        {
+          "token": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+          "vault": "0",
+          "investor": "0",
+          "trustline": false
+        },
+        {
+          "token": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+          "vault": "0",
+          "investor": "0",
+          "trustline": false
+        },
+        {
+          "token": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+          "vault": "0",
+          "investor": "0",
+          "trustline": false
+        },
+        {
+          "token": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+          "vault": "0",
+          "investor": "0",
+          "trustline": false
+        }
+      ]
+    },
+    "first-deposit": {
+      "supply": "20000000",
+      "investorShares": "20000000",
+      "vaultUsdc": "20000000",
+      "investorUsdc": "389749000",
+      "stocks": [
+        {
+          "token": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+          "vault": "0",
+          "investor": "0",
+          "trustline": false
+        },
+        {
+          "token": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+          "vault": "0",
+          "investor": "0",
+          "trustline": false
+        },
+        {
+          "token": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+          "vault": "0",
+          "investor": "0",
+          "trustline": false
+        },
+        {
+          "token": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+          "vault": "0",
+          "investor": "0",
+          "trustline": false
+        }
+      ]
+    },
+    "stocks-minted": {
+      "supply": "20000000",
+      "investorShares": "20000000",
+      "vaultUsdc": "20000000",
+      "investorUsdc": "389749000",
+      "stocks": [
+        {
+          "token": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+          "vault": "50000",
+          "investor": "0",
+          "trustline": false
+        },
+        {
+          "token": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+          "vault": "50000",
+          "investor": "0",
+          "trustline": false
+        },
+        {
+          "token": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+          "vault": "50000",
+          "investor": "0",
+          "trustline": false
+        },
+        {
+          "token": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+          "vault": "50000",
+          "investor": "0",
+          "trustline": false
+        }
+      ]
+    },
+    "second-deposit": {
+      "supply": "25000000",
+      "investorShares": "25000000",
+      "vaultUsdc": "30000000",
+      "investorUsdc": "379749000",
+      "stocks": [
+        {
+          "token": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+          "vault": "50000",
+          "investor": "0",
+          "trustline": false
+        },
+        {
+          "token": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+          "vault": "50000",
+          "investor": "0",
+          "trustline": false
+        },
+        {
+          "token": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+          "vault": "50000",
+          "investor": "0",
+          "trustline": false
+        },
+        {
+          "token": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+          "vault": "50000",
+          "investor": "0",
+          "trustline": false
+        }
+      ]
+    },
+    "partial-redemption": {
+      "supply": "20000000",
+      "investorShares": "20000000",
+      "vaultUsdc": "20000001",
+      "investorUsdc": "389748999",
+      "stocks": [
+        {
+          "token": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+          "vault": "50000",
+          "investor": "0",
+          "trustline": false
+        },
+        {
+          "token": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+          "vault": "50000",
+          "investor": "0",
+          "trustline": false
+        },
+        {
+          "token": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+          "vault": "50000",
+          "investor": "0",
+          "trustline": false
+        },
+        {
+          "token": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+          "vault": "50000",
+          "investor": "0",
+          "trustline": false
+        }
+      ]
+    },
+    "final": {
+      "supply": "0",
+      "investorShares": "0",
+      "vaultUsdc": "1",
+      "investorUsdc": "409748999",
+      "stocks": [
+        {
+          "token": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+          "vault": "1",
+          "investor": "49999",
+          "trustline": true
+        },
+        {
+          "token": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+          "vault": "1",
+          "investor": "49999",
+          "trustline": true
+        },
+        {
+          "token": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+          "vault": "1",
+          "investor": "49999",
+          "trustline": true
+        },
+        {
+          "token": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+          "vault": "1",
+          "investor": "49999",
+          "trustline": true
+        }
+      ]
+    }
+  },
+  "transactions": {
+    "deposit-2-usdc": {
+      "hash": "1cd5bdd57007796ddbcec7f75ec49684ab5a05e935458a9588691b402ab24547",
+      "url": "https://stellar.expert/explorer/testnet/tx/1cd5bdd57007796ddbcec7f75ec49684ab5a05e935458a9588691b402ab24547",
+      "source": "GCZH5LHQCFV37ROQW7ASWFCPR3DUSTLVNSHSNUX7H7CLESFKOKZWCENN",
+      "status": "SUCCESS",
+      "sourceAccountAuth": 1,
+      "feeStroops": "172022",
+      "ledger": 5488195
+    },
+    "mint-AAPL": {
+      "hash": "dec43d11774ca1e3bd933c8ededa93e8ace5bc35bba7e7420afbdcbefcc4cf18",
+      "url": "https://stellar.expert/explorer/testnet/tx/dec43d11774ca1e3bd933c8ededa93e8ace5bc35bba7e7420afbdcbefcc4cf18",
+      "source": "GAM6UMIDEHSUTJCBWOK5M6YDDTFTPA5IALVIOQDPON7CNPEHDLFXPBFQ",
+      "status": "SUCCESS",
+      "sourceAccountAuth": 1,
+      "feeStroops": "118479",
+      "ledger": 5488198
+    },
+    "mint-NVDA": {
+      "hash": "1b67d889990879a999635c191ef2500871979571c7db316f4797fa2fff958a5f",
+      "url": "https://stellar.expert/explorer/testnet/tx/1b67d889990879a999635c191ef2500871979571c7db316f4797fa2fff958a5f",
+      "source": "GAM6UMIDEHSUTJCBWOK5M6YDDTFTPA5IALVIOQDPON7CNPEHDLFXPBFQ",
+      "status": "SUCCESS",
+      "sourceAccountAuth": 1,
+      "feeStroops": "118479",
+      "ledger": 5488199
+    },
+    "mint-TSLA": {
+      "hash": "9def22bb5e442161998c4fc2343a0321417e42bf379e43e489f2f9371dbd48c9",
+      "url": "https://stellar.expert/explorer/testnet/tx/9def22bb5e442161998c4fc2343a0321417e42bf379e43e489f2f9371dbd48c9",
+      "source": "GAM6UMIDEHSUTJCBWOK5M6YDDTFTPA5IALVIOQDPON7CNPEHDLFXPBFQ",
+      "status": "SUCCESS",
+      "sourceAccountAuth": 1,
+      "feeStroops": "118479",
+      "ledger": 5488200
+    },
+    "mint-SPY": {
+      "hash": "5efedcba612d5a135aa6bd3efde3ddbe5978e889d51335115c39e3967bebd3f3",
+      "url": "https://stellar.expert/explorer/testnet/tx/5efedcba612d5a135aa6bd3efde3ddbe5978e889d51335115c39e3967bebd3f3",
+      "source": "GAM6UMIDEHSUTJCBWOK5M6YDDTFTPA5IALVIOQDPON7CNPEHDLFXPBFQ",
+      "status": "SUCCESS",
+      "sourceAccountAuth": 1,
+      "feeStroops": "118467",
+      "ledger": 5488201
+    },
+    "deposit-1-usdc": {
+      "hash": "65699aee3f004d15f31a17b29686acec507d736d02b6ad45f0f1ae9e2c939437",
+      "url": "https://stellar.expert/explorer/testnet/tx/65699aee3f004d15f31a17b29686acec507d736d02b6ad45f0f1ae9e2c939437",
+      "source": "GCZH5LHQCFV37ROQW7ASWFCPR3DUSTLVNSHSNUX7H7CLESFKOKZWCENN",
+      "status": "SUCCESS",
+      "sourceAccountAuth": 1,
+      "feeStroops": "75610",
+      "ledger": 5488204
+    },
+    "redeem-partial-usdc": {
+      "hash": "d013765d9e8d8d5e7db0a39b79b2c96c66dea095a63ea5f6f0ba858bfde1f0b4",
+      "url": "https://stellar.expert/explorer/testnet/tx/d013765d9e8d8d5e7db0a39b79b2c96c66dea095a63ea5f6f0ba858bfde1f0b4",
+      "source": "GCZH5LHQCFV37ROQW7ASWFCPR3DUSTLVNSHSNUX7H7CLESFKOKZWCENN",
+      "status": "SUCCESS",
+      "sourceAccountAuth": 1,
+      "feeStroops": "19423",
+      "ledger": 5488228
+    },
+    "investor-stock-trustlines": {
+      "hash": "21832c120e66d55b9696c5ba3891be187cb203da143229bbbc4ab3449e95cc45",
+      "url": "https://stellar.expert/explorer/testnet/tx/21832c120e66d55b9696c5ba3891be187cb203da143229bbbc4ab3449e95cc45",
+      "source": "GCZH5LHQCFV37ROQW7ASWFCPR3DUSTLVNSHSNUX7H7CLESFKOKZWCENN",
+      "status": "SUCCESS",
+      "sourceAccountAuth": 0,
+      "feeStroops": "400",
+      "ledger": 5488231
+    },
+    "redeem-all-remaining-in-kind": {
+      "hash": "dc4bf37abcfe962b4e221c1bbda357409cd96a706bff9bb28a7bc914473b64ae",
+      "url": "https://stellar.expert/explorer/testnet/tx/dc4bf37abcfe962b4e221c1bbda357409cd96a706bff9bb28a7bc914473b64ae",
+      "source": "GCZH5LHQCFV37ROQW7ASWFCPR3DUSTLVNSHSNUX7H7CLESFKOKZWCENN",
+      "status": "SUCCESS",
+      "sourceAccountAuth": 1,
+      "feeStroops": "37300",
+      "ledger": 5488233
+    }
+  }
+}

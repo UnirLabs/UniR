@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "network": "TESTNET",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "runId": "90ab2828-b708-4c57-ac5b-355d9de719bb",
+  "createdAt": "2026-10-31T16:36:11.706Z",
+  "mockOracle": true,
+  "issuer": "GAM6UMIDEHSUTJCBWOK5M6YDDTFTPA5IALVIOQDPON7CNPEHDLFXPBFQ",
+  "usdcIssuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+  "wasmHashes": {
+    "mockPythLazer": "ffa7a71261849bae5ced853a209d80a5ccaf40f4e93fc8d168cef1cc5bdea53b",
+    "indexVault": "a24bd3ebc0fe7d4019b859417abc1f10186ccab7a7c017bd7705c6e70b70a447"
+  },
+  "contracts": {
+    "oracle": "CAHNIYOFQT7XM6IJTFJ4S5USMOWZNZW2C6G7PT4B7BPXGF7OJ6EAUR6P",
+    "vault": "CDFBRYZCIFR6AHKKOACI6VWMULCBPEIMC6UAK6KJMQSV5N7AP5VEVXIW",
+    "usdc": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+  },
+  "feeds": [
+    {
+      "code": "AAPL",
+      "feedId": 922,
+      "token": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+      "weightBps": 2500
+    },
+    {
+      "code": "NVDA",
+      "feedId": 1314,
+      "token": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+      "weightBps": 2500
+    },
+    {
+      "code": "TSLA",
+      "feedId": 1435,
+      "token": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+      "weightBps": 2500
+    },
+    {
+      "code": "SPY",
+      "feedId": 1398,
+      "token": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+      "weightBps": 2500
+    }
+  ],
+  "transactions": {
+    "upload-mockPythLazer": {
+      "hash": "776a30a2e04aad4aa444bb2215e798838dc8dc065dd522fcfe58681601f2b7a1",
+      "url": "https://stellar.expert/explorer/testnet/tx/776a30a2e04aad4aa444bb2215e798838dc8dc065dd522fcfe58681601f2b7a1",
+      "source": "GAM6UMIDEHSUTJCBWOK5M6YDDTFTPA5IALVIOQDPON7CNPEHDLFXPBFQ",
+      "status": "SUCCESS",
+      "sourceAccountAuth": 0,
+      "feeStroops": "3747911",
+      "ledger": 5488167,
+      "returnValueXdr": "AAAADQAAACD/p6cSYYSbrlzthTognYClzK9A9Ok/yNFozvHMW96lOw=="
+    },
+    "upload-indexVault": {
+      "hash": "abbf6a49273718f4b096c307c51f3a35e1931c424e688afc9d5e23c0e4aa5bcf",
+      "url": "https://stellar.expert/explorer/testnet/tx/abbf6a49273718f4b096c307c51f3a35e1931c424e688afc9d5e23c0e4aa5bcf",
+      "source": "GAM6UMIDEHSUTJCBWOK5M6YDDTFTPA5IALVIOQDPON7CNPEHDLFXPBFQ",
+      "status": "SUCCESS",
+      "sourceAccountAuth": 0,
+      "feeStroops": "23033981",
+      "ledger": 5488177,
+      "returnValueXdr": "AAAADQAAACCiS9PrwP59QBm4WUF6vB8QGGzKt6fAF713BcbnC3CkRw=="
+    },
+    "deploy-mock-oracle": {
+      "hash": "e71c48c863cc941c324d03e8c7b190b98c33b5a0ec6d59af34883baa491602c1",
+      "url": "https://stellar.expert/explorer/testnet/tx/e71c48c863cc941c324d03e8c7b190b98c33b5a0ec6d59af34883baa491602c1",
+      "source": "GAM6UMIDEHSUTJCBWOK5M6YDDTFTPA5IALVIOQDPON7CNPEHDLFXPBFQ",
+      "status": "SUCCESS",
+      "sourceAccountAuth": 1,
+      "feeStroops": "35576",
+      "ledger": 5488178,
+      "returnValueXdr": "AAAAEgAAAAEO1GHFhP92eQmZU8l2kmOtlubaF433z4H4X3MX7k+ICg=="
+    },
+    "deploy-sac-AAPL": {
+      "hash": "7a7004937451f3ee18f6044825168992260c419433ba3a2680dafd97b1c22197",
+      "url": "https://stellar.expert/explorer/testnet/tx/7a7004937451f3ee18f6044825168992260c419433ba3a2680dafd97b1c22197",
+      "source": "GAM6UMIDEHSUTJCBWOK5M6YDDTFTPA5IALVIOQDPON7CNPEHDLFXPBFQ",
+      "status": "SUCCESS",
+      "sourceAccountAuth": 0,
+      "feeStroops": "62471",
+      "ledger": 5488179,
+      "returnValueXdr": "AAAAEgAAAAHtFrJ/3RMJuAoi29IrsBh1hNYHIEHEIt7DwcA41oi1ng=="
+    },
+    "deploy-sac-NVDA": {
+      "hash": "af43c183ceb34e3d00af939a9b15a75407015ad9f72f04c31339c32315ca586e",
+      "url": "https://stellar.expert/explorer/testnet/tx/af43c183ceb34e3d00af939a9b15a75407015ad9f72f04c31339c32315ca586e",
+      "source": "GAM6UMIDEHSUTJCBWOK5M6YDDTFTPA5IALVIOQDPON7CNPEHDLFXPBFQ",
+      "status": "SUCCESS",
+      "sourceAccountAuth": 0,
+      "feeStroops": "62471",
+      "ledger": 5488181,
+      "returnValueXdr": "AAAAEgAAAAGVi9n58/yB4YYk9RDljlogL4v+VTaa/Sx1pPfwWMciUg=="
+    },
+    "deploy-sac-TSLA": {
+      "hash": "28ed5a8c2a99bcaf1fead59076bcff27ecad8e6e7663a41933548315ecaf214d",
+      "url": "https://stellar.expert/explorer/testnet/tx/28ed5a8c2a99bcaf1fead59076bcff27ecad8e6e7663a41933548315ecaf214d",
+      "source": "GAM6UMIDEHSUTJCBWOK5M6YDDTFTPA5IALVIOQDPON7CNPEHDLFXPBFQ",
+      "status": "SUCCESS",
+      "sourceAccountAuth": 0,
+      "feeStroops": "62471",
+      "ledger": 5488182,
+      "returnValueXdr": "AAAAEgAAAAGSi6f5p+2dOm6CEIIQwImioS8nOVBMFhneWXNPMl7nAw=="
+    },
+    "deploy-sac-SPY": {
+      "hash": "5dada660018b6e45b82ad83dcdaa62ea5e003ade3b3508237e400c58c424f10f",
+      "url": "https://stellar.expert/explorer/testnet/tx/5dada660018b6e45b82ad83dcdaa62ea5e003ade3b3508237e400c58c424f10f",
+      "source": "GAM6UMIDEHSUTJCBWOK5M6YDDTFTPA5IALVIOQDPON7CNPEHDLFXPBFQ",
+      "status": "SUCCESS",
+      "sourceAccountAuth": 0,
+      "feeStroops": "62021",
+      "ledger": 5488184,
+      "returnValueXdr": "AAAAEgAAAAG/IXxCHmqnkyWefR0Er8Z/f7o/tCUNvFxpM/iPgxxlpA=="
+    },
+    "deploy-index-vault": {
+      "hash": "dbdb31055acd6c938817e7bb867fa4c734da4d2232c53d31cba67971e9a40965",
+      "url": "https://stellar.expert/explorer/testnet/tx/dbdb31055acd6c938817e7bb867fa4c734da4d2232c53d31cba67971e9a40965",
+      "source": "GAM6UMIDEHSUTJCBWOK5M6YDDTFTPA5IALVIOQDPON7CNPEHDLFXPBFQ",
+      "status": "SUCCESS",
+      "sourceAccountAuth": 1,
+      "feeStroops": "139608",
+      "ledger": 5488186,
+      "returnValueXdr": "AAAAEgAAAAHKGOMiQWPgHUpwBI9WzKLEF5EMF6gFeUlkJV634H9qSg=="
+    }
+  }
+}
