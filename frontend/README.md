@@ -23,7 +23,7 @@ A production-ready **Next.js 16** boilerplate designed for scalability, performa
 - [Next Themes](https://github.com/pacocoursey/next-themes) for dynamic light/dark modes
 - [Lucide](https://lucide.dev) icons and [Sonner](https://sonner.emilkowal.ski) for notifications
 - [Google Analytics](https://analytics.google.com/) integration
-- [ESLint 9](https://eslint.org/), [Prettier 3](https://prettier.io/), [Husky](https://github.com/typicode/husky), [lint-staged](https://github.com/okonet/lint-staged), and [Knip](https://knip.dev) for code quality
+- [ESLint 9](https://eslint.org/), [Prettier 3](https://prettier.io/), root-managed [Husky](https://github.com/typicode/husky), root-managed [lint-staged](https://github.com/okonet/lint-staged), and [Knip](https://knip.dev) for code quality
 - SEO-ready with metadata, sitemap, and robots.txt generation
 - **Error Handling**: Built-in `error.tsx` and `global-error.tsx` with graceful degradation
 - **AI-ready**: `.cursor/rules` for LLM context and agent collaboration
@@ -92,18 +92,17 @@ To run this project locally, follow the steps below.
 
 ### Requirements
 
-- Node.js 22+ and pnpm
+- Node.js 24 and pnpm 12.16.1
 
 ### Installation
 
 ```bash
-git clone --depth=1 https://github.com/UnirLabs/UniR my-project
-cd my-project
+# From the UniR repository root
 pnpm install
-pnpm dev
+pnpm dev:frontend
 ```
 
-Open http://localhost:3000 in your browser.
+Open http://localhost:3001 in your browser. Workspace-wide setup and commands are documented in the root `README.md`.
 
 ### Environment Variables
 
@@ -214,37 +213,36 @@ The following naming conventions are recommended for the project.
 
 ### Development
 
-- `npm run dev`: starts the development server
-- `npm run build`: production build
-- `npm run start`: starts the production server
-- `npm run clean`: cleans the `.next` directory
+- `pnpm --filter @unir/frontend dev`: starts the development server
+- `pnpm --filter @unir/frontend build`: production build
+- `pnpm --filter @unir/frontend start`: starts the production server
+- `pnpm --filter @unir/frontend clean`: cleans the `.next` directory
 
 ### Code quality and validation
 
-- `npm run lint`: checks lint errors
-- `npm run lint:fix`: auto-fixes fixable lint issues and formats
-- `npm run lint:ci`: runs lint in CI mode (no warnings allowed) and checks formatting
-- `npm run format`: formats with Prettier
-- `npm run format:check`: checks formatting
-- `npm run typecheck`: verifies type safety
-- `npm run knip`: analyzes unused dependencies and files
+- `pnpm --filter @unir/frontend lint:ci`: runs lint in CI mode and checks formatting
+- `pnpm --filter @unir/frontend lint:fix`: auto-fixes lint issues and formats
+- `pnpm --filter @unir/frontend format`: formats with Prettier
+- `pnpm --filter @unir/frontend format:check`: checks formatting
+- `pnpm --filter @unir/frontend typecheck`: verifies type safety
+- `pnpm --filter @unir/frontend knip`: analyzes unused dependencies and files
 
 ### Git hooks
 
-- `npm run prepare`: sets up git hooks via Husky
+- `pnpm prepare` from the repository root sets up the shared git hooks via Husky
 
 ### Bundle Analyzer
 
 To analyze build outputs:
 
-- `npm run analyze`: analyzes bundle sizes and opens the report
+- `pnpm --filter @unir/frontend analyze`: analyzes bundle sizes and opens the report
 
 ### Conventional Commits
 
 This project enforces the Conventional Commits specification. All commit messages must follow the standard. You can use the interactive CLI:
 
 ```bash
-npm run commit
+pnpm commit
 ```
 
 Benefits include automatic release notes and semantic versioning based on commit types.

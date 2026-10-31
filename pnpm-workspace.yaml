@@ -1,0 +1,26 @@
+packages:
+  - backend
+  - frontend
+  - packages/*
+
+runtimeOnFail: warn
+
+catalog:
+  "@stellar/stellar-sdk": ^17.4.0
+  axios: ^1.13.0
+  typescript: ^5.9.3
+  eslint: ^9.39.2
+  prettier: ^3.8.1
+  "@types/node": ^24
+
+allowBuilds:
+  "@nestjs/core": false
+  "@scarf/scarf": false
+  "@reown/appkit": true
+  "@swc/core": true
+  bufferutil: true
+  secp256k1: true
+  sharp: false
+  unrs-resolver: false
+  utf-8-validate: true
+  msgpackr-extract: true

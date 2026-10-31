@@ -1,9 +1,0 @@
-packages:
-  - .
-allowBuilds:
-  "@reown/appkit": true
-  bufferutil: true
-  secp256k1: true
-  sharp: false
-  unrs-resolver: false
-  utf-8-validate: true

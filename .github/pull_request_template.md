@@ -4,6 +4,7 @@
 -->
 
 # Pull Request types
+
 <!-- Choose only something to come under. -->
 
 - 🐛 Bug Fix
@@ -21,9 +22,11 @@
 - 👾 Others
 
 # Description
+
 <!-- Write detailed explanations, URL of explanatory materials, Issue ticket, etc -->
 
 # Checklist
+
 <!-- Write review checklist for dev and reviewer -->
 
 - [ ] 1. Build successfully on local
@@ -38,7 +41,9 @@
 - [ ] 10. Update issue status and add PR link to the issue
 
 # Evidence
+
 (Screenshot or Video)
 
 # Discussion
+
 <!-- Write what you want to check, what you don't have to check, etc. -->

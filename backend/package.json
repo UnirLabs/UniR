@@ -1,5 +1,5 @@
 {
-  "name": "nestjs-boilerplate",
+  "name": "@unir/backend",
   "version": "0.0.1",
   "description": "NestJS Boilerplate, Typescript, Postgres, TypeORM",
   "author": "vndevteam",
@@ -7,6 +7,8 @@
   "license": "MIT",
   "scripts": {
     "build": "nest build",
+    "dev": "nest start --watch",
+    "typecheck": "tsc --noEmit",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
     "start:dev": "nest start --watch",
@@ -15,6 +17,7 @@
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
+    "lint:ci": "eslint \"{src,test}/**/*.ts\"",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
@@ -50,8 +53,8 @@
     "@nestjs/terminus": "^10.2.3",
     "@nestjs/throttler": "^6.5.0",
     "@nestjs/typeorm": "^10.0.2",
-    "@stellar/stellar-sdk": "^17.4.0",
-    "axios": "^1.7.7",
+    "@stellar/stellar-sdk": "catalog:",
+    "axios": "catalog:",
     "bullmq": "^5.23.0",
     "cache-manager": "^5.7.6",
     "cache-manager-ioredis-yet": "^2.1.2",
@@ -72,8 +75,6 @@
     "uuid": "^11.0.3"
   },
   "devDependencies": {
-    "@commitlint/cli": "^19.5.0",
-    "@commitlint/config-conventional": "^19.5.0",
     "@eslint/js": "^9.14.0",
     "@nestjs/cli": "^10.4.5",
     "@nestjs/schematics": "^10.2.3",
@@ -87,16 +88,15 @@
     "@types/jest": "^29.5.14",
     "@types/ms": "^0.7.34",
     "@types/multer": "^2.1.0",
-    "@types/node": "^22.8.7",
+    "@types/node": "catalog:",
     "@types/supertest": "^6.0.2",
     "@types/uuid": "^10.0.0",
     "env-cmd": "^10.1.0",
-    "eslint": "^9.14.0",
+    "eslint": "catalog:",
     "eslint-config-prettier": "^9.1.0",
     "eslint-plugin-prettier": "^5.2.1",
     "jest": "^29.7.0",
-    "lint-staged": "^15.2.10",
-    "prettier": "^3.3.3",
+    "prettier": "catalog:",
     "prettier-plugin-organize-imports": "^4.1.0",
     "source-map-support": "^0.5.21",
     "supertest": "^7.0.0",
@@ -104,8 +104,7 @@
     "ts-loader": "^9.5.1",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
-    "typescript": "^5.6.3",
+    "typescript": "catalog:",
     "typescript-eslint": "^8.12.2"
-  },
-  "packageManager": "pnpm@9.12.3+sha512.cce0f9de9c5a7c95bef944169cc5dfe8741abfb145078c0d508b868056848a87c81e626246cb60967cbd7fd29a6c062ef73ff840d96b3c86c40ac92cf4a813ee"
+  }
 }

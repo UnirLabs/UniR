@@ -26,8 +26,8 @@ This template provides a production-ready foundation with NestJS, TypeScript, Po
 
 ### Prerequisites
 
-- Node.js
-- **pnpm** (Required package manager. Do not use npm or yarn)
+- Node.js 24
+- **pnpm 12.16.1** (Required package manager. Do not use npm or yarn)
 - PostgreSQL running locally or via Docker
 
 ### Installation
@@ -37,9 +37,9 @@ This template provides a production-ready foundation with NestJS, TypeScript, Po
 git clone <repository-url>
 
 # Create environment variables file
-cp .env.example .env
+cp backend/.env.example backend/.env
 
-# Install dependencies strictly with pnpm
+# Install the workspace from the repository root
 pnpm install
 ```
 
@@ -47,10 +47,10 @@ pnpm install
 
 ```bash
 # development watch mode
-pnpm start:dev
+pnpm --filter @unir/backend start:dev
 
 # production mode
-pnpm start:prod
+pnpm --filter @unir/backend start:prod
 ```
 
 ## Stellar wallet authentication
@@ -117,28 +117,28 @@ Always make sure PostgreSQL is running and credentials in `.env` are correct bef
 
 - **Generate Migration:**
   ```bash
-  pnpm migration:generate src/database/migrations/name-of-migration
+  pnpm --filter @unir/backend migration:generate src/database/migrations/name-of-migration
   ```
 - **Run/Apply Migrations:**
   ```bash
-  pnpm migration:up
+  pnpm --filter @unir/backend migration:up
   ```
 - **Revert Migration:**
   ```bash
-  pnpm migration:down
+  pnpm --filter @unir/backend migration:down
   ```
 
 ### Seeding
 
-- **Create Seed:** `pnpm seed:create`
-- **Run Seeds:** `pnpm seed:run`
+- **Create Seed:** `pnpm --filter @unir/backend seed:create`
+- **Run Seeds:** `pnpm --filter @unir/backend seed:run`
 
 ## Development Workflow
 
-- **Build & Type-Check:** Run `pnpm build` after modifying `.ts` files or adding packages.
+- **Build & Type-Check:** From the repository root, run `pnpm --filter @unir/backend build` and `pnpm --filter @unir/backend typecheck` after modifying `.ts` files or adding packages.
 - **Linting & Formatting:**
   - The project enforces two-space indent, single quotes, and semicolons via Prettier and ESLint.
-  - Run `pnpm lint` after making code changes.
+  - Run `pnpm --filter @unir/backend lint:ci` after making code changes.
   - Import order is enforced: polyfills → node builtins → externals → internal alias → parent → sibling.
 
 ## Core Guidelines & Quirks
@@ -166,4 +166,4 @@ Always make sure PostgreSQL is running and credentials in `.env` are correct bef
 - [x] i18n Translations (`nestjs-i18n`)
 - [x] Swagger Integration
 - [x] E2E and Unit Tests
-- [x] Dockerization & CI (GitHub Actions)
+- [x] CI (GitHub Actions)

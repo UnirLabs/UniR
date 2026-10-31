@@ -1,0 +1,31 @@
+# Dependencies
+**/node_modules
+.pnpm-store
+
+# Build outputs
+**/dist
+**/.next
+**/out
+**/build
+**/coverage
+**/*.tsbuildinfo
+
+# Environment files
+.env*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS and editor files
+.DS_Store
+.idea
+*.swp
+
+# Local project state
+.unipi/
+
+# Runtime data
+**/docker-data

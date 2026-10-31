@@ -1,0 +1,42 @@
+{
+  "name": "unir",
+  "version": "0.0.0",
+  "private": true,
+  "description": "UniR monorepo",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "prepare": "husky",
+    "commit": "cz",
+    "dev": "pnpm --parallel --filter @unir/backend --filter @unir/frontend run dev",
+    "dev:backend": "pnpm --filter @unir/backend run dev",
+    "dev:frontend": "pnpm --filter @unir/frontend run dev",
+    "build": "pnpm -r run build",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "lint": "pnpm -r --if-present run lint:ci",
+    "test": "pnpm -r --if-present run test"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "24",
+      "onFail": "warn"
+    }
+  },
+  "config": {
+    "commitizen": {
+      "path": "@commitlint/cz-commitlint"
+    }
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^20.1.0",
+    "@commitlint/config-conventional": "^20.0.0",
+    "@commitlint/cz-commitlint": "^20.0.0",
+    "commitizen": "^4.3.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.2.6",
+    "prettier": "catalog:"
+  }
+}

@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check ${{ matrix.package }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [backend, frontend]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm and Node.js
+        uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          runtime: node@24
+          cache: true
+          install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --filter "@unir/${{ matrix.package }}..."
+
+      - name: Typecheck
+        run: pnpm --filter "@unir/${{ matrix.package }}" run typecheck
+
+      - name: Lint
+        run: pnpm --filter "@unir/${{ matrix.package }}" run lint:ci
+
+      - name: Test
+        run: pnpm --filter "@unir/${{ matrix.package }}" run --if-present test
+
+      - name: Build
+        env:
+          NEXT_PUBLIC_SITE_URL: http://localhost:3001
+          NEXT_PUBLIC_API_URL: http://localhost:3000
+        run: pnpm --filter "@unir/${{ matrix.package }}" run build
+
+  commitlint:
+    name: Commitlint
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install pnpm and Node.js
+        uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          runtime: node@24
+          cache: true
+          install: false
+
+      - name: Install root dependencies
+        run: pnpm install --frozen-lockfile --filter .
+
+      - name: Validate commit messages
+        run: pnpm exec commitlint --from "${{ github.event.pull_request.base.sha }}" --to HEAD
