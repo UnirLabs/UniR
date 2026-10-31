@@ -35,7 +35,9 @@
     "db:drop": "env-cmd ts-node ./node_modules/typeorm-extension/bin/cli.cjs db:drop",
     "seed:run": "env-cmd ts-node ./node_modules/typeorm-extension/bin/cli.cjs seed:run",
     "seed:create": "env-cmd ts-node ./node_modules/typeorm-extension/bin/cli.cjs seed:create",
-    "jwt:generate": "env-cmd ts-node src/scripts/helpers/generate-jwt.ts"
+    "jwt:generate": "env-cmd ts-node src/scripts/helpers/generate-jwt.ts",
+    "contracts:deploy:testnet": "env-cmd ts-node src/scripts/contracts/deploy-testnet.ts",
+    "contracts:e2e:testnet": "env-cmd ts-node src/scripts/contracts/e2e-testnet.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1010.0",

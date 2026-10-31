@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = ["mock-pyth-lazer", "index-vault", "integration-tests"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace.dependencies]
+soroban-sdk = "=26.1.0"
+pyth-lazer-stellar-sdk = "=0.4.0"
+stellar-tokens = "=0.7.3"
+unir-mock-pyth-lazer = { path = "mock-pyth-lazer" }
+unir-index-vault = { path = "index-vault" }
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true

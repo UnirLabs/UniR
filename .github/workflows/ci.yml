@@ -50,6 +50,69 @@ jobs:
           NEXT_PUBLIC_API_URL: http://localhost:3000
         run: pnpm --filter "@unir/${{ matrix.package }}" run build
 
+  contracts:
+    name: Soroban contracts (native + WASM)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: contracts
+    env:
+      CARGO_BUILD_JOBS: 2
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install 1.91.1 --profile minimal --component rustfmt --component clippy --target wasm32v1-none
+
+      - name: Cache Rust builds
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            contracts/target
+          key: ${{ runner.os }}-rust-1.91.1-stellar-28.1.0-${{ hashFiles('contracts/Cargo.lock') }}
+
+      - name: Install Stellar CLI 28.1.0 (verified release archive)
+        run: |
+          tmp="$(mktemp -d)"
+          curl --fail --location --retry 3 --max-time 120 \
+            https://github.com/stellar/stellar-cli/releases/download/v28.1.0/stellar-cli-28.1.0-x86_64-unknown-linux-gnu.tar.gz \
+            --output "$tmp/stellar.tar.gz"
+          echo "c1680deee94301d33ada7a17f98411e642a4248c727afbd2e43050d345746462  $tmp/stellar.tar.gz" | sha256sum --check
+          tar -xzf "$tmp/stellar.tar.gz" -C "$tmp"
+          mkdir -p "$HOME/.local/bin"
+          install "$tmp/stellar" "$HOME/.local/bin/stellar"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Format
+        run: cargo fmt --all --check
+
+      - name: Native tests
+        run: cargo test --workspace --locked
+
+      - name: Build WASM
+        run: stellar contract build --locked
+
+      - name: WASM size limits
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for name in ('unir_index_vault', 'unir_mock_pyth_lazer'):
+              p = Path(f'target/wasm32v1-none/release/{name}.wasm')
+              size = p.stat().st_size
+              assert 0 < size < 128 * 1024, f'{p}: invalid size {size}'
+              print(f'{p}: {size} bytes')
+          PY
+
+      - name: Clippy (including WASM clients)
+        run: cargo clippy --workspace --all-targets --features wasm-tests --locked -- -D warnings
+
+      - name: Integration tests with compiled WASM
+        run: cargo test --workspace --features wasm-tests --locked
+
   commitlint:
     name: Commitlint
     if: github.event_name == 'pull_request'

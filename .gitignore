@@ -9,6 +9,8 @@
 **/build
 **/coverage
 **/*.tsbuildinfo
+contracts/target/
+contracts/**/test_snapshots/
 
 # Environment files
 .env*

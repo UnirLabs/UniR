@@ -1,0 +1,13 @@
+[package]
+name = "unir-integration-tests"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[features]
+wasm-tests = []
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+unir-mock-pyth-lazer.workspace = true
+unir-index-vault.workspace = true

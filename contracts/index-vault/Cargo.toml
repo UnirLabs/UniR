@@ -1,0 +1,17 @@
+[package]
+name = "unir-index-vault"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["lib", "cdylib"]
+
+[dependencies]
+soroban-sdk.workspace = true
+pyth-lazer-stellar-sdk.workspace = true
+stellar-tokens.workspace = true
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+unir-mock-pyth-lazer.workspace = true
