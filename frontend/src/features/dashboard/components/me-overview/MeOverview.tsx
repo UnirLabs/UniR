@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 
+import { CircleUserRound } from "lucide-react";
+
 import { formatAddress } from "@/lib/format-address";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/ui";
@@ -18,7 +20,7 @@ export function MeOverview() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Me</CardTitle>
+          <CardTitle>Overview</CardTitle>
           <CardDescription>
             {error instanceof Error ? error.message : "An error occurred."}
           </CardDescription>
@@ -36,15 +38,25 @@ export function MeOverview() {
   return (
     <section className="space-y-6">
       <div className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Me</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Overview</h1>
         <p className="text-sm text-muted-foreground">Active user session information.</p>
       </div>
 
       <Card className="overflow-hidden">
         <CardHeader className="border-b bg-muted/40">
           <div className="flex flex-col gap-4 md:flex-row md:items-center">
-            <div className="relative size-20 rounded-full border">
-              <Image src={user.image} alt={displayName} className="object-cover" fill unoptimized />
+            <div className="relative flex size-20 items-center justify-center overflow-hidden rounded-full border">
+              {user.image ? (
+                <Image
+                  src={user.image}
+                  alt={displayName}
+                  className="object-cover"
+                  fill
+                  unoptimized
+                />
+              ) : (
+                <CircleUserRound className="size-10 text-muted-foreground" aria-hidden="true" />
+              )}
             </div>
             <div className="space-y-1">
               <CardTitle className="text-2xl">{displayName}</CardTitle>

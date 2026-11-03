@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import { useQuery } from "@tanstack/react-query";
 
@@ -17,6 +17,7 @@ export const useCurrentUser = () => {
   const hasLoggedOut = useAuthStore((state) => state.hasLoggedOut);
   const session = useAuthStore((state) => state.session);
   const router = useRouter();
+  const pathname = usePathname();
 
   const currentUserQuery = useQuery({
     queryKey: authKeys.currentUser(),
@@ -26,10 +27,16 @@ export const useCurrentUser = () => {
   });
 
   useEffect(() => {
-    if (currentUserQuery.isError && hasHydrated && !hasLoggedOut && !session) {
+    if (
+      pathname.startsWith("/dashboard") &&
+      currentUserQuery.isError &&
+      hasHydrated &&
+      !hasLoggedOut &&
+      !session
+    ) {
       router.replace(routes.signIn);
     }
-  }, [currentUserQuery.isError, hasHydrated, hasLoggedOut, router, session]);
+  }, [currentUserQuery.isError, hasHydrated, hasLoggedOut, pathname, router, session]);
 
   return currentUserQuery;
 };

@@ -20,9 +20,9 @@ import { UserMenu } from "@/features/auth";
 export const Header = () => {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 max-w-5xl items-center gap-3">
+      <div className="container flex h-16 max-w-6xl items-center gap-3">
         <Link href={routes.home} className="text-lg font-semibold tracking-tight">
-          Next.js Starter
+          UniR
         </Link>
         <nav
           aria-label="Primary navigation"
@@ -32,7 +32,10 @@ export const Header = () => {
             <Link href={routes.home}>Home</Link>
           </Button>
           <Button asChild variant="ghost">
-            <Link href={routes.features}>Features</Link>
+            <Link href={routes.howItWorks}>How it works</Link>
+          </Button>
+          <Button asChild variant="ghost">
+            <Link href={routes.vault}>Vault</Link>
           </Button>
         </nav>
         <div className="ml-auto flex items-center gap-2 md:ml-0">
@@ -59,7 +62,10 @@ export const Header = () => {
                   <Link href={routes.home}>Home</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href={routes.features}>Features</Link>
+                  <Link href={routes.howItWorks}>How it works</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href={routes.vault}>Vault</Link>
                 </DropdownMenuItem>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />

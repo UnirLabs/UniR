@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const authSessionStorageKey = "nextjs-starter.auth-session";
+const authSessionStorageKey = "unir.auth-session";
 
 export const AuthSessionSchema = z.object({
   userId: z.string().min(1),

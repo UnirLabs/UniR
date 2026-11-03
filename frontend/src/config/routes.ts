@@ -1,10 +1,7 @@
 export const routes = {
   home: "/",
-  features: "/#features",
+  howItWorks: "/#how-it-works",
+  vault: "/vault",
   signIn: "/sign-in",
-  dashboard: {
-    me: "/dashboard/me",
-    users: "/dashboard/users",
-    wallet: "/dashboard/wallet"
-  }
+  dashboard: { me: "/dashboard/me", wallet: "/dashboard/wallet" }
 } as const;

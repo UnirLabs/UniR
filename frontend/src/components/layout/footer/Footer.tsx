@@ -1,27 +1,23 @@
-import Image from "next/image";
 import Link from "next/link";
+
+import { siteConfig } from "@/config/site.config";
 
 export function Footer() {
   return (
-    <footer>
-      <div className="container">
-        <div className="flex items-center justify-center gap-2 py-10">
-          <span>Project by</span>
-
-          <figure className="flex items-center gap-2">
-            <Image src="/nice-avatar.png" alt="Omer Gulcicek Avatar" width={32} height={32} />
-            <figcaption>
-              <Link
-                href="https://github.com/UnirLabs"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-bold hover:underline"
-              >
-                Omer Gulcicek
-              </Link>
-            </figcaption>
-          </figure>
-        </div>
+    <footer className="border-t">
+      <div className="container flex max-w-6xl flex-wrap items-center justify-between gap-4 py-8 text-sm text-muted-foreground">
+        <p>
+          <span className="font-semibold text-foreground">UniR</span> · Stellar Testnet only · No
+          real funds
+        </p>
+        <Link
+          href={siteConfig.social.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-4"
+        >
+          GitHub ↗
+        </Link>
       </div>
     </footer>
   );

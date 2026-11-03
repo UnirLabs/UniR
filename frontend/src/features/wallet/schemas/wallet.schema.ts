@@ -2,9 +2,9 @@ import { z } from "zod";
 
 export const StellarAddressSchema = z.string().min(1);
 
-export const StellarNetworkSchema = z.enum(["TESTNET", "PUBLIC"]);
+const StellarNetworkSchema = z.enum(["TESTNET", "PUBLIC"]);
 
-export const StellarUsdcNetworkSchema = z.object({
+const StellarUsdcNetworkSchema = z.object({
   code: z.string().min(1),
   issuer: z.string().min(1),
   contractId: z.string().min(1),
@@ -19,12 +19,12 @@ export const StellarNetworkResponseSchema = z.object({
   friendbotEnabled: z.boolean()
 });
 
-export const StellarXlmStatusSchema = z.object({
+const StellarXlmStatusSchema = z.object({
   balance: z.string().min(1),
   minimumBalance: z.string().min(1)
 });
 
-export const StellarUsdcStatusSchema = z.object({
+const StellarUsdcStatusSchema = z.object({
   code: z.string().min(1),
   issuer: z.string().min(1),
   contractId: z.string().min(1),
@@ -70,12 +70,7 @@ export const SignAndSubmitInputSchema = z.object({
   networkPassphrase: z.string().min(1)
 });
 
-export type StellarAddress = z.infer<typeof StellarAddressSchema>;
-export type StellarNetwork = z.infer<typeof StellarNetworkSchema>;
-export type StellarUsdcNetwork = z.infer<typeof StellarUsdcNetworkSchema>;
 export type StellarNetworkResponse = z.infer<typeof StellarNetworkResponseSchema>;
-export type StellarXlmStatus = z.infer<typeof StellarXlmStatusSchema>;
-export type StellarUsdcStatus = z.infer<typeof StellarUsdcStatusSchema>;
 export type StellarAccountStatus = z.infer<typeof StellarAccountStatusSchema>;
 export type StellarTrustlineResponse = z.infer<typeof StellarTrustlineResponseSchema>;
 export type StellarFundAccountResponse = z.infer<typeof StellarFundAccountResponseSchema>;

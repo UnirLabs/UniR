@@ -4,13 +4,11 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { isDashboardRole } from "@/constants/user-role.constants";
 import { routes } from "@/config/routes";
 
 import { useAuthStore } from "@/stores/auth.store";
 
 import { Button } from "@/ui";
-import { useCurrentUser } from "@/features/auth/hooks/use-current-user";
 import { DashboardHeader } from "@/features/dashboard/components/dashboard-header/DashboardHeader";
 import { DashboardSidebar } from "@/features/dashboard/components/dashboard-sidebar/DashboardSidebar";
 
@@ -23,25 +21,14 @@ export function DashboardShell({
   const hasHydrated = useAuthStore((state) => state.hasHydrated);
   const hasLoggedOut = useAuthStore((state) => state.hasLoggedOut);
   const session = useAuthStore((state) => state.session);
-  const currentUserQuery = useCurrentUser();
-  const hasResolvedRole = currentUserQuery.isSuccess && !currentUserQuery.isFetching;
-  const isAuthorized =
-    hasResolvedRole &&
-    currentUserQuery.data !== undefined &&
-    isDashboardRole(currentUserQuery.data.role);
 
   useEffect(() => {
     if (hasHydrated && !hasLoggedOut && !session) {
       router.replace(routes.signIn);
-      return;
     }
+  }, [hasHydrated, hasLoggedOut, router, session]);
 
-    if (!hasLoggedOut && hasResolvedRole && !isAuthorized) {
-      router.replace(routes.home);
-    }
-  }, [hasHydrated, hasLoggedOut, hasResolvedRole, isAuthorized, router, session]);
-
-  if (!hasHydrated || (!hasLoggedOut && (!session || !isAuthorized))) {
+  if (!hasHydrated || (!hasLoggedOut && !session)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-muted/30">
         <div className="h-10 w-40 animate-pulse rounded-lg bg-muted" aria-hidden="true" />

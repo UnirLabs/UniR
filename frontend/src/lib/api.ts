@@ -9,7 +9,7 @@ import { clearAuthSession, setAuthSession, useAuthStore } from "@/stores/auth.st
 
 import { RefreshTokenResponseSchema } from "@/features/auth/schemas/auth.schema";
 
-export const api = axios.create({
+const api = axios.create({
   baseURL: env.NEXT_PUBLIC_API_URL,
   timeout: 10_000,
   headers: {
@@ -159,8 +159,3 @@ export const get = async <T>(url: string, config?: Cfg) => (await api.get<T>(url
 
 export const post = async <T, B = unknown>(url: string, body?: B, config?: Cfg) =>
   (await api.post<T>(url, body, config)).data;
-
-export const put = async <T, B = unknown>(url: string, body?: B, config?: Cfg) =>
-  (await api.put<T>(url, body, config)).data;
-
-export const del = async <T>(url: string, config?: Cfg) => (await api.delete<T>(url, config)).data;

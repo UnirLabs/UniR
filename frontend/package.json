@@ -1,11 +1,10 @@
 {
   "name": "@unir/frontend",
-  "version": "16.0.0",
+  "version": "0.1.0",
   "private": true,
-  "description": "Production-ready Next.js 16+ starter built with Tailwind CSS 4 and TypeScript.",
+  "description": "UniR investor demo for the Stellar Testnet index vault.",
   "author": {
-    "name": "UnirLabs",
-    "url": "https://github.com/UnirLabs"
+    "name": "Zen Nguyen"
   },
   "scripts": {
     "dev": "next dev --port 3001",
@@ -20,11 +19,11 @@
     "lint:fix": "eslint . --ext js,ts,tsx --fix --cache && prettier --write .",
     "lint:ci": "eslint . --ext js,ts,tsx --max-warnings=0 && prettier --check .",
     "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
     "@creit-tech/stellar-wallets-kit": "npm:@creit.tech/stellar-wallets-kit@^2.7.1",
-    "@hookform/resolvers": "^5.2.2",
     "@next/bundle-analyzer": "^16.0.1",
     "@next/third-parties": "^16.0.1",
     "@radix-ui/react-dropdown-menu": "^2.1.16",
@@ -36,7 +35,6 @@
     "@t3-oss/env-nextjs": "^0.13.8",
     "@tanstack/react-query": "^5.90.5",
     "@tanstack/react-query-devtools": "^5.90.2",
-    "@tanstack/react-table": "^8.21.3",
     "axios": "catalog:",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -46,7 +44,6 @@
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
     "react-hook-form": "^7.65.0",
-    "react-wrap-balancer": "^1.1.1",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.3.1",
     "webpack": "^5.102.1",
@@ -74,31 +71,5 @@
     "tw-animate-css": "^1.4.0",
     "typescript": "catalog:"
   },
-  "config": {
-    "commitizen": {
-      "path": "@commitlint/cz-commitlint"
-    }
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/UnirLabs/UniR.git"
-  },
-  "homepage": "https://github.com/UnirLabs/UniR",
-  "bugs": {
-    "url": "https://github.com/UnirLabs/UniR/issues"
-  },
-  "license": "MIT",
-  "keywords": [
-    "nextjs",
-    "nextjs16",
-    "boilerplate",
-    "starter",
-    "template",
-    "typescript",
-    "react",
-    "tailwindcss",
-    "shadcn",
-    "framework",
-    "nextjs-starter"
-  ]
+  "license": "MIT"
 }
