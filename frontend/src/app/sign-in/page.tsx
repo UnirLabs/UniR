@@ -15,7 +15,7 @@ export default function SignInPage() {
         href={routes.vault}
         className="text-sm text-muted-foreground underline underline-offset-4"
       >
-        Explore the public vault without signing in →
+        Browse the vault without signing in →
       </Link>
     </main>
   );

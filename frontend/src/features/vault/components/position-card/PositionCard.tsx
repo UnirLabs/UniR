@@ -22,9 +22,7 @@ export function PositionCard() {
     <Card>
       <CardHeader>
         <CardTitle>Your position</CardTitle>
-        <CardDescription>
-          Optional wallet view. The public vault does not require sign-in.
-        </CardDescription>
+        <CardDescription>Your uIDX share balance.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         {!session ? (
@@ -33,8 +31,7 @@ export function PositionCard() {
           </Button>
         ) : user.isError ? (
           <p role="alert" className="text-sm text-destructive">
-            Account unavailable. Check the backend or sign in again. Public vault reads remain
-            available.
+            Couldn&apos;t load your account. Try signing in again.
           </p>
         ) : !address ? (
           <p role="status">Loading your account…</p>
@@ -53,8 +50,7 @@ export function PositionCard() {
                   {formatUnits(balance.data.balance)} uIDX
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Last read: {new Date(balance.data.readAt).toISOString()} · Ledger{" "}
-                  {balance.data.ledger}
+                  Updated {new Date(balance.data.readAt).toLocaleTimeString()}
                 </p>
               </>
             ) : (
@@ -66,13 +62,10 @@ export function PositionCard() {
               disabled={balance.isFetching}
               onClick={() => void balance.refetch()}
             >
-              {balance.isFetching ? "Refreshing shares…" : "Refresh shares"}
+              {balance.isFetching ? "Refreshing…" : "Refresh"}
             </Button>
           </>
         )}
-        <p className="text-xs text-muted-foreground">
-          Deposit and redeem controls are planned for Week 3.
-        </p>
       </CardContent>
     </Card>
   );

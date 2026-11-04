@@ -29,7 +29,6 @@ const { getVaultConfig } = await import("../src/features/vault/api/get-vault-con
 const { getShareBalance } = await import("../src/features/vault/api/get-share-balance.api.ts");
 const { getVaultNav } = await import("../src/features/vault/api/get-vault-nav.api.ts");
 const { NavSchema } = await import("../src/features/vault/schemas/vault.schema.ts");
-const { week1Evidence } = await import("../src/features/vault/data/week1-evidence.ts");
 const json = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 
 const liveConfig = {
@@ -166,27 +165,13 @@ test("amounts retain tiny residuals and full i128 precision", () => {
   assert.throws(() => formatPrice(1n, 1.5), RangeError);
 });
 
-test("public config and evidence agree with committed contract reports", () => {
+test("public config agrees with committed deployment manifest", () => {
   const manifest = json("../../contracts/deployments/testnet.json");
-  const report = json("../../contracts/deployments/testnet-smoke.json");
   assert.equal(config.vault, manifest.contracts.vault);
   assert.equal(config.oracle, manifest.contracts.oracle);
   assert.equal(config.usdc, manifest.contracts.usdc);
   assert.equal(config.sourceAccount, manifest.issuer);
   assert.deepEqual(config.feeds, manifest.feeds);
-  assert.equal(week1Evidence.assertions, report.assertionCount);
-  assert.equal(week1Evidence.transactions, Object.keys(report.transactions).length);
-  assert.equal(week1Evidence.negativeSimulations, report.negativeTests.length);
-  const hashes = [
-    ...week1Evidence.milestones.flatMap((item) => item.proof.map((p) => p.hash)),
-    week1Evidence.trustlines
-  ];
-  assert.deepEqual(
-    hashes.sort(),
-    Object.values(report.transactions)
-      .map((tx) => tx.hash)
-      .sort()
-  );
 });
 
 test("config and NAV are unsigned simulated reads; balances preserve zero and large values", async () => {
@@ -202,13 +187,13 @@ test("wrong RPC network fails before any simulation", async () => {
   rpc.Server.prototype.getNetwork.mock.mockImplementation(async () => ({
     passphrase: "Public Global Stellar Network ; September 2015"
   }));
-  await assert.rejects(() => simulateRead(config.vault, "config"), /network mismatch/);
+  await assert.rejects(() => simulateRead(config.vault, "config"), /network mismatch/i);
   assert.equal(simulate.mock.callCount(), 0);
 });
 
 test("changed oracle or basket prevents mock NAV from being used", async () => {
   const simulate = stubReads({ config: { ...liveConfig, oracle: config.usdc } });
-  await assert.rejects(getVaultNav, /differs from the reviewed deployment/);
+  await assert.rejects(getVaultNav, /differs from the expected deployment/);
   assert.equal(simulate.mock.callCount(), 2);
   simulate.mock.mockImplementation(async (tx) =>
     success(
@@ -225,7 +210,7 @@ test("RPC errors, absent values and restoration requests never return fake NAV",
   for (const [response, expected] of [
     [{ error: "Error(Contract, #7)" }, /stale/],
     [{ error: "Error(Storage, MissingValue)" }, /unavailable or archived/],
-    [{ transactionData: {}, latestLedger: 123 }, /no simulation value/],
+    [{ transactionData: {}, latestLedger: 123 }, /no data returned/i],
     [{ ...success(0n), restorePreamble: { transactionData: {} } }, /restoration/]
   ]) {
     simulate.mock.mockImplementation(async () => response);

@@ -23,7 +23,7 @@ const navigationItems = [
   {
     href: routes.dashboard.wallet,
     icon: Wallet,
-    label: "wallet"
+    label: "Wallet"
   }
 ] as const;
 

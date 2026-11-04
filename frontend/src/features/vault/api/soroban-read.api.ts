@@ -18,12 +18,12 @@ const server = new rpc.Server(env.NEXT_PUBLIC_STELLAR_RPC_URL, { timeout: 15000 
 /** Simulation only. This module has no signer, send, restore or prepare path. */
 export async function simulateRead(contractId: string, method: string, args: xdr.ScVal[] = []) {
   if (env.NEXT_PUBLIC_STELLAR_NETWORK !== "TESTNET") {
-    throw new Error("Live Week 1 reads are disabled outside TESTNET.");
+    throw new Error("Vault data is only available on Stellar Testnet.");
   }
   try {
     const network = await server.getNetwork();
     if (network.passphrase !== contractsConfig.networkPassphrase) {
-      throw new Error("RPC network mismatch: the Week 1 deployment requires Stellar Testnet.");
+      throw new Error("Network mismatch: the vault is deployed on Stellar Testnet.");
     }
     const transaction = new TransactionBuilder(new Account(contractsConfig.sourceAccount, "0"), {
       fee: BASE_FEE,
@@ -36,11 +36,11 @@ export async function simulateRead(contractId: string, method: string, args: xdr
     if (rpc.Api.isSimulationError(result)) throw new Error(result.error);
     if (rpc.Api.isSimulationRestore(result)) {
       throw new Error(
-        "The deployment needs restoration. This read-only demo cannot restore it; contact the operator."
+        "Vault data needs restoration and is temporarily unavailable. Please try again later."
       );
     }
     if (!rpc.Api.isSimulationSuccess(result) || !result.result) {
-      throw new Error("RPC returned no simulation value. Retry or verify the testnet deployment.");
+      throw new Error("No data returned. Please try again.");
     }
     return {
       value: scValToNative(result.result.retval) as unknown,

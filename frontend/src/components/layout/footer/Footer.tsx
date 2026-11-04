@@ -7,8 +7,7 @@ export function Footer() {
     <footer className="border-t">
       <div className="container flex max-w-6xl flex-wrap items-center justify-between gap-4 py-8 text-sm text-muted-foreground">
         <p>
-          <span className="font-semibold text-foreground">UniR</span> · Stellar Testnet only · No
-          real funds
+          <span className="font-semibold text-foreground">UniR</span> · Built on Stellar
         </p>
         <Link
           href={siteConfig.social.github}

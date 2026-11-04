@@ -4,7 +4,7 @@ import { Menu } from "lucide-react";
 
 import { routes } from "@/config/routes";
 
-import { ThemeSwitcher } from "@/components/shared";
+import { NetworkBadge, ThemeSwitcher } from "@/components/shared";
 import {
   Button,
   DropdownMenu,
@@ -24,6 +24,7 @@ export const Header = () => {
         <Link href={routes.home} className="text-lg font-semibold tracking-tight">
           UniR
         </Link>
+        <NetworkBadge />
         <nav
           aria-label="Primary navigation"
           className="hidden items-center gap-1 md:ml-auto md:flex"

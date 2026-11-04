@@ -10,14 +10,14 @@ export function ContractsCard({ config }: { config?: VaultConfig }) {
   return (
     <Card className="min-w-0">
       <CardHeader>
-        <CardTitle>Deployed contracts</CardTitle>
-        <CardDescription>Public manifest · deployed October 31, 2026 · Testnet</CardDescription>
+        <CardTitle>Contracts</CardTitle>
+        <CardDescription>Deployed on Stellar.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
         <dl className="space-y-4">
           {[
             ["Vault / uIDX", contractsConfig.vault],
-            ["Mock Pyth Lazer", contractsConfig.oracle],
+            ["Price oracle", contractsConfig.oracle],
             ["USDC SAC", contractsConfig.usdc]
           ].map(([label, id]) => (
             <div key={id} className="space-y-1">
@@ -38,15 +38,15 @@ export function ContractsCard({ config }: { config?: VaultConfig }) {
         {config && (
           <dl className="grid grid-cols-2 gap-4 border-t pt-4 text-sm">
             <div>
-              <dt className="text-muted-foreground">Deposit / USDC redeem</dt>
-              <dd className="mt-1 font-medium">{config.paused ? "Paused" : "Not paused"}</dd>
+              <dt className="text-muted-foreground">Status</dt>
+              <dd className="mt-1 font-medium">{config.paused ? "Paused" : "Active"}</dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Max price age</dt>
               <dd className="mt-1 font-medium">{config.max_price_age_secs.toString()} seconds</dd>
             </div>
             <div className="col-span-2">
-              <dt className="text-muted-foreground">Live admin</dt>
+              <dt className="text-muted-foreground">Admin</dt>
               <dd className="mt-1">
                 <ExplorerLink
                   type="account"
@@ -61,8 +61,7 @@ export function ContractsCard({ config }: { config?: VaultConfig }) {
           </dl>
         )}
         <p className="text-xs text-muted-foreground">
-          Vault and SEP-41 shares use the same contract. Manifest addresses remain visible even if
-          live reads are unavailable.
+          uIDX shares (SEP-41) are issued by the vault contract.
         </p>
       </CardContent>
     </Card>

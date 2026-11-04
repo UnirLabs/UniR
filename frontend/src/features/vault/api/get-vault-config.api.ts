@@ -11,9 +11,7 @@ export async function getVaultConfig() {
   const config = VaultConfigSchema.parse(configRead.value);
   const constituents = ConstituentsSchema.parse(basketRead.value);
   if (config.oracle !== contractsConfig.oracle || config.usdc !== contractsConfig.usdc) {
-    throw new Error(
-      "The live oracle or USDC contract differs from the reviewed deployment. Verify the manifest before using mock prices."
-    );
+    throw new Error("The vault configuration differs from the expected deployment.");
   }
   if (
     constituents.length !== contractsConfig.feeds.length ||
@@ -24,7 +22,7 @@ export async function getVaultConfig() {
         )
     )
   ) {
-    throw new Error("The live basket differs from the reviewed Week 1 deployment.");
+    throw new Error("The vault configuration differs from the expected deployment.");
   }
   return {
     config,

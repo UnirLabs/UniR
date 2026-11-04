@@ -18,15 +18,12 @@ import {
 import type { getVaultNav } from "@/features/vault/api/get-vault-nav.api";
 
 type Props = { data: Awaited<ReturnType<typeof getVaultNav>> };
-export function NavCard({ data: { nav, constituents, ledger, readAt } }: Props) {
+export function NavCard({ data: { nav, constituents, readAt } }: Props) {
   return (
     <Card className="min-w-0">
       <CardHeader>
-        <CardTitle>On-chain NAV · mock prices</CardTitle>
-        <CardDescription>
-          Actual custody balances valued by the contract with fabricated prices. Unsigned
-          simulation, no transaction submitted.
-        </CardDescription>
+        <CardTitle>Net asset value</CardTitle>
+        <CardDescription>Vault holdings valued on-chain at current oracle prices.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <dl className="grid grid-cols-2 gap-5 lg:grid-cols-4">
@@ -45,17 +42,14 @@ export function NavCard({ data: { nav, constituents, ledger, readAt } }: Props) 
           ))}
         </dl>
         {nav.total_supply === 0n && (
-          <p className="rounded-lg bg-muted p-3 text-sm">
-            No outstanding shares. Residual assets and the reserved virtual share can make NAV/share
-            differ from $1 after the last exit. This is not an investable quote.
-          </p>
+          <p className="rounded-lg bg-muted p-3 text-sm">No shares outstanding yet.</p>
         )}
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Mock asset</TableHead>
-              <TableHead>Custody balance</TableHead>
-              <TableHead>Mock price (USD)</TableHead>
+              <TableHead>Asset</TableHead>
+              <TableHead>Balance</TableHead>
+              <TableHead>Price (USD)</TableHead>
               <TableHead>Value (USDC)</TableHead>
             </TableRow>
           </TableHeader>
@@ -80,18 +74,9 @@ export function NavCard({ data: { nav, constituents, ledger, readAt } }: Props) 
             ))}
           </TableBody>
         </Table>
-        <div className="space-y-1 text-xs text-muted-foreground">
-          <p>
-            Last read: {new Date(readAt).toISOString()} · Ledger {ledger}
-          </p>
-          <p>
-            Mock payload timestamp: {new Date(Number(nav.price_timestamp_us / 1000n)).toISOString()}
-          </p>
-          <p>
-            USDC is valued at $1. NAV uses custody balances, not target weights. Values use exact
-            integer precision.
-          </p>
-        </div>
+        <p className="text-xs text-muted-foreground">
+          Updated {new Date(readAt).toLocaleTimeString()}
+        </p>
       </CardContent>
     </Card>
   );

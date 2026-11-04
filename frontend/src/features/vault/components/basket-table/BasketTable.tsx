@@ -23,18 +23,14 @@ export function BasketTable({ constituents }: { constituents: Constituent[] }) {
     <Card className="min-w-0">
       <CardHeader>
         <CardTitle>Basket configuration</CardTitle>
-        <CardDescription>
-          Live target weights, not actual portfolio allocations. No keeper or swaps in Week 1.
-        </CardDescription>
+        <CardDescription>Target weight for each constituent.</CardDescription>
       </CardHeader>
       <CardContent>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Mock asset</TableHead>
-              <TableHead>Target</TableHead>
-              <TableHead>Feed ID</TableHead>
-              <TableHead>Decimals</TableHead>
+              <TableHead>Asset</TableHead>
+              <TableHead>Target weight</TableHead>
               <TableHead>Token</TableHead>
             </TableRow>
           </TableHeader>
@@ -46,8 +42,6 @@ export function BasketTable({ constituents }: { constituents: Constituent[] }) {
                     "Unknown"}
                 </TableCell>
                 <TableCell>{item.weight_bps / 100}%</TableCell>
-                <TableCell>{item.feed_id}</TableCell>
-                <TableCell>{item.decimals}</TableCell>
                 <TableCell>
                   <ExplorerLink
                     type="contract"

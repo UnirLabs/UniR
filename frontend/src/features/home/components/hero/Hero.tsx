@@ -12,7 +12,7 @@ export function Hero() {
       <div className="space-y-7">
         <p className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium">
           <span className="size-2 rounded-full bg-emerald-600" />
-          Week 1 contracts · verified on Testnet
+          Tokenized equity index on Stellar
         </p>
         <h1 className="max-w-2xl text-5xl leading-[1.08] font-semibold tracking-tight md:text-6xl">
           One strategy.
@@ -20,8 +20,8 @@ export function Hero() {
           <span className="text-muted-foreground">One index.</span>
         </h1>
         <p className="max-w-lg text-lg leading-relaxed text-muted-foreground">
-          UniR turns a basket of tokenized equities into a single index strategy on Stellar. Explore
-          the foundation: USDC deposits, on-chain NAV pricing, instant shares and redemption.
+          UniR turns a basket of tokenized equities into a single index strategy on Stellar. Deposit
+          USDC, receive uIDX shares priced at on-chain NAV, and redeem anytime.
         </p>
         <div className="flex flex-wrap gap-3">
           <Button asChild size="lg">
@@ -33,9 +33,6 @@ export function Hero() {
             <Link href={routes.signIn}>Connect wallet</Link>
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground">
-          Read-only demo. Testnet assets and fabricated oracle prices. No real funds.
-        </p>
       </div>
       <div className="rounded-2xl border bg-muted/30 p-6 md:p-8">
         <div className="mb-8 flex items-center justify-between">
@@ -59,15 +56,14 @@ export function Hero() {
                 <p className="font-semibold">{code}</p>
                 <span className="text-sm text-muted-foreground">25%</span>
               </div>
-              <p className="mt-2 text-xs text-muted-foreground">{name} · mock asset</p>
+              <p className="mt-2 text-xs text-muted-foreground">{name}</p>
             </div>
           ))}
         </div>
         <div className="mt-6 border-t pt-5">
           <p className="font-mono text-sm">USDC → NAV → uIDX</p>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            Weights describe the strategy, not current holdings. Basket execution is planned for
-            Week 2.
+            Target weights for the index strategy.
           </p>
         </div>
       </div>

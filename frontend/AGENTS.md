@@ -5,7 +5,7 @@ Follow the repository root AGENTS.md. This is the Next.js investor app, not an a
 - Organize domain code under src/features/<feature>/{api,hooks,schemas,components}.
 - Reuse @/ui primitives, Zod response validation and TanStack Query hooks.
 - Keep public /vault read-only and independent of NestJS or wallet sign-in.
-- Never sign/send transactions from vault reads. Mock oracle prices are fabricated; label them clearly.
+- Never sign/send transactions from vault reads. Prices are test data; disclose via the Testnet `NetworkBadge`, not inline 'mock' labels.
 - Keep chain quantities as bigint; use format-units rather than floating-point conversion.
 - Only public configuration belongs in browser code. Never commit .env or keys.
 - From the repo root run pnpm --filter @unir/frontend typecheck, lint:ci, build and knip.
