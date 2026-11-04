@@ -23,6 +23,7 @@ import {
   loadTestnetEnv,
   PublicError,
   reportFailure,
+  testnetCallFeeCap,
 } from './testnet-env';
 import type { Receipt } from './testnet-rpc';
 import {
@@ -56,6 +57,18 @@ describe('testnet-only safety boundary (no network)', () => {
     jest.restoreAllMocks();
   });
 
+  it('allows only an explicit bounded TESTNET per-process smoke fee override', () => {
+    expect(testnetCallFeeCap()).toBe(10000000n);
+    process.env.UNIR_TESTNET_MAX_CALL_FEE_STROOPS = '100000000';
+    expect(testnetCallFeeCap()).toBe(100000000n);
+    process.env.UNIR_TESTNET_MAX_CALL_FEE_STROOPS = '100000001';
+    expect(() => testnetCallFeeCap()).toThrow('10 XLM');
+    process.env.UNIR_TESTNET_MAX_CALL_FEE_STROOPS = '-1';
+    expect(() => testnetCallFeeCap()).toThrow('Invalid');
+    process.env.UNIR_TESTNET_MAX_CALL_FEE_STROOPS = '100000000';
+    process.env.STELLAR_NETWORK = 'PUBLIC';
+    expect(() => testnetCallFeeCap()).toThrow('TESTNET');
+  });
   it('accepts the exact TESTNET configuration without bootstrapping Nest', () => {
     expect(loadTestnetEnv(true).usdc).toBe(usdc);
   });
@@ -269,6 +282,69 @@ describe('journaled RPC transactions (mocked RPC, actual SDK construction/signin
     ).rejects.toThrow('5 XLM fee cap');
     expect(sign).not.toHaveBeenCalled();
     expect(server.sendTransaction).not.toHaveBeenCalled();
+  });
+  it('binds the approved 10-XLM upgrade rent cap to the exact vault and WASM only', async () => {
+    const wasmHash = '01'.repeat(32);
+    const args = [
+      nativeToScVal(Buffer.from(wasmHash, 'hex'), { type: 'bytes' }),
+    ];
+    const op = new Contract(usdc).call('upgrade', ...args);
+    const auth = new xdr.SorobanAuthorizationEntry({
+      credentials: xdr.SorobanCredentials.sorobanCredentialsSourceAccount(),
+      rootInvocation: new xdr.SorobanAuthorizedInvocation({
+        function:
+          xdr.SorobanAuthorizedFunction.sorobanAuthorizedFunctionTypeContractFn(
+            new xdr.InvokeContractArgs({
+              contractAddress: new Address(usdc).toScAddress(),
+              functionName: 'upgrade',
+              args,
+            }),
+          ),
+        subInvocations: [],
+      }),
+    });
+    const runner = new TestnetRpc(env, journal);
+    server.simulateTransaction.mockResolvedValue(
+      successSimulation('84500000', [auth]),
+    );
+    await expect(
+      runner.send('upgrade-vault', env.admin, [op], true, true),
+    ).rejects.toThrow('1 XLM fee cap');
+    await expect(
+      runner.send('upgrade-vault', env.admin, [op], true, true, {
+        vault: usdc,
+        wasmHash: '02'.repeat(32),
+      }),
+    ).rejects.toThrow('mismatch');
+    await expect(
+      runner.send(
+        'upgrade-vault',
+        env.admin,
+        [sorobanOperation()],
+        true,
+        true,
+        { vault: usdc, wasmHash },
+      ),
+    ).rejects.toThrow('mismatch');
+    server.simulateTransaction.mockResolvedValue(
+      successSimulation('100000001', [auth]),
+    );
+    await expect(
+      runner.send('upgrade-vault', env.admin, [op], true, true, {
+        vault: usdc,
+        wasmHash,
+      }),
+    ).rejects.toThrow('10 XLM fee cap');
+    expect(server.sendTransaction).not.toHaveBeenCalled();
+    server.simulateTransaction.mockResolvedValue(
+      successSimulation('84500000', [auth]),
+    );
+    await runner.send('upgrade-vault', env.admin, [op], true, true, {
+      vault: usdc,
+      wasmHash,
+    });
+    expect(server.sendTransaction).toHaveBeenCalledTimes(1);
+    expect(journal.state.transactions['upgrade-vault'].status).toBe('SUCCESS');
   });
   it('requires source-account auth for mutating invocations', async () => {
     server.simulateTransaction.mockResolvedValue(successSimulation());

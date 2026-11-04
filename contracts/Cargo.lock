@@ -1869,15 +1869,18 @@ dependencies = [
  "soroban-sdk",
  "stellar-tokens",
  "unir-mock-pyth-lazer",
+ "unir-mock-sodax",
 ]
 
 [[package]]
 name = "unir-integration-tests"
 version = "0.1.0"
 dependencies = [
+ "serde_json",
  "soroban-sdk",
  "unir-index-vault",
  "unir-mock-pyth-lazer",
+ "unir-mock-sodax",
 ]
 
 [[package]]
@@ -1885,6 +1888,15 @@ name = "unir-mock-pyth-lazer"
 version = "0.1.0"
 dependencies = [
  "soroban-sdk",
+]
+
+[[package]]
+name = "unir-mock-sodax"
+version = "0.1.0"
+dependencies = [
+ "pyth-lazer-stellar-sdk",
+ "soroban-sdk",
+ "unir-mock-pyth-lazer",
 ]
 
 [[package]]

@@ -1,0 +1,74 @@
+{
+  "network": "TESTNET",
+  "vault": "CDFBRYZCIFR6AHKKOACI6VWMULCBPEIMC6UAK6KJMQSV5N7AP5VEVXIW",
+  "capturedAt": "2026-11-04T08:43:42.623Z",
+  "before": {
+    "config": {
+      "admin": "GAM6UMIDEHSUTJCBWOK5M6YDDTFTPA5IALVIOQDPON7CNPEHDLFXPBFQ",
+      "max_price_age_secs": "300",
+      "oracle": "CAHNIYOFQT7XM6IJTFJ4S5USMOWZNZW2C6G7PT4B7BPXGF7OJ6EAUR6P",
+      "paused": false,
+      "usdc": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+    },
+    "constituents": [
+      {
+        "decimals": 7,
+        "feed_id": 922,
+        "token": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+        "weight_bps": 2500
+      },
+      {
+        "decimals": 7,
+        "feed_id": 1314,
+        "token": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+        "weight_bps": 2500
+      },
+      {
+        "decimals": 7,
+        "feed_id": 1435,
+        "token": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+        "weight_bps": 2500
+      },
+      {
+        "decimals": 7,
+        "feed_id": 1398,
+        "token": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+        "weight_bps": 2500
+      }
+    ],
+    "supply": "0",
+    "shares": [
+      {
+        "account": "GAM6UMIDEHSUTJCBWOK5M6YDDTFTPA5IALVIOQDPON7CNPEHDLFXPBFQ",
+        "balance": "0"
+      },
+      {
+        "account": "GCZH5LHQCFV37ROQW7ASWFCPR3DUSTLVNSHSNUX7H7CLESFKOKZWCENN",
+        "balance": "0"
+      },
+      {
+        "account": "GDUP7CGETI5P6DHWHCYFJBA7RE57B66WTX3XFWM6XDLXBN3CZNVK2AFZ",
+        "balance": "0"
+      }
+    ],
+    "cash": "1",
+    "stocks": [
+      {
+        "token": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+        "balance": "1"
+      },
+      {
+        "token": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+        "balance": "1"
+      },
+      {
+        "token": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+        "balance": "1"
+      },
+      {
+        "token": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+        "balance": "1"
+      }
+    ]
+  }
+}

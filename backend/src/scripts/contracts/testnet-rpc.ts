@@ -26,14 +26,16 @@ import {
   xdr,
 } from '@stellar/stellar-sdk';
 
+import { simulationError } from '../../libs/soroban/testnet-safety';
 import type { TestnetEnv } from './testnet-env';
 import {
   assertTestnet,
   check,
-  MAX_FEE_STROOPS,
+  MAX_UPGRADE_FEE_STROOPS,
   MAX_UPLOAD_FEE_STROOPS,
   POLL_TIMEOUT_MS,
   PublicError,
+  testnetCallFeeCap,
   TX_TIMEOUT_SECONDS,
 } from './testnet-env';
 
@@ -160,29 +162,16 @@ export class Journal {
   }
 }
 
-export class VaultSimulationError extends PublicError {
-  constructor(readonly code: number) {
-    super(`Vault simulation rejected with Error(Contract, #${code}).`);
-  }
-}
-
-export function simulationError(error: string): PublicError {
-  // Only the root HostError counts. Never accept a nested diagnostic/HTTP error as a negative-test pass.
-  const match = /^HostError: Error\(Contract, #(\d+)\)(?:\s|$)/.exec(
-    error.trim(),
-  );
-  return match
-    ? new VaultSimulationError(Number(match[1]))
-    : new PublicError(
-        'Simulation failed (non-contract or unclassified error; raw details withheld).',
-      );
-}
+export {
+  simulationError,
+  VaultSimulationError,
+} from '../../libs/soroban/testnet-safety';
 
 export class TestnetRpc {
   private readonly clients = new Map<string, contract.Client>();
   constructor(
     readonly env: TestnetEnv,
-    readonly journal: Journal,
+    readonly journal?: Journal,
   ) {}
 
   async client(id: string): Promise<contract.Client> {
@@ -274,7 +263,9 @@ export class TestnetRpc {
     operations: xdr.Operation[],
     soroban: boolean,
     requireAuth = false,
+    approvedUpgrade?: { vault: string; wasmHash: string },
   ): Promise<xdr.ScVal | undefined> {
+    check(this.journal, 'Read-only RPC client cannot submit transactions.');
     const prior = this.journal.state.transactions[label];
     if (prior) return this.confirm(label, prior); // NEVER build/resend a replacement for a recorded hash.
     check(!this.journal.state.complete, 'This journal is already complete.');
@@ -309,12 +300,43 @@ export class TestnetRpc {
       operations[0].body.type === 'invokeHostFunction' &&
       operations[0].body.value.hostFunction.type ===
         'hostFunctionTypeUploadContractWasm';
-    const feeCap = isWasmUpload ? MAX_UPLOAD_FEE_STROOPS : MAX_FEE_STROOPS;
+    if (approvedUpgrade) {
+      const body = operations[0]?.body;
+      check(
+        soroban &&
+          requireAuth &&
+          label === 'upgrade-vault' &&
+          operations.length === 1 &&
+          signer.publicKey() === this.env.admin.publicKey() &&
+          body?.type === 'invokeHostFunction' &&
+          body.value.hostFunction.type === 'hostFunctionTypeInvokeContract',
+        'Upgrade fee approval does not match an admin contract invocation.',
+      );
+      const call = body.value.hostFunction.value;
+      check(
+        Address.fromScAddress(call.contractAddress).toString() ===
+          approvedUpgrade.vault &&
+          call.functionName.toString() === 'upgrade' &&
+          call.args.length === 1 &&
+          call.args[0].type === 'scvBytes' &&
+          /^[a-f0-9]{64}$/.test(approvedUpgrade.wasmHash) &&
+          Buffer.from(scValToNative(call.args[0])).toString('hex') ===
+            approvedUpgrade.wasmHash,
+        'Upgrade fee approval target/WASM mismatch.',
+      );
+    }
+    const feeCap = approvedUpgrade
+      ? MAX_UPGRADE_FEE_STROOPS
+      : isWasmUpload
+        ? MAX_UPLOAD_FEE_STROOPS
+        : testnetCallFeeCap();
     check(
       BigInt(tx.fee) > 0n && BigInt(tx.fee) <= feeCap,
-      isWasmUpload
-        ? 'Prepared WASM upload exceeds the hard 5 XLM fee cap.'
-        : 'Prepared transaction exceeds the hard 1 XLM fee cap.',
+      approvedUpgrade
+        ? 'Prepared vault upgrade exceeds the approved 10 XLM fee cap.'
+        : isWasmUpload
+          ? 'Prepared WASM upload exceeds the hard 5 XLM fee cap.'
+          : `Prepared transaction exceeds the hard ${feeCap / 10_000_000n} XLM fee cap.`,
     );
     check(
       tx.source === signer.publicKey(),

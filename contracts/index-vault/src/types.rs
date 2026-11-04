@@ -1,4 +1,4 @@
-use soroban_sdk::{contracterror, contractevent, contracttype, Address, Vec};
+use soroban_sdk::{contracterror, contractevent, contracttype, Address, BytesN, Vec};
 
 #[contracterror]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -18,6 +18,11 @@ pub enum VaultError {
     InsufficientLiquidity = 12,
     InsufficientShares = 13,
     DuplicateFeed = 14,
+    ExecutionNotConfigured = 15,
+    IntentExecuted = 16,
+    InvalidSwap = 17,
+    ReserveBreached = 18,
+    SwapDelta = 19,
 }
 
 #[contracttype]
@@ -90,10 +95,47 @@ pub struct ConfigChanged {
 }
 
 #[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ExecutionConfig {
+    pub asset_manager: Address,
+    pub keeper: Address,
+    pub reserve_bps: u32,
+    pub max_slippage_bps: u32,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct SwapRecord {
+    pub token_in: Address,
+    pub token_out: Address,
+    pub amount_in: i128,
+    pub amount_out: i128,
+    pub ledger: u32,
+}
+
+#[contractevent]
+pub struct ExecutionConfigured {
+    pub execution: ExecutionConfig,
+}
+
+#[contractevent]
+pub struct SwapExecuted {
+    #[topic]
+    pub intent_id: BytesN<32>,
+    pub token_in: Address,
+    pub token_out: Address,
+    pub amount_in: i128,
+    pub amount_out: i128,
+    pub nav: i128,
+}
+
+#[contracttype]
 #[derive(Clone)]
 pub(crate) enum DataKey {
     Config,
     Constituents,
     LastPriceTs,
     LastFeedTs,
+    Execution,
+    Swap(BytesN<32>),
 }

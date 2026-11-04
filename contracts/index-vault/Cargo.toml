@@ -15,3 +15,4 @@ stellar-tokens.workspace = true
 [dev-dependencies]
 soroban-sdk = { workspace = true, features = ["testutils"] }
 unir-mock-pyth-lazer.workspace = true
+unir-mock-sodax.workspace = true

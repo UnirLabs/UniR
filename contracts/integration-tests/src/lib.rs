@@ -1,4 +1,7 @@
-//! Full lifecycle against real SACs and both native and compiled-WASM vault/oracle.
+//! Full lifecycles against real SACs, native/WASM contracts, and a pinned deployed-v1 upgrade.
+#[cfg(test)]
+mod week2;
+
 #[cfg(test)]
 mod test {
     use soroban_sdk::{

@@ -4,13 +4,17 @@ import { resolve } from 'node:path';
 
 import { Asset, Networks, StrKey } from '@stellar/stellar-sdk';
 
+import {
+  parseKeeperDeployment,
+  type KeeperDeployment,
+} from '../../libs/soroban/keeper-deployment';
 import { FEEDS } from './lazer-payload';
 import type { TestnetEnv } from './testnet-env';
 import { check } from './testnet-env';
 import type { Receipt } from './testnet-rpc';
 import { MANIFEST_PATH, readJson, REPO_DIR } from './testnet-rpc';
 
-export type Manifest = {
+export type ManifestV1 = {
   version: 1;
   network: 'TESTNET';
   networkPassphrase: string;
@@ -25,23 +29,31 @@ export type Manifest = {
   transactions: Record<string, Receipt>;
 };
 
+export type Manifest = ManifestV1 | KeeperDeployment;
+
+function loadArtifact(name: string) {
+  const bytes = readFileSync(
+    resolve(REPO_DIR, `contracts/target/wasm32v1-none/release/${name}.wasm`),
+  );
+  return { bytes, hash: createHash('sha256').update(bytes).digest('hex') };
+}
+
+/** Keep the week-1 two-artifact shape unchanged. */
 export function loadWasm() {
-  const load = (name: string) => {
-    const bytes = readFileSync(
-      resolve(REPO_DIR, `contracts/target/wasm32v1-none/release/${name}.wasm`),
-    );
-    return { bytes, hash: createHash('sha256').update(bytes).digest('hex') };
-  };
   return {
-    mockPythLazer: load('unir_mock_pyth_lazer'),
-    indexVault: load('unir_index_vault'),
+    mockPythLazer: loadArtifact('unir_mock_pyth_lazer'),
+    indexVault: loadArtifact('unir_index_vault'),
   };
 }
 
-export function loadManifest(env: TestnetEnv): Manifest {
-  const manifest = readJson<Manifest>(MANIFEST_PATH);
+export function loadWeek2Wasm() {
+  return { ...loadWasm(), mockSodax: loadArtifact('unir_mock_sodax') };
+}
+
+export function loadManifest(env: TestnetEnv, path = MANIFEST_PATH): Manifest {
+  const manifest = readJson<Manifest>(path);
   check(
-    manifest.version === 1 &&
+    (manifest.version === 1 || manifest.version === 2) &&
       manifest.network === 'TESTNET' &&
       manifest.networkPassphrase === Networks.TESTNET &&
       manifest.mockOracle === true,
@@ -86,17 +98,23 @@ export function loadManifest(env: TestnetEnv): Manifest {
       ),
     'Manifest must contain confirmed deployment receipts.',
   );
-  return manifest;
+  return manifest.version === 2 ? parseKeeperDeployment(manifest) : manifest;
 }
 
 export async function verifyDeployedWasm(
   env: TestnetEnv,
   manifest: Manifest,
 ): Promise<void> {
-  for (const [id, hash] of [
+  const contracts = [
     [manifest.contracts.oracle, manifest.wasmHashes.mockPythLazer],
     [manifest.contracts.vault, manifest.wasmHashes.indexVault],
-  ]) {
+  ];
+  if (manifest.version === 2)
+    contracts.push([
+      manifest.contracts.mockSodax,
+      manifest.wasmHashes.mockSodax,
+    ]);
+  for (const [id, hash] of contracts) {
     const instance = await env.server.getContractInstance(id);
     check(
       instance.executable.type === 'contractExecutableWasm' &&

@@ -10,6 +10,7 @@ function validateConfig<T extends object>(
   });
   const errors = validateSync(validatedConfig, {
     skipMissingProperties: false,
+    validationError: { target: false, value: false },
   });
 
   if (errors.length > 0) {
@@ -17,13 +18,13 @@ function validateConfig<T extends object>(
       .map(
         (error) =>
           `\nError in ${error.property}:\n` +
-          Object.entries(error.constraints)
-            .map(([key, value]) => `+ ${key}: ${value}`)
+          Object.keys(error.constraints ?? {})
+            // Custom constraint messages may interpolate $value or contain secrets.
+            .map((key) => `+ ${key}: validation failed (value withheld)`)
             .join('\n'),
       )
       .join('\n');
 
-    console.error(`\n${errors.toString()}`);
     throw new Error(errorMsg);
   }
   return validatedConfig;

@@ -5,7 +5,10 @@ use soroban_sdk::{
     Vec,
 };
 use stellar_tokens::fungible::{burnable::FungibleBurnable, Base, FungibleToken};
+#[cfg(test)]
+mod execution_test;
 mod pricing;
+mod sodax;
 #[cfg(test)]
 mod test;
 mod types;
@@ -246,6 +249,88 @@ impl IndexVault {
         }
         .publish(&e);
         Ok(payouts)
+    }
+
+    /// Separate storage preserves the week-1 Config ABI on upgrade.
+    pub fn set_execution(e: Env, execution: ExecutionConfig) -> Result<(), VaultError> {
+        admin(&e);
+        if execution.reserve_bps > 10_000
+            || execution.max_slippage_bps > 500
+            || execution.asset_manager == e.current_contract_address()
+            || execution.keeper == e.current_contract_address()
+        {
+            return Err(VaultError::InvalidConfig);
+        }
+        e.storage().instance().set(&DataKey::Execution, &execution);
+        ExecutionConfigured { execution }.publish(&e);
+        Ok(())
+    }
+
+    pub fn execution_config(e: Env) -> Option<ExecutionConfig> {
+        touch(&e);
+        e.storage().instance().get(&DataKey::Execution)
+    }
+
+    /// Persistent receipts are never removed. Archived entries must be restored,
+    /// never treated as absent or migrated to temporary storage (replay protection).
+    pub fn swap_record(e: Env, intent_id: BytesN<32>) -> Option<SwapRecord> {
+        touch(&e);
+        let key = DataKey::Swap(intent_id);
+        let record = e.storage().persistent().get(&key);
+        if record.is_some() {
+            e.storage().persistent().extend_ttl(&key, 100_000, 500_000);
+        }
+        record
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn execute_swap(
+        e: Env,
+        intent_id: BytesN<32>,
+        token_in: Address,
+        token_out: Address,
+        amount_in: i128,
+        min_amount_out: i128,
+        price_update: Bytes,
+    ) -> Result<i128, VaultError> {
+        let cfg = config(&e);
+        let execution: ExecutionConfig = e
+            .storage()
+            .instance()
+            .get(&DataKey::Execution)
+            .ok_or(VaultError::ExecutionNotConfigured)?;
+        execution.keeper.require_auth();
+        if cfg.paused {
+            return Err(VaultError::Paused);
+        }
+        let key = DataKey::Swap(intent_id.clone());
+        if e.storage().persistent().has(&key) {
+            return Err(VaultError::IntentExecuted);
+        }
+        let nav = price_basket(&e, &cfg, &constituents(&e), &price_update, false)?;
+        let record = sodax::swap(
+            &e,
+            &execution,
+            &cfg.usdc,
+            &nav,
+            token_in,
+            token_out,
+            amount_in,
+            min_amount_out,
+            price_update,
+        )?;
+        e.storage().persistent().set(&key, &record);
+        e.storage().persistent().extend_ttl(&key, 100_000, 500_000);
+        SwapExecuted {
+            intent_id,
+            token_in: record.token_in,
+            token_out: record.token_out,
+            amount_in,
+            amount_out: record.amount_out,
+            nav: nav.total_value,
+        }
+        .publish(&e);
+        Ok(record.amount_out)
     }
 
     /// Simulate this view via RPC; it does not advance accepted oracle timestamps.

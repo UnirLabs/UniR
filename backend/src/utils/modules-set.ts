@@ -1,6 +1,7 @@
 import { ApiModule } from '@/api/api.module';
 import authConfig from '@/api/auth/config/auth.config';
 import { BackgroundModule } from '@/background/background.module';
+import keeperConfig from '@/background/keeper/keeper.config';
 import appConfig from '@/config/app.config';
 import { type AllConfigType } from '@/config/config.type';
 import databaseConfig from '@/database/config/database.config';
@@ -23,7 +24,7 @@ import loggerFactory from './logger-factory';
 type ModuleImports = NonNullable<ModuleMetadata['imports']>;
 type ModuleImport = ModuleImports[number];
 
-function createConfigModule(): ModuleImport {
+function createConfigModule(background: boolean): ModuleImport {
   return ConfigModule.forRoot({
     isGlobal: true,
     load: [
@@ -33,6 +34,7 @@ function createConfigModule(): ModuleImport {
       authConfig,
       s3Config,
       stellarConfig,
+      ...(background ? [keeperConfig] : []),
     ],
     envFilePath: ['.env'],
   });
@@ -116,9 +118,9 @@ function createLoggerModule(): ModuleImport {
   });
 }
 
-function createInfrastructureModules(): ModuleImports {
+function createInfrastructureModules(background = false): ModuleImports {
   return [
-    createConfigModule(),
+    createConfigModule(background),
     createLoggerModule(),
     createTypeOrmModule(),
     createBullModule(),
@@ -132,5 +134,8 @@ export function createApiModules(): ModuleImports {
 }
 
 export function createBackgroundModules(): ModuleImports {
-  return createInfrastructureModules().concat([BackgroundModule, AwsModule]);
+  return createInfrastructureModules(true).concat([
+    BackgroundModule.register(),
+    AwsModule,
+  ]);
 }

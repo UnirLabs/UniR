@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["mock-pyth-lazer", "index-vault", "integration-tests"]
+members = ["mock-pyth-lazer", "mock-sodax", "index-vault", "integration-tests"]
 
 [workspace.package]
 version = "0.1.0"
@@ -12,6 +12,7 @@ soroban-sdk = "=26.1.0"
 pyth-lazer-stellar-sdk = "=0.4.0"
 stellar-tokens = "=0.7.3"
 unir-mock-pyth-lazer = { path = "mock-pyth-lazer" }
+unir-mock-sodax = { path = "mock-sodax" }
 unir-index-vault = { path = "index-vault" }
 
 [profile.release]

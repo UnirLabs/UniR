@@ -1,28 +1,13 @@
 import { ConfigService } from '@nestjs/config';
 import { Asset, Keypair, Networks, rpc, StrKey } from '@stellar/stellar-sdk';
 
-export const MAX_FEE_STROOPS = 10_000_000n; // Hard ceiling: 1 XLM per call, including resources.
-export const MAX_UPLOAD_FEE_STROOPS = 50_000_000n; // WASM rent: 5 testnet XLM (27KB vault simulation costs ~2.3 XLM).
-export const TX_TIMEOUT_SECONDS = 120;
-export const RPC_TIMEOUT_MS = 20_000;
-export const POLL_TIMEOUT_MS = 150_000;
+import {
+  check,
+  PublicError,
+  RPC_TIMEOUT_MS,
+} from '../../libs/soroban/testnet-safety';
 
-/** Only explicitly constructed, public messages may leave a CLI error boundary. */
-export class PublicError extends Error {}
-
-export function check(condition: unknown, message: string): asserts condition {
-  if (!condition) throw new PublicError(message);
-}
-
-export function reportFailure(error: unknown): void {
-  // Never serialize SDK/HTTP errors, assertion objects, URLs, signed XDR or stacks.
-  const message =
-    error instanceof PublicError
-      ? error.message
-      : 'Unexpected failure; details withheld to protect credentials. Inspect the public journal/receipts before retrying.';
-  console.error(message.replace(/S[A-Z2-7]{55}/g, '[REDACTED]'));
-  process.exitCode = 1;
-}
+export * from '../../libs/soroban/testnet-safety';
 
 export type TestnetEnv = {
   server: rpc.Server;
@@ -89,24 +74,4 @@ export function loadTestnetEnv(needsInvestor = false): TestnetEnv {
     usdc,
     usdcIssuer,
   };
-}
-
-/** Called before every signature, not just at process startup. */
-export async function assertTestnet(server: rpc.Server): Promise<void> {
-  check(
-    (await server.getNetwork()).passphrase === Networks.TESTNET,
-    'RPC network passphrase is not TESTNET; refusing to sign.',
-  );
-}
-
-/** Prefer ledger time, but do not silently use an old ledger during an outage. */
-export async function currentTimestampUs(server: rpc.Server): Promise<bigint> {
-  const ledger = await server.getLatestLedger();
-  const closeTime = Number(ledger.closeTime);
-  const wallTime = Math.floor(Date.now() / 1000);
-  check(
-    Number.isSafeInteger(closeTime) && Math.abs(wallTime - closeTime) <= 45,
-    'Ledger/wall clock differs by more than 45 seconds.',
-  );
-  return BigInt(Math.max(closeTime, wallTime)) * 1_000_000n;
 }

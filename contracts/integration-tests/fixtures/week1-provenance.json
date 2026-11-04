@@ -1,0 +1,8 @@
+{
+  "network": "TESTNET",
+  "vault": "CDFBRYZCIFR6AHKKOACI6VWMULCBPEIMC6UAK6KJMQSV5N7AP5VEVXIW",
+  "sha256": "a24bd3ebc0fe7d4019b859417abc1f10186ccab7a7c017bd7705c6e70b70a447",
+  "bytes": 27067,
+  "source": "contracts/deployments/testnet.json version 1",
+  "fetchedAt": "2026-11-04"
+}

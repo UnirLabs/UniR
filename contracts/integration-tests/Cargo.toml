@@ -11,3 +11,5 @@ wasm-tests = []
 soroban-sdk = { workspace = true, features = ["testutils"] }
 unir-mock-pyth-lazer.workspace = true
 unir-index-vault.workspace = true
+unir-mock-sodax.workspace = true
+serde_json = "=1.0.154"
