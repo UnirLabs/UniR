@@ -42,7 +42,6 @@
     "contracts:e2e:week2:testnet": "env-cmd ts-node src/scripts/contracts/e2e-week2-testnet.ts"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1010.0",
     "@nest-lab/throttler-storage-redis": "^1.2.0",
     "@nestjs/axios": "^3.1.2",
     "@nestjs/bullmq": "^10.2.2",
@@ -91,7 +90,6 @@
     "@types/express": "^5.0.0",
     "@types/jest": "^29.5.14",
     "@types/ms": "^0.7.34",
-    "@types/multer": "^2.1.0",
     "@types/node": "catalog:",
     "@types/supertest": "^6.0.2",
     "@types/uuid": "^10.0.0",

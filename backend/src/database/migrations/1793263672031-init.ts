@@ -41,40 +41,14 @@ export class Init1793263672031 implements MigrationInterface {
             WHERE "deleted_at" IS NULL
         `);
     await queryRunner.query(`
-            CREATE TABLE "post" (
-                "id" uuid NOT NULL DEFAULT uuid_generate_v4(),
-                "title" character varying NOT NULL,
-                "slug" character varying NOT NULL,
-                "description" character varying,
-                "content" character varying,
-                "user_id" uuid NOT NULL,
-                "deleted_at" TIMESTAMP WITH TIME ZONE,
-                "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
-                "created_by" character varying NOT NULL,
-                "updated_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
-                "updated_by" character varying NOT NULL,
-                CONSTRAINT "PK_post_id" PRIMARY KEY ("id")
-            )
-        `);
-    await queryRunner.query(`
             ALTER TABLE "session"
             ADD CONSTRAINT "FK_session_user" FOREIGN KEY ("user_id") REFERENCES "user"("id") ON DELETE NO ACTION ON UPDATE NO ACTION
-        `);
-    await queryRunner.query(`
-            ALTER TABLE "post"
-            ADD CONSTRAINT "FK_post_user_id" FOREIGN KEY ("user_id") REFERENCES "user"("id") ON DELETE NO ACTION ON UPDATE NO ACTION
         `);
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`
-            ALTER TABLE "post" DROP CONSTRAINT "FK_post_user_id"
-        `);
-    await queryRunner.query(`
             ALTER TABLE "session" DROP CONSTRAINT "FK_session_user"
-        `);
-    await queryRunner.query(`
-            DROP TABLE "post"
         `);
     await queryRunner.query(`
             DROP INDEX "public"."UQ_user_wallet_address"

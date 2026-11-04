@@ -1,57 +1,32 @@
-<h1 align="center">
-  NestJS Starter Boilerplate (v2)
-</h1>
+# UniR backend
 
-<p align="center">A robust <a href="http://nodejs.org" target="_blank">NestJS</a> modular monolith boilerplate tailored for modern backend development.</p>
+NestJS API and background keeper for the [30-day Stellar Testnet MVP](../docs/sow_unir.docx.md). **Testnet only; no real funds.** Mock Pyth and Mock SODAX are test fixtures, not production price feeds or liquidity.
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/nestjs/docs.nestjs.com/refs/heads/master/src/assets/logo-small.svg" height="80" alt="Nest logo" />
-  <img src="https://avatars.githubusercontent.com/u/20165699" height="80" alt="TypeORM logo" />
-  <img src="https://www.postgresql.org/media/img/about/press/elephant.png" height="80" alt="PostgreSQL logo" />
-</p>
+- **API**: SEP-10 wallet authentication, JWT sessions, user/profile and admin CRUD, Stellar account onboarding, health checks, and public **read-only keeper tracking**. It never loads the keeper signer or dispatches swaps.
+- **Worker**: monitors vault events and dispatches basket swap intents through Mock SODAX. Disabled by default; runs separately from the API.
+- **Contract scripts**: standalone deployment, upgrade and smoke-test tools under `src/scripts/contracts/`.
 
-## Description
+## Setup and running
 
-This template provides a production-ready foundation with NestJS, TypeScript, PostgreSQL, and TypeORM. It embraces a modular monolith architecture, ensuring consistency, high performance, and ease of scalability.
+Requires Node.js 24, pnpm 12.16.1, PostgreSQL and Redis. Run commands from the repository root:
 
-## Architecture & Structure
-
-- **Modular Monolith**: Feature modules belong in `src/api/*` (combining controllers, services, DTOs, and entities).
-- **Shared Code**: Global and reusable components are located in `src/common`, `src/shared`, `src/constants`, and `src/utils`.
-- **Database**: Powered by PostgreSQL and TypeORM. All entities extend `AbstractEntity`.
-- **Generated Code**: Anything inside `src/generated/` is auto-generated—do not edit manually. Ensure regeneration when changes are needed.
-- **Path Aliases**: Pre-configured path aliases like `@/api/*`, `@/common/*`, `@/config/*`, and `@/database/*` are used instead of deep relative imports.
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 24
-- **pnpm 12.16.1** (Required package manager. Do not use npm or yarn)
-- PostgreSQL running locally or via Docker
-
-### Installation
-
-```bash
-# Clone the repository
-git clone <repository-url>
-
-# Create environment variables file
-cp backend/.env.example backend/.env
-
-# Install the workspace from the repository root
+```sh
 pnpm install
+# Only if backend/.env does not already exist:
+cp backend/.env.example backend/.env
 ```
 
-### Running the App
+Configure the database, Redis and auth settings in `backend/.env` before starting services. Use your own testnet auth signing key and JWT secrets; never commit local env files or keys. Keep `DATABASE_SYNCHRONIZE=false` and `KEEPER_ENABLED=false` for initial setup. No S3 configuration is required.
 
-```bash
-# development watch mode
+```sh
+docker compose --env-file backend/.env -f backend/docker-compose.yml up -d
+pnpm --filter @unir/backend migration:up
 pnpm --filter @unir/backend start:dev
-
-# production mode
-pnpm --filter @unir/backend start:prod
 ```
+
+The API defaults to `http://localhost:3000`, with Swagger at `/api-docs` in development and health at `/health`. Health checks require the database (and the local Swagger endpoint in development). For a built API, run `pnpm --filter @unir/backend build` then `pnpm --filter @unir/backend start:prod`.
+
+The init migration now creates only user/session tables; the keeper migration creates its read/dispatch state. Databases that already ran the older init migration retain their unused `post` table and foreign key. This cleanup does not drop existing data or alter migration history in those databases; do not roll back that old schema expecting the edited init migration to clean it up.
 
 ## Stellar wallet authentication
 
@@ -93,77 +68,24 @@ STELLAR_USDC_CONTRACT_ID=CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAM
 
 The default asset is Circle's Stellar testnet USDC with 7 decimals. Use the [Circle faucet](https://faucet.circle.com/) after adding the USDC trustline. The Stellar API exposes account readiness, trustline XDR creation, signed transaction submission, Friendbot funding, and Stellar Expert links under `/v1/stellar`.
 
-Reusable backend services:
+Friendbot supplies testnet XLM, not USDC. Use `StellarService` (`src/libs/stellar/`) for shared network/asset configuration and `StellarAccountService` (`src/api/stellar/`) for wallet readiness checks.
 
-```ts
-import { StellarService } from '@/libs/stellar/stellar.service';
-import { StellarAccountService } from '@/api/stellar/stellar-account.service';
+## Keeper and contract operations
 
-// StellarService exposes rpc, networkPassphrase, usdcAsset, usdcContractId,
-// and explorerUrl.tx/account/contract helpers.
-const status = await stellarAccountService.getAccountStatus(walletAddress);
-await stellarAccountService.assertCanReceiveUsdc(payoutWalletAddress);
+- [Public keeper API](src/api/keeper/README.md): `GET /v1/keeper/status`, `/v1/keeper/intents` and intent details. Status describes read-model readiness, not worker liveness.
+- [Worker configuration and recovery](src/background/keeper/README.md): after migrations, configure a matching v2 testnet manifest and a distinct keeper signer, then explicitly enable `KEEPER_ENABLED` and run `pnpm --filter @unir/backend start:bg:dev`. Enabling the worker can submit testnet transactions; it is not needed to serve the API.
+- [Contract scripts and safety rules](src/scripts/contracts/README.md): deployment/upgrade and Week 1 smoke run without a database; Week 2 smoke requires PostgreSQL, Redis and the actual keeper.
+- [Week 2 runbook and evidence](../docs/week2-sodax-keeper.md) and [contract documentation](../contracts/README.md).
+
+Do not auto-resubmit unresolved transactions or delete journals in `backend/.contracts-testnet/`. Repeat deployment requires explicit `--fresh`; follow the script runbook before any live action.
+
+## Verification
+
+```sh
+pnpm --filter @unir/backend typecheck
+pnpm --filter @unir/backend lint:ci
+pnpm --filter @unir/backend test
+pnpm --filter @unir/backend build
 ```
 
-Use `StellarService` for shared network/asset configuration and `StellarAccountService` for wallet readiness checks; keep feature-specific payment or vault logic in its own API module.
-
-## Database Management
-
-Always make sure PostgreSQL is running and credentials in `.env` are correct before executing migrations or tests.
-
-### Migrations
-
-**Important:** Do not generate migrations manually. Always use the CLI command provided.
-
-- **Generate Migration:**
-  ```bash
-  pnpm --filter @unir/backend migration:generate src/database/migrations/name-of-migration
-  ```
-- **Run/Apply Migrations:**
-  ```bash
-  pnpm --filter @unir/backend migration:up
-  ```
-- **Revert Migration:**
-  ```bash
-  pnpm --filter @unir/backend migration:down
-  ```
-
-### Seeding
-
-- **Create Seed:** `pnpm --filter @unir/backend seed:create`
-- **Run Seeds:** `pnpm --filter @unir/backend seed:run`
-
-## Development Workflow
-
-- **Build & Type-Check:** From the repository root, run `pnpm --filter @unir/backend build` and `pnpm --filter @unir/backend typecheck` after modifying `.ts` files or adding packages.
-- **Linting & Formatting:**
-  - The project enforces two-space indent, single quotes, and semicolons via Prettier and ESLint.
-  - Run `pnpm --filter @unir/backend lint:ci` after making code changes.
-  - Import order is enforced: polyfills → node builtins → externals → internal alias → parent → sibling.
-
-## Core Guidelines & Quirks
-
-- **DTOs & Validation:** Always validate inputs using DTOs with `class-validator` & `class-transformer`. Use shared decorators in `@/decorators/field.decorators` where possible.
-- **Controllers & Services:** Keep controllers thin. All core business logic belongs in services. Rely on guards for AuthN/AuthZ instead of doing it in controllers.
-- **Enums:** Status and type columns are **int** backed by numeric enums (e.g., `UserStatus = 1, 2, 3`). Please do not switch to strings.
-- **Pagination:** For `GET` list endpoints, always default to **offset pagination** unless specified otherwise. Apply `PageOptionsDto` for requests and wrap results with `OffsetPaginatedDto`.
-
-## Repository Etiquette
-
-- Use **Conventional Commits** for commit messages (e.g., `feat(auth): add login endpoint`).
-- Work on scoped feature branches to keep `main` clean.
-- Avoid force pushes. Keep commits atomic and reviewable.
-
-## Built-in Features
-
-- [x] Fastify support
-- [x] Database Configuration (TypeORM + PostgreSQL)
-- [x] Migrations & Seeding (Typeorm Extension)
-- [x] Environment & Config Parsing (`@nestjs/config`)
-- [x] Stellar SEP-10 wallet authentication
-- [x] Authentication sessions with JWT access and refresh tokens
-- [x] Pagination (Offset & Cursor)
-- [x] i18n Translations (`nestjs-i18n`)
-- [x] Swagger Integration
-- [x] E2E and Unit Tests
-- [x] CI (GitHub Actions)
+The unit suite uses mocks for external services; live testnet smoke tests are separate, explicitly approved operations. The obsolete Home-route e2e test has been removed; `test:e2e` currently has no test cases.

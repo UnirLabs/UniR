@@ -1,10 +1,7 @@
 import { Exclude, Expose } from 'class-transformer';
 
-import { PostResDto } from '@/api/post/dto/post.res.dto';
-import { WrapperType } from '@/common/types/types';
 import { UserRole } from '@/constants/role.constant';
 import {
-  ClassField,
   DateField,
   EnumField,
   StringField,
@@ -37,10 +34,6 @@ export class UserResDto {
   @StringField()
   @Expose()
   image: string;
-
-  @ClassField(() => PostResDto)
-  @Expose()
-  posts?: WrapperType<PostResDto[]>;
 
   @DateField()
   @Expose()

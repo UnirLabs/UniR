@@ -1,7 +1,6 @@
 import { ApiModule } from '@/api/api.module';
 import { BackgroundModule } from '@/background/background.module';
 import keeperConfig from '@/background/keeper/keeper.config';
-import { AwsModule } from '@/libs/aws/aws.module';
 import { StellarModule } from '@/libs/stellar/stellar.module';
 import { BullModule } from '@nestjs/bullmq';
 import { CacheModule } from '@nestjs/cache-manager';
@@ -61,7 +60,6 @@ describe('modules-set', () => {
       CacheModule,
       StellarModule,
       ApiModule,
-      AwsModule,
     ]);
   });
 
@@ -76,7 +74,6 @@ describe('modules-set', () => {
       CacheModule,
       StellarModule,
       BackgroundModule,
-      AwsModule,
     ]);
   });
 });

@@ -1,23 +1,11 @@
 {
   "version": 1,
   "skills": {
-    "agentic-payments": {
-      "source": "stellar/stellar-dev-skill",
-      "sourceType": "github",
-      "skillPath": "skills/agentic-payments/SKILL.md",
-      "computedHash": "8354397e1c34a81f924561be3fa84d52e02ffa2b3034720a89a8d839d226f151"
-    },
     "assets": {
       "source": "stellar/stellar-dev-skill",
       "sourceType": "github",
       "skillPath": "skills/assets/SKILL.md",
       "computedHash": "0956b083414f93df2e2b1015c24558b07b3c51511ef39ed4a9c7d047d06afac3"
-    },
-    "cross-chain": {
-      "source": "stellar/stellar-dev-skill",
-      "sourceType": "github",
-      "skillPath": "skills/cross-chain/SKILL.md",
-      "computedHash": "c71dedb278fda7dad188a9e883b98a23897161a406590dd398739a822bbecc88"
     },
     "dapp": {
       "source": "stellar/stellar-dev-skill",
