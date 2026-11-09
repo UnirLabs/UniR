@@ -39,8 +39,13 @@ export function HowItWorks() {
         </div>
         <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
           {steps.map((step, index) => (
-            <li key={step.title} className="flex flex-col rounded-xl border bg-background p-5">
-              <span className="font-mono text-xs text-muted-foreground">0{index + 1}</span>
+            <li
+              key={step.title}
+              className="flex flex-col rounded-xl border bg-background p-5 transition-colors hover:border-primary/40"
+            >
+              <span className="w-fit rounded-full bg-primary/10 px-2.5 py-1 font-mono text-xs text-primary">
+                0{index + 1}
+              </span>
               <h3 className="mt-4 font-semibold">{step.title}</h3>
               <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
                 {step.body}
@@ -50,7 +55,7 @@ export function HowItWorks() {
         </ol>
         <Link
           href={routes.vault}
-          className="inline-block text-sm font-medium underline underline-offset-4"
+          className="inline-block text-sm font-medium text-primary underline underline-offset-4"
         >
           Explore the vault →
         </Link>

@@ -1,4 +1,4 @@
-version: '3.8'
+name: unir
 
 services:
   nestjs-postgres:

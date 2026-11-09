@@ -108,9 +108,7 @@ export function WalletAccountSummary({
           <span
             className={cn(
               "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium",
-              isReady
-                ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
-                : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200"
+              isReady ? "bg-primary/15 text-primary" : "bg-gold/15 text-gold-ink"
             )}
           >
             {isReady && <CircleCheck className="size-4" aria-hidden="true" />}

@@ -1,6 +1,7 @@
 import { contractsConfig } from "@/config/contracts.config";
 
 import { formatPrice, formatUnits } from "@/lib/format-units";
+import { cn } from "@/lib/utils";
 
 import {
   Card,
@@ -35,7 +36,12 @@ export function NavCard({ data: { nav, constituents, readAt } }: Props) {
           ].map(([label, value]) => (
             <div key={label}>
               <dt className="text-xs text-muted-foreground">{label}</dt>
-              <dd className="mt-2 font-mono text-xl font-semibold break-all tabular-nums">
+              <dd
+                className={cn(
+                  "mt-2 font-mono text-xl font-semibold break-all tabular-nums",
+                  label === "NAV / share (USDC)" && "text-primary"
+                )}
+              >
                 {value}
               </dd>
             </div>

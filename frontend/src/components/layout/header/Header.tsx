@@ -4,7 +4,7 @@ import { Menu } from "lucide-react";
 
 import { routes } from "@/config/routes";
 
-import { NetworkBadge, ThemeSwitcher } from "@/components/shared";
+import { BrandLogo, NetworkBadge, ThemeSwitcher } from "@/components/shared";
 import {
   Button,
   DropdownMenu,
@@ -21,8 +21,11 @@ export const Header = () => {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 max-w-6xl items-center gap-3">
-        <Link href={routes.home} className="text-lg font-semibold tracking-tight">
-          UniR
+        <Link
+          href={routes.home}
+          className="shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+        >
+          <BrandLogo />
         </Link>
         <NetworkBadge />
         <nav

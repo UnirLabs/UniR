@@ -12,7 +12,7 @@ export function NetworkBadge() {
       <TooltipTrigger asChild>
         <button
           type="button"
-          className="rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-xs font-medium text-gold-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           Testnet
         </button>

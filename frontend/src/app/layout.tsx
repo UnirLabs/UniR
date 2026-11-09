@@ -1,5 +1,5 @@
-import { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Geist_Mono, Inter } from "next/font/google";
 
 import { GoogleAnalytics } from "@next/third-parties/google";
 
@@ -12,8 +12,8 @@ import { Providers } from "@/providers";
 
 import "@/tailwind";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"]
 });
 
@@ -23,6 +23,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = seoConfig;
+export const viewport: Viewport = { themeColor: siteConfig.themeColor };
 
 export default function RootLayout({
   children
@@ -32,7 +33,7 @@ export default function RootLayout({
   return (
     <html lang={siteConfig.locale} suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} flex min-h-screen w-full flex-col antialiased`}
+        className={`${inter.variable} ${geistMono.variable} flex min-h-screen w-full flex-col font-sans antialiased`}
       >
         <Providers>
           {children}

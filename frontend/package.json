@@ -7,7 +7,7 @@
     "name": "Zen Nguyen"
   },
   "scripts": {
-    "dev": "next dev --port 3001",
+    "dev": "next dev --port 3003",
     "build": "next build",
     "start": "next start",
     "analyze": "cross-env ANALYZE=true next build --webpack && open .next/analyze/nodejs.html",

@@ -41,10 +41,11 @@ export function DashboardSidebar() {
             <Link
               key={item.href}
               href={item.href}
+              aria-current={isActive ? "page" : undefined}
               className={cn(
-                "inline-flex min-w-fit items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium capitalize transition-colors",
+                "inline-flex min-w-fit items-center gap-3 rounded-lg border-l-2 border-transparent px-4 py-3 text-sm font-medium capitalize transition-colors",
                 isActive
-                  ? "bg-sidebar-primary text-sidebar-primary-foreground"
+                  ? "border-primary bg-primary/12 text-primary"
                   : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
               )}
             >

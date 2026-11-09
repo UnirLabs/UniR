@@ -7,7 +7,7 @@ export const siteConfig: SiteConfig = {
   url: env.NEXT_PUBLIC_SITE_URL,
   author: "Zen Nguyen",
   locale: "en",
-  themeColor: "#ffffff",
+  themeColor: "#0b1a16",
   keywords: ["UniR", "Stellar", "Soroban", "index vault"],
   social: { github: "https://github.com/UnirLabs" }
 };
