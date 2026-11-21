@@ -1,0 +1,1071 @@
+{
+  "version": 1,
+  "smoke": "week4-final",
+  "network": "TESTNET",
+  "mockOracle": true,
+  "mockSodax": true,
+  "mockPriceUsd": 100,
+  "vault": "CDFBRYZCIFR6AHKKOACI6VWMULCBPEIMC6UAK6KJMQSV5N7AP5VEVXIW",
+  "manager": "CA57ZHJABUDXMJHZOHLTP5E4HJM4ZXRORWYNHJWP5AEMJYEWHDQLKL5J",
+  "oracle": "CAHNIYOFQT7XM6IJTFJ4S5USMOWZNZW2C6G7PT4B7BPXGF7OJ6EAUR6P",
+  "usdc": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "investor": "GCZH5LHQCFV37ROQW7ASWFCPR3DUSTLVNSHSNUX7H7CLESFKOKZWCENN",
+  "keeper": "GDUP7CGETI5P6DHWHCYFJBA7RE57B66WTX3XFWM6XDLXBN3CZNVK2AFZ",
+  "startedAt": "2026-11-21T16:08:21.176Z",
+  "completedAt": "2026-11-21T16:56:43.399Z",
+  "status": "SUCCESS",
+  "failureLocation": null,
+  "depositUsdc": "20000000",
+  "initialInvestorShares": "43879",
+  "minted": "46189",
+  "drainShares": "8106",
+  "inKindShares": "38083",
+  "assertions": [
+    "WASM verified: CDFBRYZCIFR6AHKKOACI6VWMULCBPEIMC6UAK6KJMQSV5N7AP5VEVXIW",
+    "WASM verified: CA57ZHJABUDXMJHZOHLTP5E4HJM4ZXRORWYNHJWP5AEMJYEWHDQLKL5J",
+    "WASM verified: CAHNIYOFQT7XM6IJTFJ4S5USMOWZNZW2C6G7PT4B7BPXGF7OJ6EAUR6P",
+    "Approved execution config",
+    "Investor trustline present: AAPL",
+    "Investor trustline present: NVDA",
+    "Investor trustline present: TSLA",
+    "Investor trustline present: SPY",
+    "Keeper API enabled, ready and idle",
+    "initial: share supply agrees",
+    "initial: cash agrees",
+    "initial: actual custody NAV",
+    "initial: virtual-share NAV",
+    "Investor funded for a 2-USDC deposit",
+    "Deposit quote is positive",
+    "Deposit: immediate NAV-based mint",
+    "fill e282d6bbbb8ef30bb682c8b176b9874caae762cacd4d77e8a0d71830d41b032f: confirmed SUCCESS",
+    "fill e282d6bbbb8ef30bb682c8b176b9874caae762cacd4d77e8a0d71830d41b032f: real keeper signer",
+    "fill e282d6bbbb8ef30bb682c8b176b9874caae762cacd4d77e8a0d71830d41b032f: hash matches",
+    "fill e282d6bbbb8ef30bb682c8b176b9874caae762cacd4d77e8a0d71830d41b032f: vault target",
+    "fill e282d6bbbb8ef30bb682c8b176b9874caae762cacd4d77e8a0d71830d41b032f: swap method",
+    "fill e282d6bbbb8ef30bb682c8b176b9874caae762cacd4d77e8a0d71830d41b032f: intent identity",
+    "fill e282d6bbbb8ef30bb682c8b176b9874caae762cacd4d77e8a0d71830d41b032f: signed input token",
+    "fill e282d6bbbb8ef30bb682c8b176b9874caae762cacd4d77e8a0d71830d41b032f: signed output token",
+    "fill e282d6bbbb8ef30bb682c8b176b9874caae762cacd4d77e8a0d71830d41b032f: signed input amount",
+    "fill e282d6bbbb8ef30bb682c8b176b9874caae762cacd4d77e8a0d71830d41b032f: successful result XDR",
+    "fill e282d6bbbb8ef30bb682c8b176b9874caae762cacd4d77e8a0d71830d41b032f: transaction event ledger",
+    "fill e282d6bbbb8ef30bb682c8b176b9874caae762cacd4d77e8a0d71830d41b032f: input receipt",
+    "fill e282d6bbbb8ef30bb682c8b176b9874caae762cacd4d77e8a0d71830d41b032f: output receipt",
+    "fill e282d6bbbb8ef30bb682c8b176b9874caae762cacd4d77e8a0d71830d41b032f: spent receipt",
+    "fill e282d6bbbb8ef30bb682c8b176b9874caae762cacd4d77e8a0d71830d41b032f: received receipt",
+    "fill e282d6bbbb8ef30bb682c8b176b9874caae762cacd4d77e8a0d71830d41b032f: return amount",
+    "fill e282d6bbbb8ef30bb682c8b176b9874caae762cacd4d77e8a0d71830d41b032f: min-out respected",
+    "fill e282d6bbbb8ef30bb682c8b176b9874caae762cacd4d77e8a0d71830d41b032f: ledger receipt",
+    "fill 5f5b4a97bafc3f1d8aaaf0e3bb07db85c2d93fcf0fd856a7e3a8412fb951b1b3: confirmed SUCCESS",
+    "fill 5f5b4a97bafc3f1d8aaaf0e3bb07db85c2d93fcf0fd856a7e3a8412fb951b1b3: real keeper signer",
+    "fill 5f5b4a97bafc3f1d8aaaf0e3bb07db85c2d93fcf0fd856a7e3a8412fb951b1b3: hash matches",
+    "fill 5f5b4a97bafc3f1d8aaaf0e3bb07db85c2d93fcf0fd856a7e3a8412fb951b1b3: vault target",
+    "fill 5f5b4a97bafc3f1d8aaaf0e3bb07db85c2d93fcf0fd856a7e3a8412fb951b1b3: swap method",
+    "fill 5f5b4a97bafc3f1d8aaaf0e3bb07db85c2d93fcf0fd856a7e3a8412fb951b1b3: intent identity",
+    "fill 5f5b4a97bafc3f1d8aaaf0e3bb07db85c2d93fcf0fd856a7e3a8412fb951b1b3: signed input token",
+    "fill 5f5b4a97bafc3f1d8aaaf0e3bb07db85c2d93fcf0fd856a7e3a8412fb951b1b3: signed output token",
+    "fill 5f5b4a97bafc3f1d8aaaf0e3bb07db85c2d93fcf0fd856a7e3a8412fb951b1b3: signed input amount",
+    "fill 5f5b4a97bafc3f1d8aaaf0e3bb07db85c2d93fcf0fd856a7e3a8412fb951b1b3: successful result XDR",
+    "fill 5f5b4a97bafc3f1d8aaaf0e3bb07db85c2d93fcf0fd856a7e3a8412fb951b1b3: transaction event ledger",
+    "fill 5f5b4a97bafc3f1d8aaaf0e3bb07db85c2d93fcf0fd856a7e3a8412fb951b1b3: input receipt",
+    "fill 5f5b4a97bafc3f1d8aaaf0e3bb07db85c2d93fcf0fd856a7e3a8412fb951b1b3: output receipt",
+    "fill 5f5b4a97bafc3f1d8aaaf0e3bb07db85c2d93fcf0fd856a7e3a8412fb951b1b3: spent receipt",
+    "fill 5f5b4a97bafc3f1d8aaaf0e3bb07db85c2d93fcf0fd856a7e3a8412fb951b1b3: received receipt",
+    "fill 5f5b4a97bafc3f1d8aaaf0e3bb07db85c2d93fcf0fd856a7e3a8412fb951b1b3: return amount",
+    "fill 5f5b4a97bafc3f1d8aaaf0e3bb07db85c2d93fcf0fd856a7e3a8412fb951b1b3: min-out respected",
+    "fill 5f5b4a97bafc3f1d8aaaf0e3bb07db85c2d93fcf0fd856a7e3a8412fb951b1b3: ledger receipt",
+    "fill 357e49d228c476cc7d7c4839096b9a64d093425d7a792e13c8bcfaf02cb98da5: confirmed SUCCESS",
+    "fill 357e49d228c476cc7d7c4839096b9a64d093425d7a792e13c8bcfaf02cb98da5: real keeper signer",
+    "fill 357e49d228c476cc7d7c4839096b9a64d093425d7a792e13c8bcfaf02cb98da5: hash matches",
+    "fill 357e49d228c476cc7d7c4839096b9a64d093425d7a792e13c8bcfaf02cb98da5: vault target",
+    "fill 357e49d228c476cc7d7c4839096b9a64d093425d7a792e13c8bcfaf02cb98da5: swap method",
+    "fill 357e49d228c476cc7d7c4839096b9a64d093425d7a792e13c8bcfaf02cb98da5: intent identity",
+    "fill 357e49d228c476cc7d7c4839096b9a64d093425d7a792e13c8bcfaf02cb98da5: signed input token",
+    "fill 357e49d228c476cc7d7c4839096b9a64d093425d7a792e13c8bcfaf02cb98da5: signed output token",
+    "fill 357e49d228c476cc7d7c4839096b9a64d093425d7a792e13c8bcfaf02cb98da5: signed input amount",
+    "fill 357e49d228c476cc7d7c4839096b9a64d093425d7a792e13c8bcfaf02cb98da5: successful result XDR",
+    "fill 357e49d228c476cc7d7c4839096b9a64d093425d7a792e13c8bcfaf02cb98da5: transaction event ledger",
+    "fill 357e49d228c476cc7d7c4839096b9a64d093425d7a792e13c8bcfaf02cb98da5: input receipt",
+    "fill 357e49d228c476cc7d7c4839096b9a64d093425d7a792e13c8bcfaf02cb98da5: output receipt",
+    "fill 357e49d228c476cc7d7c4839096b9a64d093425d7a792e13c8bcfaf02cb98da5: spent receipt",
+    "fill 357e49d228c476cc7d7c4839096b9a64d093425d7a792e13c8bcfaf02cb98da5: received receipt",
+    "fill 357e49d228c476cc7d7c4839096b9a64d093425d7a792e13c8bcfaf02cb98da5: return amount",
+    "fill 357e49d228c476cc7d7c4839096b9a64d093425d7a792e13c8bcfaf02cb98da5: min-out respected",
+    "fill 357e49d228c476cc7d7c4839096b9a64d093425d7a792e13c8bcfaf02cb98da5: ledger receipt",
+    "fill 4dd65e36fa464de3a7e6e69c74b9a86397141111b6d6076c043b0de7ffa5d826: confirmed SUCCESS",
+    "fill 4dd65e36fa464de3a7e6e69c74b9a86397141111b6d6076c043b0de7ffa5d826: real keeper signer",
+    "fill 4dd65e36fa464de3a7e6e69c74b9a86397141111b6d6076c043b0de7ffa5d826: hash matches",
+    "fill 4dd65e36fa464de3a7e6e69c74b9a86397141111b6d6076c043b0de7ffa5d826: vault target",
+    "fill 4dd65e36fa464de3a7e6e69c74b9a86397141111b6d6076c043b0de7ffa5d826: swap method",
+    "fill 4dd65e36fa464de3a7e6e69c74b9a86397141111b6d6076c043b0de7ffa5d826: intent identity",
+    "fill 4dd65e36fa464de3a7e6e69c74b9a86397141111b6d6076c043b0de7ffa5d826: signed input token",
+    "fill 4dd65e36fa464de3a7e6e69c74b9a86397141111b6d6076c043b0de7ffa5d826: signed output token",
+    "fill 4dd65e36fa464de3a7e6e69c74b9a86397141111b6d6076c043b0de7ffa5d826: signed input amount",
+    "fill 4dd65e36fa464de3a7e6e69c74b9a86397141111b6d6076c043b0de7ffa5d826: successful result XDR",
+    "fill 4dd65e36fa464de3a7e6e69c74b9a86397141111b6d6076c043b0de7ffa5d826: transaction event ledger",
+    "fill 4dd65e36fa464de3a7e6e69c74b9a86397141111b6d6076c043b0de7ffa5d826: input receipt",
+    "fill 4dd65e36fa464de3a7e6e69c74b9a86397141111b6d6076c043b0de7ffa5d826: output receipt",
+    "fill 4dd65e36fa464de3a7e6e69c74b9a86397141111b6d6076c043b0de7ffa5d826: spent receipt",
+    "fill 4dd65e36fa464de3a7e6e69c74b9a86397141111b6d6076c043b0de7ffa5d826: received receipt",
+    "fill 4dd65e36fa464de3a7e6e69c74b9a86397141111b6d6076c043b0de7ffa5d826: return amount",
+    "fill 4dd65e36fa464de3a7e6e69c74b9a86397141111b6d6076c043b0de7ffa5d826: min-out respected",
+    "fill 4dd65e36fa464de3a7e6e69c74b9a86397141111b6d6076c043b0de7ffa5d826: ledger receipt",
+    "deposit: all four constituents",
+    "after-buys: share supply agrees",
+    "after-buys: cash agrees",
+    "after-buys: actual custody NAV",
+    "after-buys: virtual-share NAV",
+    "Deposit: no share changes from keeper",
+    "Deposit: investor USDC debit",
+    "Deposit: supply grows by minted shares only",
+    "Deposit: USDC arrives at AM inventory",
+    "Deposit: vault swap debit",
+    "Deposit: custody purchased CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+    "Deposit: stock comes from inventory CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+    "Deposit: custody purchased CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+    "Deposit: stock comes from inventory CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+    "Deposit: custody purchased CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+    "Deposit: stock comes from inventory CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+    "Deposit: custody purchased CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+    "Deposit: stock comes from inventory CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+    "Deposit: reserve preserved",
+    "Deposit: cash approximately 10% NAV",
+    "Deposit: only stock-unit rounding loss at zero fee",
+    "deposit: API leg count",
+    "deposit: API legs CONFIRMED BUY",
+    "deposit: API tx hashes match on-chain fills",
+    "deposit: API intent IDs match on-chain receipts",
+    "deposit: API amounts match fill 357e49d228c476cc7d7c4839096b9a64d093425d7a792e13c8bcfaf02cb98da5",
+    "deposit: API amounts match fill 4dd65e36fa464de3a7e6e69c74b9a86397141111b6d6076c043b0de7ffa5d826",
+    "deposit: API amounts match fill 5f5b4a97bafc3f1d8aaaf0e3bb07db85c2d93fcf0fd856a7e3a8412fb951b1b3",
+    "deposit: API amounts match fill e282d6bbbb8ef30bb682c8b176b9874caae762cacd4d77e8a0d71830d41b032f",
+    "deposit slippage: exact root code",
+    "deposit slippage: unchanged custody and shares",
+    "Redeeming all minted shares exceeds idle USDC",
+    "redeem above idle liquidity: exact root code",
+    "redeem above idle liquidity: unchanged custody and shares",
+    "before-redeem: share supply agrees",
+    "before-redeem: cash agrees",
+    "before-redeem: actual custody NAV",
+    "before-redeem: virtual-share NAV",
+    "Drain redeem uses only shares minted by this run",
+    "USDC redemption exact payout",
+    "fill 24b4fbad16c7e3653d396b26ede599f4d598a2fd6bb6b5632be57e4bae5411a2: confirmed SUCCESS",
+    "fill 24b4fbad16c7e3653d396b26ede599f4d598a2fd6bb6b5632be57e4bae5411a2: real keeper signer",
+    "fill 24b4fbad16c7e3653d396b26ede599f4d598a2fd6bb6b5632be57e4bae5411a2: hash matches",
+    "fill 24b4fbad16c7e3653d396b26ede599f4d598a2fd6bb6b5632be57e4bae5411a2: vault target",
+    "fill 24b4fbad16c7e3653d396b26ede599f4d598a2fd6bb6b5632be57e4bae5411a2: swap method",
+    "fill 24b4fbad16c7e3653d396b26ede599f4d598a2fd6bb6b5632be57e4bae5411a2: intent identity",
+    "fill 24b4fbad16c7e3653d396b26ede599f4d598a2fd6bb6b5632be57e4bae5411a2: signed input token",
+    "fill 24b4fbad16c7e3653d396b26ede599f4d598a2fd6bb6b5632be57e4bae5411a2: signed output token",
+    "fill 24b4fbad16c7e3653d396b26ede599f4d598a2fd6bb6b5632be57e4bae5411a2: signed input amount",
+    "fill 24b4fbad16c7e3653d396b26ede599f4d598a2fd6bb6b5632be57e4bae5411a2: successful result XDR",
+    "fill 24b4fbad16c7e3653d396b26ede599f4d598a2fd6bb6b5632be57e4bae5411a2: transaction event ledger",
+    "fill 24b4fbad16c7e3653d396b26ede599f4d598a2fd6bb6b5632be57e4bae5411a2: input receipt",
+    "fill 24b4fbad16c7e3653d396b26ede599f4d598a2fd6bb6b5632be57e4bae5411a2: output receipt",
+    "fill 24b4fbad16c7e3653d396b26ede599f4d598a2fd6bb6b5632be57e4bae5411a2: spent receipt",
+    "fill 24b4fbad16c7e3653d396b26ede599f4d598a2fd6bb6b5632be57e4bae5411a2: received receipt",
+    "fill 24b4fbad16c7e3653d396b26ede599f4d598a2fd6bb6b5632be57e4bae5411a2: return amount",
+    "fill 24b4fbad16c7e3653d396b26ede599f4d598a2fd6bb6b5632be57e4bae5411a2: min-out respected",
+    "fill 24b4fbad16c7e3653d396b26ede599f4d598a2fd6bb6b5632be57e4bae5411a2: ledger receipt",
+    "fill 3cd1d0048e7f91fe41460b5bffe278de02bf65c3bead1c6bd91fd7b2d9991101: confirmed SUCCESS",
+    "fill 3cd1d0048e7f91fe41460b5bffe278de02bf65c3bead1c6bd91fd7b2d9991101: real keeper signer",
+    "fill 3cd1d0048e7f91fe41460b5bffe278de02bf65c3bead1c6bd91fd7b2d9991101: hash matches",
+    "fill 3cd1d0048e7f91fe41460b5bffe278de02bf65c3bead1c6bd91fd7b2d9991101: vault target",
+    "fill 3cd1d0048e7f91fe41460b5bffe278de02bf65c3bead1c6bd91fd7b2d9991101: swap method",
+    "fill 3cd1d0048e7f91fe41460b5bffe278de02bf65c3bead1c6bd91fd7b2d9991101: intent identity",
+    "fill 3cd1d0048e7f91fe41460b5bffe278de02bf65c3bead1c6bd91fd7b2d9991101: signed input token",
+    "fill 3cd1d0048e7f91fe41460b5bffe278de02bf65c3bead1c6bd91fd7b2d9991101: signed output token",
+    "fill 3cd1d0048e7f91fe41460b5bffe278de02bf65c3bead1c6bd91fd7b2d9991101: signed input amount",
+    "fill 3cd1d0048e7f91fe41460b5bffe278de02bf65c3bead1c6bd91fd7b2d9991101: successful result XDR",
+    "fill 3cd1d0048e7f91fe41460b5bffe278de02bf65c3bead1c6bd91fd7b2d9991101: transaction event ledger",
+    "fill 3cd1d0048e7f91fe41460b5bffe278de02bf65c3bead1c6bd91fd7b2d9991101: input receipt",
+    "fill 3cd1d0048e7f91fe41460b5bffe278de02bf65c3bead1c6bd91fd7b2d9991101: output receipt",
+    "fill 3cd1d0048e7f91fe41460b5bffe278de02bf65c3bead1c6bd91fd7b2d9991101: spent receipt",
+    "fill 3cd1d0048e7f91fe41460b5bffe278de02bf65c3bead1c6bd91fd7b2d9991101: received receipt",
+    "fill 3cd1d0048e7f91fe41460b5bffe278de02bf65c3bead1c6bd91fd7b2d9991101: return amount",
+    "fill 3cd1d0048e7f91fe41460b5bffe278de02bf65c3bead1c6bd91fd7b2d9991101: min-out respected",
+    "fill 3cd1d0048e7f91fe41460b5bffe278de02bf65c3bead1c6bd91fd7b2d9991101: ledger receipt",
+    "fill e58b07997529bc79fd63989a0135d0474bee8f651da7a6329cc3e7b6c5571c7f: confirmed SUCCESS",
+    "fill e58b07997529bc79fd63989a0135d0474bee8f651da7a6329cc3e7b6c5571c7f: real keeper signer",
+    "fill e58b07997529bc79fd63989a0135d0474bee8f651da7a6329cc3e7b6c5571c7f: hash matches",
+    "fill e58b07997529bc79fd63989a0135d0474bee8f651da7a6329cc3e7b6c5571c7f: vault target",
+    "fill e58b07997529bc79fd63989a0135d0474bee8f651da7a6329cc3e7b6c5571c7f: swap method",
+    "fill e58b07997529bc79fd63989a0135d0474bee8f651da7a6329cc3e7b6c5571c7f: intent identity",
+    "fill e58b07997529bc79fd63989a0135d0474bee8f651da7a6329cc3e7b6c5571c7f: signed input token",
+    "fill e58b07997529bc79fd63989a0135d0474bee8f651da7a6329cc3e7b6c5571c7f: signed output token",
+    "fill e58b07997529bc79fd63989a0135d0474bee8f651da7a6329cc3e7b6c5571c7f: signed input amount",
+    "fill e58b07997529bc79fd63989a0135d0474bee8f651da7a6329cc3e7b6c5571c7f: successful result XDR",
+    "fill e58b07997529bc79fd63989a0135d0474bee8f651da7a6329cc3e7b6c5571c7f: transaction event ledger",
+    "fill e58b07997529bc79fd63989a0135d0474bee8f651da7a6329cc3e7b6c5571c7f: input receipt",
+    "fill e58b07997529bc79fd63989a0135d0474bee8f651da7a6329cc3e7b6c5571c7f: output receipt",
+    "fill e58b07997529bc79fd63989a0135d0474bee8f651da7a6329cc3e7b6c5571c7f: spent receipt",
+    "fill e58b07997529bc79fd63989a0135d0474bee8f651da7a6329cc3e7b6c5571c7f: received receipt",
+    "fill e58b07997529bc79fd63989a0135d0474bee8f651da7a6329cc3e7b6c5571c7f: return amount",
+    "fill e58b07997529bc79fd63989a0135d0474bee8f651da7a6329cc3e7b6c5571c7f: min-out respected",
+    "fill e58b07997529bc79fd63989a0135d0474bee8f651da7a6329cc3e7b6c5571c7f: ledger receipt",
+    "fill 72817bf31748f62f5e2895c7ab38cfd016833fb65d1e43ea5b2e395a79931127: confirmed SUCCESS",
+    "fill 72817bf31748f62f5e2895c7ab38cfd016833fb65d1e43ea5b2e395a79931127: real keeper signer",
+    "fill 72817bf31748f62f5e2895c7ab38cfd016833fb65d1e43ea5b2e395a79931127: hash matches",
+    "fill 72817bf31748f62f5e2895c7ab38cfd016833fb65d1e43ea5b2e395a79931127: vault target",
+    "fill 72817bf31748f62f5e2895c7ab38cfd016833fb65d1e43ea5b2e395a79931127: swap method",
+    "fill 72817bf31748f62f5e2895c7ab38cfd016833fb65d1e43ea5b2e395a79931127: intent identity",
+    "fill 72817bf31748f62f5e2895c7ab38cfd016833fb65d1e43ea5b2e395a79931127: signed input token",
+    "fill 72817bf31748f62f5e2895c7ab38cfd016833fb65d1e43ea5b2e395a79931127: signed output token",
+    "fill 72817bf31748f62f5e2895c7ab38cfd016833fb65d1e43ea5b2e395a79931127: signed input amount",
+    "fill 72817bf31748f62f5e2895c7ab38cfd016833fb65d1e43ea5b2e395a79931127: successful result XDR",
+    "fill 72817bf31748f62f5e2895c7ab38cfd016833fb65d1e43ea5b2e395a79931127: transaction event ledger",
+    "fill 72817bf31748f62f5e2895c7ab38cfd016833fb65d1e43ea5b2e395a79931127: input receipt",
+    "fill 72817bf31748f62f5e2895c7ab38cfd016833fb65d1e43ea5b2e395a79931127: output receipt",
+    "fill 72817bf31748f62f5e2895c7ab38cfd016833fb65d1e43ea5b2e395a79931127: spent receipt",
+    "fill 72817bf31748f62f5e2895c7ab38cfd016833fb65d1e43ea5b2e395a79931127: received receipt",
+    "fill 72817bf31748f62f5e2895c7ab38cfd016833fb65d1e43ea5b2e395a79931127: return amount",
+    "fill 72817bf31748f62f5e2895c7ab38cfd016833fb65d1e43ea5b2e395a79931127: min-out respected",
+    "fill 72817bf31748f62f5e2895c7ab38cfd016833fb65d1e43ea5b2e395a79931127: ledger receipt",
+    "reserve refill: all four constituents",
+    "after-sells: share supply agrees",
+    "after-sells: cash agrees",
+    "after-sells: actual custody NAV",
+    "after-sells: virtual-share NAV",
+    "Sell legs restore USDC reserve",
+    "Investor receives USDC redemption",
+    "Redeem burns exactly the redeemed shares",
+    "Sell proceeds arrive in vault custody",
+    "Sell proceeds come from AM inventory",
+    "Refill: custody sold CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+    "Refill: stock returns to inventory CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+    "Refill: custody sold CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+    "Refill: stock returns to inventory CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+    "Refill: custody sold CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+    "Refill: stock returns to inventory CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+    "Refill: custody sold CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+    "Refill: stock returns to inventory CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+    "deposit: API record matches on-chain fill e282d6bbbb8ef30bb682c8b176b9874caae762cacd4d77e8a0d71830d41b032f",
+    "deposit: API record matches on-chain fill 5f5b4a97bafc3f1d8aaaf0e3bb07db85c2d93fcf0fd856a7e3a8412fb951b1b3",
+    "deposit: API record matches on-chain fill 357e49d228c476cc7d7c4839096b9a64d093425d7a792e13c8bcfaf02cb98da5",
+    "deposit: API record matches on-chain fill 4dd65e36fa464de3a7e6e69c74b9a86397141111b6d6076c043b0de7ffa5d826",
+    "Resumed drain shares match",
+    "reserve refill: API legs CONFIRMED SELL",
+    "reserve refill: API record matches on-chain fill 24b4fbad16c7e3653d396b26ede599f4d598a2fd6bb6b5632be57e4bae5411a2",
+    "reserve refill: API record matches on-chain fill 3cd1d0048e7f91fe41460b5bffe278de02bf65c3bead1c6bd91fd7b2d9991101",
+    "reserve refill: API record matches on-chain fill e58b07997529bc79fd63989a0135d0474bee8f651da7a6329cc3e7b6c5571c7f",
+    "reserve refill: API record matches on-chain fill 72817bf31748f62f5e2895c7ab38cfd016833fb65d1e43ea5b2e395a79931127",
+    "before-in-kind: share supply agrees",
+    "before-in-kind: cash agrees",
+    "before-in-kind: actual custody NAV",
+    "before-in-kind: virtual-share NAV",
+    "Remaining run shares before in-kind exit",
+    "In-kind payout preserves virtual share",
+    "final: share supply agrees",
+    "final: cash agrees",
+    "final: actual custody NAV",
+    "final: virtual-share NAV",
+    "Investor shares back to the pre-run position",
+    "Supply back to the initial value",
+    "Investor receives in-kind USDC",
+    "Investor receives CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+    "Vault pays out CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+    "Investor receives CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+    "Vault pays out CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+    "Investor receives CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+    "Vault pays out CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+    "Investor receives CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+    "Vault pays out CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+    "Keeper API idle after the smoke"
+  ],
+  "transactions": {
+    "deposit": {
+      "hash": "a15b78eecf217eec795df779a6b8ebab4665421d77cfd1d602f91ce1cf45b636",
+      "url": "https://stellar.expert/explorer/testnet/tx/a15b78eecf217eec795df779a6b8ebab4665421d77cfd1d602f91ce1cf45b636",
+      "source": "GCZH5LHQCFV37ROQW7ASWFCPR3DUSTLVNSHSNUX7H7CLESFKOKZWCENN",
+      "status": "SUCCESS",
+      "sourceAccountAuth": 1,
+      "feeStroops": "19918",
+      "ledger": 5850735,
+      "returnValueXdr": "AAAACgAAAAAAAAAAAAAAAAAAtG0="
+    },
+    "redeem-drain-reserve": {
+      "hash": "8d46ac2a636ca78b67190725aa366fa5845e55308c0ae35c6f57a59eee843727",
+      "url": "https://stellar.expert/explorer/testnet/tx/8d46ac2a636ca78b67190725aa366fa5845e55308c0ae35c6f57a59eee843727",
+      "source": "GCZH5LHQCFV37ROQW7ASWFCPR3DUSTLVNSHSNUX7H7CLESFKOKZWCENN",
+      "status": "SUCCESS",
+      "sourceAccountAuth": 1,
+      "feeStroops": "19565",
+      "ledger": 5850755,
+      "returnValueXdr": "AAAACgAAAAAAAAAAAAAAAAA1jnk="
+    },
+    "redeem-in-kind": {
+      "hash": "913e1268b9a767652b8c247655f29560f686a2dbd316219a7c1aa8e9f80f3a2e",
+      "url": "https://stellar.expert/explorer/testnet/tx/913e1268b9a767652b8c247655f29560f686a2dbd316219a7c1aa8e9f80f3a2e",
+      "source": "GCZH5LHQCFV37ROQW7ASWFCPR3DUSTLVNSHSNUX7H7CLESFKOKZWCENN",
+      "status": "SUCCESS",
+      "sourceAccountAuth": 1,
+      "feeStroops": "37438",
+      "ledger": 5851311,
+      "returnValueXdr": "AAAAEAAAAAEAAAAFAAAAEAAAAAEAAAACAAAAEgAAAAFQRc1ewHKado/VrQJQWFLfTwKNzoMOWsUiCbpISDsvAQAAAAoAAAAAAAAAAAAAAAAAGTeQAAAAEAAAAAEAAAACAAAAEgAAAAHtFrJ/3RMJuAoi29IrsBh1hNYHIEHEIt7DwcA41oi1ngAAAAoAAAAAAAAAAAAAAAAAAJEMAAAAEAAAAAEAAAACAAAAEgAAAAGVi9n58/yB4YYk9RDljlogL4v+VTaa/Sx1pPfwWMciUgAAAAoAAAAAAAAAAAAAAAAAAJDoAAAAEAAAAAEAAAACAAAAEgAAAAGSi6f5p+2dOm6CEIIQwImioS8nOVBMFhneWXNPMl7nAwAAAAoAAAAAAAAAAAAAAAAAAJDVAAAAEAAAAAEAAAACAAAAEgAAAAG/IXxCHmqnkyWefR0Er8Z/f7o/tCUNvFxpM/iPgxxlpAAAAAoAAAAAAAAAAAAAAAAAAJDJ"
+    }
+  },
+  "fills": [
+    {
+      "intentId": "e282d6bbbb8ef30bb682c8b176b9874caae762cacd4d77e8a0d71830d41b032f",
+      "hash": "ee47f0b5476bb920aea9e65d0726e2fb370a3fdd6366fcbaf4fcc443acb145fc",
+      "url": "https://stellar.expert/explorer/testnet/tx/ee47f0b5476bb920aea9e65d0726e2fb370a3fdd6366fcbaf4fcc443acb145fc",
+      "ledger": 5850739,
+      "source": "GDUP7CGETI5P6DHWHCYFJBA7RE57B66WTX3XFWM6XDLXBN3CZNVK2AFZ",
+      "tokenIn": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "tokenOut": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+      "amountIn": "4274985",
+      "amountOut": "42749"
+    },
+    {
+      "intentId": "5f5b4a97bafc3f1d8aaaf0e3bb07db85c2d93fcf0fd856a7e3a8412fb951b1b3",
+      "hash": "12b06c616683767b8bd37ab185ebbc8ac80371bc32c277ccfcd7441ad8e13aa6",
+      "url": "https://stellar.expert/explorer/testnet/tx/12b06c616683767b8bd37ab185ebbc8ac80371bc32c277ccfcd7441ad8e13aa6",
+      "ledger": 5850741,
+      "source": "GDUP7CGETI5P6DHWHCYFJBA7RE57B66WTX3XFWM6XDLXBN3CZNVK2AFZ",
+      "tokenIn": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "tokenOut": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+      "amountIn": "4274966",
+      "amountOut": "42749"
+    },
+    {
+      "intentId": "357e49d228c476cc7d7c4839096b9a64d093425d7a792e13c8bcfaf02cb98da5",
+      "hash": "9f0db129eb68d8f7e0a4305aeb27755ab58189b60b8dc65b564ac226d93a2378",
+      "url": "https://stellar.expert/explorer/testnet/tx/9f0db129eb68d8f7e0a4305aeb27755ab58189b60b8dc65b564ac226d93a2378",
+      "ledger": 5850744,
+      "source": "GDUP7CGETI5P6DHWHCYFJBA7RE57B66WTX3XFWM6XDLXBN3CZNVK2AFZ",
+      "tokenIn": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "tokenOut": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+      "amountIn": "4274951",
+      "amountOut": "42749"
+    },
+    {
+      "intentId": "4dd65e36fa464de3a7e6e69c74b9a86397141111b6d6076c043b0de7ffa5d826",
+      "hash": "edd9d3ff8aca7d5f19706002d736a49f26f6ec74ef1305d0f4297c3969d06ec1",
+      "url": "https://stellar.expert/explorer/testnet/tx/edd9d3ff8aca7d5f19706002d736a49f26f6ec74ef1305d0f4297c3969d06ec1",
+      "ledger": 5850747,
+      "source": "GDUP7CGETI5P6DHWHCYFJBA7RE57B66WTX3XFWM6XDLXBN3CZNVK2AFZ",
+      "tokenIn": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "tokenOut": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+      "amountIn": "4274939",
+      "amountOut": "42749"
+    },
+    {
+      "intentId": "24b4fbad16c7e3653d396b26ede599f4d598a2fd6bb6b5632be57e4bae5411a2",
+      "hash": "bbbc0493d63d3486cf46d9b7b133ac4234400ae8a528eb3c79c08404ed937b30",
+      "url": "https://stellar.expert/explorer/testnet/tx/bbbc0493d63d3486cf46d9b7b133ac4234400ae8a528eb3c79c08404ed937b30",
+      "ledger": 5850757,
+      "source": "GDUP7CGETI5P6DHWHCYFJBA7RE57B66WTX3XFWM6XDLXBN3CZNVK2AFZ",
+      "tokenIn": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+      "tokenOut": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "amountIn": "7976",
+      "amountOut": "797600"
+    },
+    {
+      "intentId": "3cd1d0048e7f91fe41460b5bffe278de02bf65c3bead1c6bd91fd7b2d9991101",
+      "hash": "8535630f2265cbd43ad47e8ce9d3aedb4ee36b35c99d9ec29f66480e350114af",
+      "url": "https://stellar.expert/explorer/testnet/tx/8535630f2265cbd43ad47e8ce9d3aedb4ee36b35c99d9ec29f66480e350114af",
+      "ledger": 5850760,
+      "source": "GDUP7CGETI5P6DHWHCYFJBA7RE57B66WTX3XFWM6XDLXBN3CZNVK2AFZ",
+      "tokenIn": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+      "tokenOut": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "amountIn": "7950",
+      "amountOut": "795000"
+    },
+    {
+      "intentId": "e58b07997529bc79fd63989a0135d0474bee8f651da7a6329cc3e7b6c5571c7f",
+      "hash": "bfb1c0fae51321365361c4ac7b5c639f14acb9d9525b5d15059794e66d831b8a",
+      "url": "https://stellar.expert/explorer/testnet/tx/bfb1c0fae51321365361c4ac7b5c639f14acb9d9525b5d15059794e66d831b8a",
+      "ledger": 5850763,
+      "source": "GDUP7CGETI5P6DHWHCYFJBA7RE57B66WTX3XFWM6XDLXBN3CZNVK2AFZ",
+      "tokenIn": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+      "tokenOut": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "amountIn": "7909",
+      "amountOut": "790900"
+    },
+    {
+      "intentId": "72817bf31748f62f5e2895c7ab38cfd016833fb65d1e43ea5b2e395a79931127",
+      "hash": "65d1162b1e78e159b16ac177d90599a131eaeeec06933eb2e272024eb349286d",
+      "url": "https://stellar.expert/explorer/testnet/tx/65d1162b1e78e159b16ac177d90599a131eaeeec06933eb2e272024eb349286d",
+      "ledger": 5850766,
+      "source": "GDUP7CGETI5P6DHWHCYFJBA7RE57B66WTX3XFWM6XDLXBN3CZNVK2AFZ",
+      "tokenIn": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+      "tokenOut": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "amountIn": "7831",
+      "amountOut": "783100"
+    }
+  ],
+  "snapshots": {
+    "initial": {
+      "supply": "43879",
+      "investorShares": "43879",
+      "investorUsdc": "746316099",
+      "vaultUsdc": "999933",
+      "managerUsdc": "50751968",
+      "stocks": [
+        {
+          "token": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+          "vault": "45000",
+          "manager": "49873033",
+          "investor": "131967"
+        },
+        {
+          "token": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+          "vault": "45000",
+          "manager": "49873115",
+          "investor": "131885"
+        },
+        {
+          "token": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+          "vault": "45000",
+          "manager": "49873156",
+          "investor": "131844"
+        },
+        {
+          "token": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+          "vault": "45000",
+          "manager": "49873183",
+          "investor": "131817"
+        }
+      ]
+    },
+    "after-buys": {
+      "supply": "90068",
+      "investorShares": "90068",
+      "investorUsdc": "726316099",
+      "vaultUsdc": "3900092",
+      "managerUsdc": "67851809",
+      "stocks": [
+        {
+          "token": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+          "vault": "87749",
+          "manager": "49830284",
+          "investor": "131967"
+        },
+        {
+          "token": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+          "vault": "87749",
+          "manager": "49830366",
+          "investor": "131885"
+        },
+        {
+          "token": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+          "vault": "87749",
+          "manager": "49830407",
+          "investor": "131844"
+        },
+        {
+          "token": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+          "vault": "87749",
+          "manager": "49830434",
+          "investor": "131817"
+        }
+      ]
+    },
+    "before-redeem": {
+      "supply": "90068",
+      "investorShares": "90068",
+      "investorUsdc": "726316099",
+      "vaultUsdc": "3900092",
+      "managerUsdc": "67851809",
+      "stocks": [
+        {
+          "token": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+          "vault": "87749",
+          "manager": "49830284",
+          "investor": "131967"
+        },
+        {
+          "token": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+          "vault": "87749",
+          "manager": "49830366",
+          "investor": "131885"
+        },
+        {
+          "token": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+          "vault": "87749",
+          "manager": "49830407",
+          "investor": "131844"
+        },
+        {
+          "token": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+          "vault": "87749",
+          "manager": "49830434",
+          "investor": "131817"
+        }
+      ]
+    },
+    "after-sells": {
+      "supply": "81962",
+      "investorShares": "81962",
+      "investorUsdc": "729825980",
+      "vaultUsdc": "3556811",
+      "managerUsdc": "64685209",
+      "stocks": [
+        {
+          "token": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+          "vault": "79918",
+          "manager": "49838115",
+          "investor": "131967"
+        },
+        {
+          "token": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+          "vault": "79840",
+          "manager": "49838275",
+          "investor": "131885"
+        },
+        {
+          "token": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+          "vault": "79799",
+          "manager": "49838357",
+          "investor": "131844"
+        },
+        {
+          "token": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+          "vault": "79773",
+          "manager": "49838410",
+          "investor": "131817"
+        }
+      ]
+    },
+    "before-in-kind": {
+      "supply": "81962",
+      "investorShares": "81962",
+      "investorUsdc": "729825980",
+      "vaultUsdc": "3556811",
+      "managerUsdc": "64685209",
+      "stocks": [
+        {
+          "token": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+          "vault": "79918",
+          "manager": "49838115",
+          "investor": "131967"
+        },
+        {
+          "token": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+          "vault": "79840",
+          "manager": "49838275",
+          "investor": "131885"
+        },
+        {
+          "token": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+          "vault": "79799",
+          "manager": "49838357",
+          "investor": "131844"
+        },
+        {
+          "token": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+          "vault": "79773",
+          "manager": "49838410",
+          "investor": "131817"
+        }
+      ]
+    },
+    "final": {
+      "supply": "43879",
+      "investorShares": "43879",
+      "investorUsdc": "731478604",
+      "vaultUsdc": "1904187",
+      "managerUsdc": "64685209",
+      "stocks": [
+        {
+          "token": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+          "vault": "42786",
+          "manager": "49838115",
+          "investor": "169099"
+        },
+        {
+          "token": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+          "vault": "42744",
+          "manager": "49838275",
+          "investor": "168981"
+        },
+        {
+          "token": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+          "vault": "42722",
+          "manager": "49838357",
+          "investor": "168921"
+        },
+        {
+          "token": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+          "vault": "42708",
+          "manager": "49838410",
+          "investor": "168882"
+        }
+      ]
+    }
+  },
+  "nav": {
+    "initial": {
+      "holdings": [
+        {
+          "balance": "45000",
+          "exponent": -5,
+          "feed_id": 922,
+          "price": "10000000",
+          "timestamp_us": "1795277305000000",
+          "token": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+          "value": "4500000"
+        },
+        {
+          "balance": "45000",
+          "exponent": -5,
+          "feed_id": 1314,
+          "price": "10000000",
+          "timestamp_us": "1795277305000000",
+          "token": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+          "value": "4500000"
+        },
+        {
+          "balance": "45000",
+          "exponent": -5,
+          "feed_id": 1435,
+          "price": "10000000",
+          "timestamp_us": "1795277305000000",
+          "token": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+          "value": "4500000"
+        },
+        {
+          "balance": "45000",
+          "exponent": -5,
+          "feed_id": 1398,
+          "price": "10000000",
+          "timestamp_us": "1795277305000000",
+          "token": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+          "value": "4500000"
+        }
+      ],
+      "nav_per_share": "4329975843",
+      "price_timestamp_us": "1795277305000000",
+      "total_supply": "43879",
+      "total_value": "18999933",
+      "usdc_balance": "999933"
+    },
+    "after-buys": {
+      "holdings": [
+        {
+          "balance": "87749",
+          "exponent": -5,
+          "feed_id": 922,
+          "price": "10000000",
+          "timestamp_us": "1795277379000000",
+          "token": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+          "value": "8774900"
+        },
+        {
+          "balance": "87749",
+          "exponent": -5,
+          "feed_id": 1314,
+          "price": "10000000",
+          "timestamp_us": "1795277379000000",
+          "token": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+          "value": "8774900"
+        },
+        {
+          "balance": "87749",
+          "exponent": -5,
+          "feed_id": 1435,
+          "price": "10000000",
+          "timestamp_us": "1795277379000000",
+          "token": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+          "value": "8774900"
+        },
+        {
+          "balance": "87749",
+          "exponent": -5,
+          "feed_id": 1398,
+          "price": "10000000",
+          "timestamp_us": "1795277379000000",
+          "token": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+          "value": "8774900"
+        }
+      ],
+      "nav_per_share": "4329979571",
+      "price_timestamp_us": "1795277379000000",
+      "total_supply": "90068",
+      "total_value": "38999692",
+      "usdc_balance": "3900092"
+    },
+    "before-redeem": {
+      "holdings": [
+        {
+          "balance": "87749",
+          "exponent": -5,
+          "feed_id": 922,
+          "price": "10000000",
+          "timestamp_us": "1795277407000000",
+          "token": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+          "value": "8774900"
+        },
+        {
+          "balance": "87749",
+          "exponent": -5,
+          "feed_id": 1314,
+          "price": "10000000",
+          "timestamp_us": "1795277407000000",
+          "token": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+          "value": "8774900"
+        },
+        {
+          "balance": "87749",
+          "exponent": -5,
+          "feed_id": 1435,
+          "price": "10000000",
+          "timestamp_us": "1795277407000000",
+          "token": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+          "value": "8774900"
+        },
+        {
+          "balance": "87749",
+          "exponent": -5,
+          "feed_id": 1398,
+          "price": "10000000",
+          "timestamp_us": "1795277407000000",
+          "token": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+          "value": "8774900"
+        }
+      ],
+      "nav_per_share": "4329979571",
+      "price_timestamp_us": "1795277407000000",
+      "total_supply": "90068",
+      "total_value": "38999692",
+      "usdc_balance": "3900092"
+    },
+    "after-sells": {
+      "holdings": [
+        {
+          "balance": "79918",
+          "exponent": -5,
+          "feed_id": 922,
+          "price": "10000000",
+          "timestamp_us": "1795277474000000",
+          "token": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+          "value": "7991800"
+        },
+        {
+          "balance": "79840",
+          "exponent": -5,
+          "feed_id": 1314,
+          "price": "10000000",
+          "timestamp_us": "1795277474000000",
+          "token": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+          "value": "7984000"
+        },
+        {
+          "balance": "79799",
+          "exponent": -5,
+          "feed_id": 1435,
+          "price": "10000000",
+          "timestamp_us": "1795277474000000",
+          "token": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+          "value": "7979900"
+        },
+        {
+          "balance": "79773",
+          "exponent": -5,
+          "feed_id": 1398,
+          "price": "10000000",
+          "timestamp_us": "1795277474000000",
+          "token": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+          "value": "7977300"
+        }
+      ],
+      "nav_per_share": "4329979624",
+      "price_timestamp_us": "1795277474000000",
+      "total_supply": "81962",
+      "total_value": "35489811",
+      "usdc_balance": "3556811"
+    },
+    "before-in-kind": {
+      "holdings": [
+        {
+          "balance": "79918",
+          "exponent": -5,
+          "feed_id": 922,
+          "price": "10000000",
+          "timestamp_us": "1795280184000000",
+          "token": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+          "value": "7991800"
+        },
+        {
+          "balance": "79840",
+          "exponent": -5,
+          "feed_id": 1314,
+          "price": "10000000",
+          "timestamp_us": "1795280184000000",
+          "token": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+          "value": "7984000"
+        },
+        {
+          "balance": "79799",
+          "exponent": -5,
+          "feed_id": 1435,
+          "price": "10000000",
+          "timestamp_us": "1795280184000000",
+          "token": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+          "value": "7979900"
+        },
+        {
+          "balance": "79773",
+          "exponent": -5,
+          "feed_id": 1398,
+          "price": "10000000",
+          "timestamp_us": "1795280184000000",
+          "token": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+          "value": "7977300"
+        }
+      ],
+      "nav_per_share": "4329979624",
+      "price_timestamp_us": "1795280184000000",
+      "total_supply": "81962",
+      "total_value": "35489811",
+      "usdc_balance": "3556811"
+    },
+    "final": {
+      "holdings": [
+        {
+          "balance": "42786",
+          "exponent": -5,
+          "feed_id": 922,
+          "price": "10000000",
+          "timestamp_us": "1795280197000000",
+          "token": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+          "value": "4278600"
+        },
+        {
+          "balance": "42744",
+          "exponent": -5,
+          "feed_id": 1314,
+          "price": "10000000",
+          "timestamp_us": "1795280197000000",
+          "token": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+          "value": "4274400"
+        },
+        {
+          "balance": "42722",
+          "exponent": -5,
+          "feed_id": 1435,
+          "price": "10000000",
+          "timestamp_us": "1795280197000000",
+          "token": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+          "value": "4272200"
+        },
+        {
+          "balance": "42708",
+          "exponent": -5,
+          "feed_id": 1398,
+          "price": "10000000",
+          "timestamp_us": "1795280197000000",
+          "token": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+          "value": "4270800"
+        }
+      ],
+      "nav_per_share": "4330033728",
+      "price_timestamp_us": "1795280197000000",
+      "total_supply": "43879",
+      "total_value": "19000187",
+      "usdc_balance": "1904187"
+    }
+  },
+  "negatives": [
+    {
+      "name": "deposit slippage",
+      "expected": 11,
+      "actual": 11,
+      "unchanged": true
+    },
+    {
+      "name": "redeem above idle liquidity",
+      "expected": 12,
+      "actual": 12,
+      "unchanged": true
+    }
+  ],
+  "api": {
+    "statusBefore": {
+      "enabled": true,
+      "ready": true,
+      "deployment": {
+        "vault": "CDFBRYZCIFR6AHKKOACI6VWMULCBPEIMC6UAK6KJMQSV5N7AP5VEVXIW"
+      },
+      "counts": [
+        {
+          "status": 1,
+          "label": "PLANNED",
+          "count": 0
+        },
+        {
+          "status": 2,
+          "label": "SUBMITTED",
+          "count": 0
+        },
+        {
+          "status": 3,
+          "label": "CONFIRMED",
+          "count": 32
+        },
+        {
+          "status": 4,
+          "label": "FAILED",
+          "count": 0
+        },
+        {
+          "status": 5,
+          "label": "EXPIRED",
+          "count": 0
+        },
+        {
+          "status": 6,
+          "label": "CANCELLED",
+          "count": 0
+        }
+      ]
+    },
+    "statusAfter": {
+      "enabled": true,
+      "ready": true,
+      "deployment": {
+        "vault": "CDFBRYZCIFR6AHKKOACI6VWMULCBPEIMC6UAK6KJMQSV5N7AP5VEVXIW"
+      },
+      "counts": [
+        {
+          "status": 1,
+          "label": "PLANNED",
+          "count": 0
+        },
+        {
+          "status": 2,
+          "label": "SUBMITTED",
+          "count": 0
+        },
+        {
+          "status": 3,
+          "label": "CONFIRMED",
+          "count": 32
+        },
+        {
+          "status": 4,
+          "label": "FAILED",
+          "count": 0
+        },
+        {
+          "status": 5,
+          "label": "EXPIRED",
+          "count": 0
+        },
+        {
+          "status": 6,
+          "label": "CANCELLED",
+          "count": 0
+        }
+      ]
+    },
+    "legs": {
+      "deposit": [
+        {
+          "intentId": "e282d6bbbb8ef30bb682c8b176b9874caae762cacd4d77e8a0d71830d41b032f",
+          "sideLabel": "BUY",
+          "statusLabel": "CONFIRMED",
+          "txHash": "ee47f0b5476bb920aea9e65d0726e2fb370a3fdd6366fcbaf4fcc443acb145fc",
+          "tokenIn": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+          "tokenOut": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+          "amountIn": "4274985",
+          "amountOut": "42749"
+        },
+        {
+          "intentId": "5f5b4a97bafc3f1d8aaaf0e3bb07db85c2d93fcf0fd856a7e3a8412fb951b1b3",
+          "sideLabel": "BUY",
+          "statusLabel": "CONFIRMED",
+          "txHash": "12b06c616683767b8bd37ab185ebbc8ac80371bc32c277ccfcd7441ad8e13aa6",
+          "tokenIn": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+          "tokenOut": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+          "amountIn": "4274966",
+          "amountOut": "42749"
+        },
+        {
+          "intentId": "357e49d228c476cc7d7c4839096b9a64d093425d7a792e13c8bcfaf02cb98da5",
+          "sideLabel": "BUY",
+          "statusLabel": "CONFIRMED",
+          "txHash": "9f0db129eb68d8f7e0a4305aeb27755ab58189b60b8dc65b564ac226d93a2378",
+          "tokenIn": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+          "tokenOut": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+          "amountIn": "4274951",
+          "amountOut": "42749"
+        },
+        {
+          "intentId": "4dd65e36fa464de3a7e6e69c74b9a86397141111b6d6076c043b0de7ffa5d826",
+          "sideLabel": "BUY",
+          "statusLabel": "CONFIRMED",
+          "txHash": "edd9d3ff8aca7d5f19706002d736a49f26f6ec74ef1305d0f4297c3969d06ec1",
+          "tokenIn": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+          "tokenOut": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+          "amountIn": "4274939",
+          "amountOut": "42749"
+        }
+      ],
+      "reserve refill": [
+        {
+          "intentId": "24b4fbad16c7e3653d396b26ede599f4d598a2fd6bb6b5632be57e4bae5411a2",
+          "sideLabel": "SELL",
+          "statusLabel": "CONFIRMED",
+          "txHash": "bbbc0493d63d3486cf46d9b7b133ac4234400ae8a528eb3c79c08404ed937b30",
+          "tokenIn": "CC7SC7CCDZVKPEZFTZ6R2BFPYZ7X7OR7WQSQ3PC4NEZ7RD4DDRS2IP4H",
+          "tokenOut": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+          "amountIn": "7976",
+          "amountOut": "797600"
+        },
+        {
+          "intentId": "3cd1d0048e7f91fe41460b5bffe278de02bf65c3bead1c6bd91fd7b2d9991101",
+          "sideLabel": "SELL",
+          "statusLabel": "CONFIRMED",
+          "txHash": "8535630f2265cbd43ad47e8ce9d3aedb4ee36b35c99d9ec29f66480e350114af",
+          "tokenIn": "CCJIXJ7ZU7WZ2OTOQIIIEEGARGRKCLZHHFIEYFQZ3ZMXGTZSL3TQHALI",
+          "tokenOut": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+          "amountIn": "7950",
+          "amountOut": "795000"
+        },
+        {
+          "intentId": "e58b07997529bc79fd63989a0135d0474bee8f651da7a6329cc3e7b6c5571c7f",
+          "sideLabel": "SELL",
+          "statusLabel": "CONFIRMED",
+          "txHash": "bfb1c0fae51321365361c4ac7b5c639f14acb9d9525b5d15059794e66d831b8a",
+          "tokenIn": "CCKYXWPZ6P6IDYMGET2RBZMOLIQC7C76KU3JV7JMOWSPP4CYY4RFFLJS",
+          "tokenOut": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+          "amountIn": "7909",
+          "amountOut": "790900"
+        },
+        {
+          "intentId": "72817bf31748f62f5e2895c7ab38cfd016833fb65d1e43ea5b2e395a79931127",
+          "sideLabel": "SELL",
+          "statusLabel": "CONFIRMED",
+          "txHash": "65d1162b1e78e159b16ac177d90599a131eaeeec06933eb2e272024eb349286d",
+          "tokenIn": "CDWRNMT73UJQTOAKELN5EK5QDB2YJVQHEBA4IIW6YPA4AOGWRC2Z5G2N",
+          "tokenOut": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+          "amountIn": "7831",
+          "amountOut": "783100"
+        }
+      ]
+    },
+    "attribution": {
+      "deposit": {
+        "triggerTx": "a15b78eecf217eec795df779a6b8ebab4665421d77cfd1d602f91ce1cf45b636",
+        "triggerTxLegs": 4,
+        "triggerEvents": [
+          "CDFBRYZCIFR6AHKKOACI6VWMULCBPEIMC6UAK6KJMQSV5N7AP5VEVXIW:0025128715482603520-0000000002"
+        ]
+      },
+      "reserve refill": {
+        "triggerTx": "8d46ac2a636ca78b67190725aa366fa5845e55308c0ae35c6f57a59eee843727",
+        "triggerTxLegs": 0,
+        "triggerEvents": [
+          "reserve:CDFBRYZCIFR6AHKKOACI6VWMULCBPEIMC6UAK6KJMQSV5N7AP5VEVXIW:0025128715482603520-0000000002"
+        ]
+      }
+    }
+  },
+  "resumes": [
+    {
+      "at": "2026-11-21T16:56:17.245Z",
+      "reconciled": ["deposit", "redeem-drain-reserve"]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # UniR frontend
 
-English investor app for the UniR Soroban index vault (weeks 1–3). **Stellar Testnet only. No real funds.** Mock prices and mock stocks are not market quotes or Robinhood/SODAX assets. The contracts are not audited.
+English investor app for the UniR Soroban index vault (SOW weeks 1–4; see the [week-4 handover](../docs/week4-handover.md)). **Stellar Testnet only. No real funds.** Mock prices and mock stocks are not market quotes or Robinhood/SODAX assets. The contracts are not audited.
 
 ## Run
 
@@ -34,12 +34,16 @@ pnpm --filter @unir/frontend test
 
 ## Demo walkthrough (under five minutes)
 
-1. Open / and explain Week 1 contracts versus upcoming Week 2 execution / Week 3 investor transactions.
-2. Open /vault without signing in. Show the testnet/mock warning, contract links, configured 25% target weights and actual custody balances.
-3. Refresh NAV: the browser builds a zero-signature Mock Pyth Lazer payload ($100 per constituent, exponent −5), then simulates nav() on Soroban RPC. Nothing is signed or submitted. NAV reflects current holdings valued at **fabricated prices**, not live market prices.
-4. Explain that target allocations are not current holdings; Week 1 does not swap. A previously emptied vault retains virtual-share dust and need not return to $1/share. A zero real supply does not indicate an investable quote.
-5. Show the dated evidence table: deposit → seed mock holdings → NAV-priced deposit → USDC redeem → in-kind redeem. Evidence is historical, not the current live state. Negative checks were simulations, not submitted transactions.
-6. Optionally start the backend, sign in with a testnet wallet, visit Overview / Wallet, then /vault to see that wallet’s uIDX balance. Rejecting wallet access or signing should leave the public demo usable.
+Loom script for the full flow. Start the stack as described in the [runbook](../docs/runbook.md#2-start-the-stack). Use a Testnet wallet funded with testnet USDC and keep [Stellar Expert](https://stellar.expert/explorer/testnet) open in a second tab.
+
+1. **/ (0:00–0:30).** The problem: single tokenized stocks still leave the investor to pick and allocate. UniR offers one index token with an equal-weight basket. Point out the Testnet/mock badge.
+2. **/vault (0:30–1:15).** No wallet is needed here. Show the contract IDs (vault, oracle, USDC SAC), the 25% target weights and the live NAV. NAV is recomputed by simulating `nav()` with a fresh mock Pyth payload from actual custody balances; it uses **fabricated $100 prices**.
+3. **/invest → Connect wallet (1:15–1:45).** Connect Varial (formerly Freighter). Show the XLM, USDC trustline and balance checks, then the basket table with actual vs target weights (10% USDC reserve, 4 × 22.5%).
+4. **Deposit (1:45–2:45).** Open _Deposit USDC_ and enter 2. Show the simulated quote, the 0.5% minimum and the fee estimate, then approve in the wallet. The confirmation shows the **minted uIDX taken from the contract return value** and an explorer link. The Keeper tracker moves from _indexing_ to _executing (n/4)_ to _Basket rebalanced (4/4)_. Open one BUY leg on Stellar Expert: the source is the Keeper and the method is `execute_swap`.
+5. **Redeem (2:45–3:45).** Use _Max via USDC_ (bounded by idle liquidity) and show the quote. Briefly show the _In kind_ tab with its payout preview, and explain the fallback when idle USDC is insufficient.
+6. **Proof (3:45–4:45).** Open [docs/week4-handover.md](../docs/week4-handover.md): the final smoke (250 assertions, 4 BUY + 4 SELL Keeper legs, in-kind exit) with Stellar Expert links, the deployed addresses and the test report.
+
+Explain that negative cases (slippage, insufficient liquidity) were simulation-only and were never submitted. Rejecting the wallet prompt leaves the page usable.
 
 The cleanup namespaces browser sessions under `unir.auth-session`; previously signed-in demo users should sign in again.
 

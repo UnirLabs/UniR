@@ -83,6 +83,10 @@ smoke required this override for code/storage rent. Source authorization remains
 mandatory; legacy and protocol-30 AddressV2 credentials are never signed by the
 worker. Disabled-worker startup and mocked-RPC/DB tests spend nothing.
 
+## Known limitation: reserve-check attribution
+
+A reserve check reads a **live** chain snapshot, while `latestTrigger` reads only events that have already been ingested. If a redeem lands between the last ingested page and the snapshot, the refill SELL legs are planned under `reserve:<previous investor event>` (no `txHash`) instead of under the redeem. Execution is still correct: intent IDs are stable and receipts are verified. However, `GET /v1/keeper/intents?triggerTx=<redeem>` then returns 0 rows, and the investor tracker shows "No swaps needed". This was observed in the week-4 smoke (see [handover](../../../../docs/week4-handover.md#known-limitations)). A future fix should skip the reserve check until ingestion has covered the snapshot ledger.
+
 ## Operator backfill: RPC retention gap
 
 Public testnet RPC keeps about seven days of ledgers. If the worker was stopped for

@@ -2,6 +2,10 @@
 
 > **TESTNET ONLY.** Mock Pyth accepts arbitrary signatures. Anyone can fabricate a price; this deployment is not secure for real funds. Mock stocks are issuer-controlled test assets, **not** Robinhood/SODAX stocks. This is not an audited production vault.
 
+## Week 4: final Testnet smoke and handover
+
+The final acceptance smoke ran against this same deployment on 2026-11-21 and passed with **250 assertions**. It covered a 2-USDC deposit with an exact NAV-quoted mint, 4 Keeper BUYs, a reserve-draining USDC redeem, 4 Keeper SELLs, and an in-kind exit. A clean `stellar contract build --locked` reproduces all three deployed WASM hashes. See the [handover](../docs/week4-handover.md), the [report](deployments/testnet-week4-smoke.json), the [architecture](../docs/architecture.md) and the [runbook](../docs/runbook.md).
+
 ## Week 2 completed
 
 The existing vault was upgraded in place; its address, stored week-1 config,
@@ -121,4 +125,4 @@ Final vault residual: **1 USDC stroop and 1 base unit of each stock**, reserved 
 - [Pyth verifier source](https://github.com/pyth-network/pyth-lazer-public/tree/main/contracts/stellar/contracts/pyth-lazer-stellar)
 - [Pyth SDK 0.4.0](https://docs.rs/pyth-lazer-stellar-sdk/0.4.0/pyth_lazer_stellar_sdk/)
 - [OpenZeppelin Stellar tokens](https://docs.rs/stellar-tokens/0.7.3/stellar_tokens/)
-- [SOW](../docs/sow_unir.docx.md), weeks 1–2
+- [SOW](../docs/sow_unir.docx.md), weeks 1–4
