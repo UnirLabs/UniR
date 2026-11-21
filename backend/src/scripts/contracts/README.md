@@ -11,7 +11,7 @@ pnpm --filter @unir/backend contracts:e2e:testnet
 pnpm --filter @unir/backend contracts:deploy:testnet --fresh
 ```
 
-All four scripts support `--help` without contacting RPC. `env-cmd` reads `backend/.env`. Supply the existing `STELLAR_NETWORK=TESTNET`, exact testnet passphrase, HTTPS RPC URL, and true USDC asset/SAC settings. `UNIR_ADMIN_SECRET_KEY` signs deployments and mock-stock mints; `UNIR_INVESTOR_SECRET_KEY` signs investor transactions. Use distinct, already XLM-funded accounts. The investor needs at least 3 testnet USDC and XLM reserves for four trustlines. No USDC is minted by these scripts.
+All scripts support `--help` without contacting RPC. `env-cmd` reads `backend/.env`. Supply the existing `STELLAR_NETWORK=TESTNET`, exact testnet passphrase, HTTPS RPC URL, and true USDC asset/SAC settings. `UNIR_ADMIN_SECRET_KEY` signs deployments and mock-stock mints; `UNIR_INVESTOR_SECRET_KEY` signs investor transactions. Use distinct, already XLM-funded accounts. The investor needs at least 3 testnet USDC and XLM reserves for four trustlines. No USDC is minted by these scripts.
 
 Deployment reads the **already-built** `contracts/target/wasm32v1-none/release/{unir_mock_pyth_lazer,unir_index_vault}.wasm`. It creates the unsigned oracle, issuer-admin classic AAPL/NVDA/TSLA/SPY SACs if absent, and a vault with weights 2500, max price age 300s, name `UniR US Leaders Index`, symbol `uIDX`. Constructor arguments come from the WASM spec. It writes `contracts/deployments/testnet.json` **only at runtime**, after every transaction is confirmed `SUCCESS`. The manifest contains only public network/account/contract/feed/WASM data and receipts. No RPC URLs, private keys, signatures or signed transactions are written.
 
@@ -56,6 +56,31 @@ RPC protocol 30 omits the old event success flag and uses AddressV2 auth; the
 verifier handles both without relaxing actual SUCCESS/receipt/source checks.
 
 See the [complete runbook and evidence](../../../../docs/week2-sodax-keeper.md).
+
+## Week-4 final acceptance smoke
+
+```sh
+# API + Keeper worker running (KEEPER_ENABLED=true). Fee override only after explicit approval.
+UNIR_SMOKE_API_URL=http://localhost:3002 \
+  pnpm --filter @unir/backend contracts:e2e:week4:testnet
+```
+
+The script signs only investor transactions; every swap must come from the real worker. It works against the current live vault, even one with an existing supply, and leaves earlier investor positions untouched.
+
+1. **Preflight:** WASM hashes, `execution_config()`, investor trustlines, ≥ 2 USDC, and a Keeper API (`UNIR_SMOKE_API_URL`, HTTPS or `http://localhost`) that is enabled and ready with zero PLANNED/SUBMITTED/FAILED/EXPIRED intents. The Keeper seed is never loaded.
+2. **Deposit:** 2 USDC with `min_shares` set to the exact quote. Wait for 4 BUY fills, each verified the same way as in week 2 (signer, envelope, receipt, custody and AM deltas).
+3. **API cross-check:** every fill is looked up by intent ID (`/v1/keeper/intents/<id>`). The trigger attribution, including `triggerTx` row counts, is recorded rather than assumed.
+4. **Negatives:** simulation-only deposit slippage (#11) and redeem above idle cash (#12), with custody unchanged.
+5. **Redeem:** a USDC redeem that drains 90% of idle cash, then 4 SELL fills that restore the reserve.
+6. **Exit:** an in-kind exit of this run's remaining shares. The final investor shares and supply equal their starting values.
+
+Journal and report: `backend/.contracts-testnet/e2e-week4-<vault>.json` and `.report.json`. The run is single-use.
+
+- `--resume-empty` is allowed only when zero transactions were recorded.
+- `--resume-confirmed` is allowed only for a STOPPED report whose recorded `deposit` / `redeem-drain-reserve` receipts are all SUCCESS. Each one is re-verified on chain (hash, source, ledger, method, arguments, return value) before anything else happens, the original snapshots are reused, and nothing is resent.
+- In-kind or unresolved receipts are never resumed.
+
+The completed run is published as [`contracts/deployments/testnet-week4-smoke.json`](../../../../contracts/deployments/testnet-week4-smoke.json). Shared read/verification helpers live in `smoke-kit.ts`; week 2 uses them too.
 
 ## Historical week-1 assertions and reports
 
