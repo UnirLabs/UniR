@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { afterEach, mock, test } from "node:test";
 
-import { nativeToScVal, rpc } from "@stellar/stellar-sdk";
+import { Asset, nativeToScVal, rpc } from "@stellar/stellar-sdk";
 
 // Node 24's built-in TypeScript stripping; no test framework or network required.
 registerHooks({
@@ -172,6 +172,25 @@ test("public config agrees with committed deployment manifest", () => {
   assert.equal(config.usdc, manifest.contracts.usdc);
   assert.equal(config.sourceAccount, manifest.issuer);
   assert.deepEqual(config.feeds, manifest.feeds);
+  assert.equal(manifest.version, config.manifestVersion);
+  assert.equal(config.mockSodax, manifest.contracts.mockSodax);
+  assert.equal(config.keeper, manifest.keeper);
+  assert.equal(config.executionStartLedger, manifest.executionStartLedger);
+  assert.equal(config.stockIssuer, manifest.issuer);
+  assert.equal(config.usdcIssuer, manifest.usdcIssuer);
+});
+
+test("classic asset codes and issuers derive the configured SAC contract ids", () => {
+  assert.equal(
+    new Asset(config.usdcCode, config.usdcIssuer).contractId(config.networkPassphrase),
+    config.usdc
+  );
+  for (const feed of config.feeds) {
+    assert.equal(
+      new Asset(feed.code, config.stockIssuer).contractId(config.networkPassphrase),
+      feed.token
+    );
+  }
 });
 
 test("config and NAV are unsigned simulated reads; balances preserve zero and large values", async () => {

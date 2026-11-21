@@ -29,12 +29,12 @@ export function Hero() {
         </p>
         <div className="flex flex-wrap gap-3">
           <Button asChild size="lg">
-            <Link href={routes.vault}>
-              View live vault <ArrowUpRight aria-hidden="true" />
+            <Link href={routes.invest}>
+              Invest in 1 click <ArrowUpRight aria-hidden="true" />
             </Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link href={routes.signIn}>Connect wallet</Link>
+            <Link href={routes.vault}>View live vault</Link>
           </Button>
         </div>
       </div>

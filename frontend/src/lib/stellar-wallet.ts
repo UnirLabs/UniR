@@ -2,10 +2,10 @@
 
 import { Networks, StellarWalletsKit } from "@creit-tech/stellar-wallets-kit";
 import { AlbedoModule } from "@creit-tech/stellar-wallets-kit/modules/albedo";
-import { FreighterModule } from "@creit-tech/stellar-wallets-kit/modules/freighter";
 import { HanaModule } from "@creit-tech/stellar-wallets-kit/modules/hana";
 import { LobstrModule } from "@creit-tech/stellar-wallets-kit/modules/lobstr";
 import { RabetModule } from "@creit-tech/stellar-wallets-kit/modules/rabet";
+import { VarialModule } from "@creit-tech/stellar-wallets-kit/modules/varial";
 import { xBullModule } from "@creit-tech/stellar-wallets-kit/modules/xbull";
 import { StrKey } from "@stellar/stellar-sdk";
 
@@ -26,7 +26,8 @@ const ensureInitialized = (): void => {
 
   StellarWalletsKit.init({
     modules: [
-      new FreighterModule(),
+      // Varial is the renamed Freighter wallet (kit 2.8 aliases modules/freighter to it).
+      new VarialModule(),
       new AlbedoModule(),
       new LobstrModule(),
       new RabetModule(),
@@ -51,6 +52,17 @@ export const connectWallet = async (): Promise<string> => {
   }
 
   return address;
+};
+
+/** Passphrase reported by the selected wallet, or null when the wallet cannot report it. */
+export const getWalletNetwork = async (): Promise<string | null> => {
+  ensureInitialized();
+  try {
+    const { networkPassphrase } = await StellarWalletsKit.getNetwork();
+    return networkPassphrase || null;
+  } catch {
+    return null;
+  }
 };
 
 export const signTransaction = async (

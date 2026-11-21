@@ -5,6 +5,7 @@ import { env } from "@/env";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${env.NEXT_PUBLIC_SITE_URL}/`, changeFrequency: "weekly", priority: 1 },
-    { url: `${env.NEXT_PUBLIC_SITE_URL}/vault`, changeFrequency: "daily", priority: 0.9 }
+    { url: `${env.NEXT_PUBLIC_SITE_URL}/vault`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${env.NEXT_PUBLIC_SITE_URL}/invest`, changeFrequency: "daily", priority: 0.9 }
   ];
 }

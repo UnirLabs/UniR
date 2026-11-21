@@ -92,6 +92,15 @@ export class KeeperService {
           },
         );
       }
+      if (query.triggerTx !== undefined) {
+        // Any trigger type (DEPOSIT, REDEEM, REDEEM_IN_KIND…): BUY and SELL legs alike.
+        builder.innerJoin(
+          VaultEvent,
+          'anyTrigger',
+          'anyTrigger.eventId = intent.triggerEvent AND anyTrigger.vault = intent.vault AND anyTrigger.txHash = :triggerTx',
+          { triggerTx: query.triggerTx.toLowerCase() },
+        );
+      }
       const [entities, pagination] = await paginate(builder, query, {
         skipCount: false,
         takeAll: false,

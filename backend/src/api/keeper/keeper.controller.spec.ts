@@ -212,6 +212,9 @@ describe('Keeper public versioned HTTP API', () => {
     { order: 'DROP TABLE' },
     { depositTx: 'bad' },
     { depositTx: ['a'.repeat(64), 'b'.repeat(64)] },
+    { triggerTx: 'bad' },
+    { triggerTx: 'g'.repeat(64) },
+    { triggerTx: ['a'.repeat(64), 'b'.repeat(64)] },
   ])('rejects invalid query %p before reading the database', async (query) => {
     await request(app.getHttpServer())
       .get('/api/v1/keeper/intents')

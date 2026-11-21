@@ -82,3 +82,31 @@ TESTNET configuration. Do not persist a larger budget as the default. The live
 smoke required this override for code/storage rent. Source authorization remains
 mandatory; legacy and protocol-30 AddressV2 credentials are never signed by the
 worker. Disabled-worker startup and mocked-RPC/DB tests spend nothing.
+
+## Operator backfill: RPC retention gap
+
+Public testnet RPC keeps about seven days of ledgers. If the worker was stopped for
+longer, it fails with `Keeper event history gap; manual backfill required`. The
+worker never clamps to retention. Two recovery paths exist:
+
+1. Point `STELLAR_RPC_URL` at a provider whose retention covers the saved cursor.
+2. Prove the gap is empty, then advance the cursor:
+
+```sh
+# Stop the worker first. Dry-run (default) writes evidence only:
+pnpm --filter @unir/backend keeper:cursor:advance
+# After reviewing the evidence JSON:
+pnpm --filter @unir/backend keeper:cursor:advance --confirm
+```
+
+`src/scripts/keeper/advance-cursor.ts` aborts unless **all** gates pass: exact
+TESTNET configuration and manifest vault; a saved cursor exists; no PLANNED,
+SUBMITTED, FAILED or EXPIRED intents and no unprocessed events; the latest
+Stellar Expert archived vault event (ledger decoded from its TOID) is at or before
+the saved `lastLedger` (strictly before it if a partial-page cursor is saved); and
+an RPC `getEvents` scan of the whole retention window (10,000-ledger pages,
+starting 20 ledgers above `oldestLedger`) returns zero vault events. With
+`--confirm` it sets `lastLedger` to the scanned tip and `cursor = null` in one
+transaction that locks the row and requires it to be unchanged. Sanitized evidence
+is written to `backend/.contracts-testnet/keeper-cursor-advance-<time>.json`
+(ignored). It does not sign, send, reset the database, or touch intents/events.

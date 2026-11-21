@@ -3,7 +3,7 @@
 All routes are read-only and public under the existing URI versioning scheme:
 
 - `GET /v1/keeper/status`
-- `GET /v1/keeper/intents?page=1&limit=10&order=DESC&status=3&depositTx=<64-hex>`
+- `GET /v1/keeper/intents?page=1&limit=10&order=DESC&status=3&depositTx=<64-hex>&triggerTx=<64-hex>`
 - `GET /v1/keeper/intents/<64-hex-intent-id>`
 
 The application retains its existing `/v1` routes so current frontend auth and account calls keep working.
@@ -12,8 +12,11 @@ A reverse proxy may add an external `/api` prefix; the HTTP tests also exercise 
 `limit` is 1–100; `page` is 1–1,000,000. The list uses the shared
 `PageOptionsDto`, `paginate` helper and `OffsetPaginatedDto` (`data` + `pagination`).
 Ordering is stable by creation time then intent ID. `depositTx` joins the intent's
-trigger to a **DEPOSIT** event, not to the swap's transaction hash. Filters are
-combined. Uppercase hexadecimal IDs/hashes are accepted and normalized.
+trigger to a **DEPOSIT** event, not to the swap's transaction hash. `triggerTx`
+(week 3) joins the trigger event of **any** type — DEPOSIT, REDEEM or
+REDEEM_IN_KIND — so the investor app can track BUY legs after a deposit and SELL
+legs after a redeem with the investor's own transaction hash. Filters are
+combined (AND). Uppercase hexadecimal IDs/hashes are accepted and normalized.
 
 Status filters are numeric: `1 PLANNED`, `2 SUBMITTED`, `3 CONFIRMED`, `4 FAILED`,
 `5 EXPIRED`, `6 CANCELLED`. Responses include both numeric `status`/`side` and readable

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { ChartPie, CircleUserRound, Wallet } from "lucide-react";
+import { ChartPie, CircleUserRound, HandCoins, Wallet } from "lucide-react";
 
 import { routes } from "@/config/routes";
 
@@ -19,6 +19,11 @@ const navigationItems = [
     href: routes.vault,
     icon: ChartPie,
     label: "Vault"
+  },
+  {
+    href: routes.invest,
+    icon: HandCoins,
+    label: "Invest"
   },
   {
     href: routes.dashboard.wallet,

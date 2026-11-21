@@ -12,7 +12,12 @@ const messages: Record<number, string> = {
   11: "The contract rejected slippage or rounding loss.",
   12: "The vault has insufficient idle USDC liquidity.",
   13: "The account has insufficient shares.",
-  14: "The update contains duplicate feeds."
+  14: "The update contains duplicate feeds.",
+  15: "Basket execution is not configured on the vault.",
+  16: "This swap intent was already executed.",
+  17: "The swap is not valid for this basket.",
+  18: "The swap would breach the vault’s USDC reserve.",
+  19: "The swap did not deliver the expected balance change."
 };
 
 export function vaultErrorMessage(error: unknown): string {

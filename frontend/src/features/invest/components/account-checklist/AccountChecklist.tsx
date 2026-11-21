@@ -1,0 +1,145 @@
+"use client";
+
+import { CheckCircle2, Circle, ExternalLink, LogOut, Wallet } from "lucide-react";
+
+import { formatAddress } from "@/lib/format-address";
+import { formatUnits } from "@/lib/format-units";
+
+import { ExplorerLink } from "@/components/shared";
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/ui";
+import { usdcAsset } from "@/features/invest/api/get-investor-account.api";
+import {
+  useAddTrustlines,
+  useFriendbot,
+  useInvestorAccount
+} from "@/features/invest/hooks/use-investor-account";
+import { useInvestorWallet } from "@/features/invest/hooks/use-investor-wallet";
+
+const CIRCLE_FAUCET_URL = "https://faucet.circle.com";
+
+function Item({
+  done,
+  label,
+  children
+}: {
+  done: boolean;
+  label: string;
+  children?: React.ReactNode;
+}) {
+  const Icon = done ? CheckCircle2 : Circle;
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-3 py-2">
+      <span className="flex items-center gap-2 text-sm">
+        <Icon
+          className={done ? "size-4 text-primary" : "size-4 text-muted-foreground"}
+          aria-hidden="true"
+        />
+        {label}
+        <span className="sr-only">{done ? "(done)" : "(to do)"}</span>
+      </span>
+      {children}
+    </li>
+  );
+}
+
+export function AccountChecklist() {
+  const { address, hydrated, connect, disconnect } = useInvestorWallet();
+  const account = useInvestorAccount(address);
+  const trustline = useAddTrustlines(address);
+  const friendbot = useFriendbot(address);
+  const data = account.data;
+  const error = connect.error ?? trustline.error ?? friendbot.error;
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Wallet className="size-5" aria-hidden="true" /> Wallet
+        </CardTitle>
+        <CardDescription>
+          Connect Varial (formerly Freighter) or another Stellar wallet on Testnet.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {!hydrated ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            Loading wallet…
+          </p>
+        ) : !address ? (
+          <Button onClick={() => connect.mutate()} disabled={connect.isPending}>
+            {connect.isPending ? "Connecting…" : "Connect wallet"}
+          </Button>
+        ) : (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <ExplorerLink type="account" id={address} network="TESTNET" title={address}>
+                <span className="font-mono text-sm">{formatAddress(address)} ↗</span>
+              </ExplorerLink>
+              <Button variant="ghost" size="sm" onClick={() => void disconnect()}>
+                <LogOut aria-hidden="true" /> Disconnect
+              </Button>
+            </div>
+            {account.isError ? (
+              <p role="alert" className="text-sm text-destructive">
+                Couldn&apos;t read your account. {account.error.message}
+              </p>
+            ) : !data ? (
+              <p role="status" className="text-sm text-muted-foreground">
+                Reading account…
+              </p>
+            ) : (
+              <ul className="divide-y">
+                <Item
+                  done={data.exists}
+                  label={data.exists ? `${formatUnits(data.xlm)} XLM` : "Account not funded"}
+                >
+                  {!data.exists && (
+                    <Button
+                      size="sm"
+                      onClick={() => friendbot.mutate()}
+                      disabled={friendbot.isPending}
+                    >
+                      {friendbot.isPending ? "Funding…" : "Fund with Friendbot"}
+                    </Button>
+                  )}
+                </Item>
+                <Item
+                  done={data.usdc.exists && data.usdc.authorized}
+                  label={data.usdc.exists ? "USDC trustline" : "USDC trustline missing"}
+                >
+                  {data.exists && !data.usdc.exists && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => trustline.mutate([usdcAsset()])}
+                      disabled={trustline.isPending}
+                    >
+                      {trustline.isPending ? "Adding…" : "Add USDC trustline"}
+                    </Button>
+                  )}
+                </Item>
+                <Item
+                  done={data.usdc.balance > 0n}
+                  label={`${formatUnits(data.usdc.balance)} USDC available`}
+                >
+                  {data.usdc.exists && data.usdc.balance === 0n && (
+                    <Button asChild size="sm" variant="secondary">
+                      <a href={CIRCLE_FAUCET_URL} target="_blank" rel="noopener noreferrer">
+                        Get test USDC <ExternalLink aria-hidden="true" />
+                      </a>
+                    </Button>
+                  )}
+                </Item>
+              </ul>
+            )}
+          </>
+        )}
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error.message}
+          </p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

@@ -39,7 +39,8 @@
     "contracts:deploy:testnet": "env-cmd ts-node src/scripts/contracts/deploy-testnet.ts",
     "contracts:e2e:testnet": "env-cmd ts-node src/scripts/contracts/e2e-testnet.ts",
     "contracts:upgrade:testnet": "env-cmd ts-node src/scripts/contracts/upgrade-testnet.ts",
-    "contracts:e2e:week2:testnet": "env-cmd ts-node src/scripts/contracts/e2e-week2-testnet.ts"
+    "contracts:e2e:week2:testnet": "env-cmd ts-node src/scripts/contracts/e2e-week2-testnet.ts",
+    "keeper:cursor:advance": "env-cmd ts-node src/scripts/keeper/advance-cursor.ts"
   },
   "dependencies": {
     "@nest-lab/throttler-storage-redis": "^1.2.0",

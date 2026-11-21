@@ -1,14 +1,14 @@
 # UniR frontend
 
-English investor demo for the Week 1 Soroban vault and Mock Pyth work. **Stellar Testnet only. No real funds.** Mock prices and mock stocks are not market quotes or Robinhood/SODAX assets. The contracts are not audited.
+English investor app for the UniR Soroban index vault (weeks 1–3). **Stellar Testnet only. No real funds.** Mock prices and mock stocks are not market quotes or Robinhood/SODAX assets. The contracts are not audited.
 
 ## Run
 
 Use Node.js 24 and the root pnpm workspace (12.16.1). After the workspace dependencies are installed, create a local frontend/.env (do not commit it):
 
 ```dotenv
-NEXT_PUBLIC_SITE_URL=http://localhost:3001
-NEXT_PUBLIC_API_URL=http://localhost:3000
+NEXT_PUBLIC_SITE_URL=http://localhost:3003
+NEXT_PUBLIC_API_URL=http://localhost:3002
 NEXT_PUBLIC_STELLAR_NETWORK=TESTNET
 NEXT_PUBLIC_STELLAR_RPC_URL=https://soroban-testnet.stellar.org
 ```
@@ -27,6 +27,7 @@ pnpm --filter @unir/frontend test
 ## Pages
 
 - / — UniR overview and milestone scope.
+- /invest — public 1-click investor app (week 3): connect Varial (formerly Freighter) or another kit wallet directly, live NAV (15 s), basket actual vs target, deposit modal with the minted-share confirmation from the contract return value, USDC/in-kind redemption, Keeper swap tracking via `GET /v1/keeper/intents?triggerTx=` and per-browser recent activity. Signs and submits through Soroban RPC only after explicit wallet approval; fees of 2–10 XLM need an in-modal confirmation and above 10 XLM are refused. See ../docs/week3-investor-app.md.
 - /vault — public, read-only contract config, constituents, NAV simulation and historical smoke-test evidence. No login or NestJS server required.
 - /sign-in — Stellar Wallets Kit / Freighter SEP-10 sign-in; requires the backend and its configured services (see ../backend/README.md).
 - /dashboard/me and /dashboard/wallet — available to every authenticated wallet; account status, Friendbot XLM funding and USDC trustline setup remain unchanged. Friendbot does not supply USDC.
@@ -52,4 +53,4 @@ The cleanup namespaces browser sessions under `unir.auth-session`; previously si
 
 ## Scope
 
-No deposit/redeem UI, keeper, SODAX swaps, rebalancing, real price feeds or mainnet support is implemented by this demo. The public view only simulates config(), constituents(), nav() and optionally balance(address).
+No real price feeds or mainnet support. /vault only simulates config(), constituents(), nav() and optionally balance(address). Transactions live exclusively in src/features/invest; the Keeper API is read-only and optional (the tracker degrades when it is down).

@@ -128,6 +128,20 @@ describe('KeeperService public read model', () => {
     expect(JSON.stringify(instanceToPlain(result))).not.toContain('PRIVATE');
     expect(s.builder.select.mock.calls[0][0]).not.toContain('intent.error');
   });
+  it('filters by any trigger transaction (deposit or redeem) case-insensitively', async () => {
+    const s = setup();
+    await s.service.findMany(
+      plainToInstance(KeeperIntentsQueryDto, { triggerTx: 'B'.repeat(64) }),
+    );
+    expect(s.builder.innerJoin).toHaveBeenCalledTimes(1);
+    const [entity, alias, condition, parameters] =
+      s.builder.innerJoin.mock.calls[0];
+    expect(entity).toBe(VaultEvent);
+    expect(alias).toBe('anyTrigger');
+    expect(condition).toContain('anyTrigger.txHash = :triggerTx');
+    expect(condition).not.toContain('type');
+    expect(parameters).toEqual({ triggerTx: 'b'.repeat(64) });
+  });
   it('supports empty pages without a filter and preserves count metadata', async () => {
     const s = setup();
     s.builder.getMany.mockResolvedValue([]);
@@ -289,5 +303,29 @@ describe('KeeperService public read model', () => {
     expect(sql).not.toContain('"error"');
     expect(parameters).toContain('a'.repeat(64));
     expect(parameters).toContain(KeeperEventType.DEPOSIT);
+  });
+  it('combines depositTx and triggerTx joins in real SQL with bound parameters', async () => {
+    const database = new DataSource({
+      type: 'postgres',
+      entities: [SwapIntent, VaultEvent, KeeperCursor],
+    });
+    await (database as any).buildMetadatas();
+    const intents = database.getRepository(SwapIntent);
+    const builder = intents.createQueryBuilder('intent');
+    jest.spyOn(intents, 'createQueryBuilder').mockReturnValue(builder);
+    jest.spyOn(builder, 'getMany').mockResolvedValue([]);
+    jest.spyOn(builder, 'getCount').mockResolvedValue(0);
+    const service = new KeeperService(intents, null, null, null);
+    await service.findMany(
+      plainToInstance(KeeperIntentsQueryDto, {
+        depositTx: 'a'.repeat(64),
+        triggerTx: 'C'.repeat(64),
+      }),
+    );
+    const [sql, parameters] = builder.getQueryAndParameters();
+    expect(sql).toContain('"anyTrigger"."event_id" = "intent"."trigger_event"');
+    expect(sql).not.toContain('c'.repeat(64));
+    expect(parameters).toContain('c'.repeat(64));
+    expect(parameters).toContain('a'.repeat(64));
   });
 });

@@ -38,6 +38,15 @@ export class KeeperIntentsQueryDto extends PageOptionsDto {
   @Matches(/^[a-f0-9]{64}$/i)
   depositTx?: string;
 
+  @StringFieldOptional({
+    minLength: 64,
+    maxLength: 64,
+    description:
+      'Investor transaction hash of the triggering vault event (deposit, redeem or in-kind redeem).',
+  })
+  @Matches(/^[a-f0-9]{64}$/i)
+  triggerTx?: string;
+
   @EnumFieldOptional(() => SwapStatus, {
     enumName: 'SwapStatus',
     description: '1 PLANNED, 2 SUBMITTED, 3 CONFIRMED, 4 FAILED, 5 EXPIRED.',
