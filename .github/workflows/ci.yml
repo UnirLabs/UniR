@@ -100,7 +100,7 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          for name in ('unir_index_vault', 'unir_mock_pyth_lazer'):
+          for name in ('unir_index_vault', 'unir_mock_pyth_lazer', 'unir_mock_sodax'):
               p = Path(f'target/wasm32v1-none/release/{name}.wasm')
               size = p.stat().st_size
               assert 0 < size < 128 * 1024, f'{p}: invalid size {size}'
