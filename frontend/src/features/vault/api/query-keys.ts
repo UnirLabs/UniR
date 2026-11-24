@@ -12,6 +12,7 @@ export const vaultKeys = {
   nav: () => [...scope, "nav"] as const,
   prices: () => [...scope, "prices"] as const,
   navHistory: (range: string) => [...scope, "nav-history", range] as const,
+  activityAll: () => [...scope, "activity"] as const,
   activity: (stream: string, page: number) => [...scope, "activity", stream, page] as const,
   balance: (address: string) => [...scope, "balance", address] as const
 };

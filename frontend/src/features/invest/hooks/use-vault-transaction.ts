@@ -16,7 +16,10 @@ import {
   type TxResult,
   type TxStage
 } from "@/features/invest/api/soroban-tx.api";
-import { useRefreshInvestorReads } from "@/features/invest/hooks/use-investor-account";
+import {
+  INDEXER_LAG_MS,
+  useRefreshInvestorReads
+} from "@/features/invest/hooks/use-investor-account";
 import { txErrorMessage } from "@/features/invest/lib/tx-errors";
 import { decodeAmount, decodePayouts, type VaultMethod } from "@/features/invest/lib/vault-tx";
 
@@ -84,7 +87,14 @@ export function useVaultTransaction(address: string | null) {
         setStage(null);
       }
     },
-    onSettled: () => (address ? refresh(address) : undefined)
+    onSettled: (outcome) => {
+      if (!address) return;
+      // Backend-indexed reads only see the event after the next ingester poll.
+      if (outcome?.status === "SUCCESS") {
+        setTimeout(() => void refresh(address), INDEXER_LAG_MS);
+      }
+      return refresh(address);
+    }
   });
   return { ...mutation, stage };
 }

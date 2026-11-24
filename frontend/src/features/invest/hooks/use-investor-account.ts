@@ -30,9 +30,13 @@ export function useRefreshInvestorReads() {
       queryClient.invalidateQueries({ queryKey: investKeys.account(address) }),
       queryClient.invalidateQueries({ queryKey: investKeys.portfolio(address) }),
       queryClient.invalidateQueries({ queryKey: vaultKeys.balance(address) }),
-      queryClient.invalidateQueries({ queryKey: vaultKeys.nav() })
+      queryClient.invalidateQueries({ queryKey: vaultKeys.nav() }),
+      queryClient.invalidateQueries({ queryKey: vaultKeys.activityAll() })
     ]);
 }
+
+/** Keeper ingester polls every ~5 s, so indexed reads (activity, portfolio) lag the ledger. */
+export const INDEXER_LAG_MS = 10_000;
 
 export function useAddTrustlines(address: string | null) {
   const refresh = useRefreshInvestorReads();
