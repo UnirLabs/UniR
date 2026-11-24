@@ -11,7 +11,10 @@ export const VaultActivityItemSchema = z.object({
   eventId: z.string().min(1),
   type: z.number().int(),
   typeLabel: z.string(),
-  investor: z.string().refine((value) => StrKey.isValidEd25519PublicKey(value)),
+  /** `deposit(from: Address)` accepts accounts (G…) and contracts (C…, e.g. smart wallets). */
+  investor: z
+    .string()
+    .refine((value) => StrKey.isValidEd25519PublicKey(value) || StrKey.isValidContract(value)),
   shares: unsignedDecimal,
   usdcAmount: unsignedDecimal.nullable(),
   txHash: z

@@ -74,7 +74,7 @@ function VaultEventRow({ entry }: { entry: Extract<FeedEntry, { kind: "vault" }>
         <div className="flex flex-wrap items-center justify-between gap-x-3 text-xs">
           <span className="flex items-center gap-2">
             <ExplorerLink
-              type="account"
+              type={item.investor.startsWith("C") ? "contract" : "account"}
               id={item.investor}
               network="TESTNET"
               title={item.investor}

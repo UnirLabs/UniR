@@ -19,7 +19,7 @@ import {
   type ChartConfig
 } from "@/ui";
 import { formatSignedPercent } from "@/features/invest/lib/position";
-import { buildValueHistory, type ValueEvent } from "@/features/invest/lib/value-history";
+import { buildValueHistory, rangeGain, type ValueEvent } from "@/features/invest/lib/value-history";
 import { RangeTabs } from "@/features/vault/components/nav-chart/RangeTabs";
 import { useNavHistory } from "@/features/vault/hooks/use-nav-history";
 import {
@@ -29,7 +29,7 @@ import {
   trendColor,
   trendTone
 } from "@/features/vault/lib/chart-format";
-import { navChange, plotValue, trendOf, withLivePoint } from "@/features/vault/lib/nav-series";
+import { plotValue, trendOf, withLivePoint } from "@/features/vault/lib/nav-series";
 import type { NavRange } from "@/features/vault/schemas/nav-history.schema";
 
 const chartConfig = {
@@ -71,8 +71,9 @@ export function PortfolioValueChart({ events, live }: Props) {
   const last = points[points.length - 1];
   const hovered = hoverIndex !== null ? points[hoverIndex] : undefined;
   const shown = hovered ?? last;
-  const change = first && shown && points.length > 1 ? navChange(first.value, shown.value) : null;
-  const trend = first && last && points.length > 1 ? trendOf(last.value - first.value) : "flat";
+  // Investment gain (deposits/redemptions inside the range excluded), not the raw value change.
+  const change = first && shown && points.length > 1 ? rangeGain(first, shown) : null;
+  const trend = first && last && points.length > 1 ? trendOf(rangeGain(first, last).abs) : "flat";
   const color = trendColor[trend];
 
   return (
@@ -106,7 +107,10 @@ export function PortfolioValueChart({ events, live }: Props) {
                 </span>
               )}
               <span className="text-muted-foreground">
-                {hovered ? formatPointDate(hovered.t, range) : rangeLabels[range]}
+                {change && (change.abs < 0n ? "loss " : "gain ")}
+                {hovered
+                  ? `${change ? "to " : ""}${formatPointDate(hovered.t, range)}`
+                  : rangeLabels[range]}
               </span>
               {shown && (
                 <span className="text-muted-foreground">

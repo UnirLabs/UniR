@@ -11,7 +11,8 @@ registerHooks({
   }
 });
 
-const { buildValueHistory } = await import("../src/features/invest/lib/value-history.ts");
+const { buildValueHistory, rangeGain } =
+  await import("../src/features/invest/lib/value-history.ts");
 const { withLivePoint, navChange } = await import("../src/features/vault/lib/nav-series.ts");
 const { mergeFeed } = await import("../src/features/vault/lib/activity-feed.ts");
 const { formatDisplayUnits } = await import("../src/lib/format-units.ts");
@@ -86,6 +87,58 @@ test("value history keeps pre-window holdings, uses the first sample before hist
       [12 * hour, 0n, 0n, 0n]
     ]
   );
+});
+
+test("range gain excludes deposits/redemptions inside the range and keeps realized gains", () => {
+  const samples = [
+    { t: t0, nav: NAV_100 },
+    { t: t0 + 2 * hour, nav: 1_100_000_000n }, // 110
+    { t: t0 + 4 * hour, nav: 1_200_000_000n } // 120
+  ];
+  // 1 share at 100, another at 100 an hour later, then 1 share redeemed for 120 USDC.
+  const events = [
+    deposit(1n, t0, 10_000_000n, 1_000_000_000n),
+    deposit(2n, t0 + hour, 10_000_000n, 1_000_000_000n),
+    redeem(3n, t0 + 4 * hour, 10_000_000n, 1_200_000_000n)
+  ];
+  const points = buildValueHistory(events, samples);
+  const at = (h) => points.find((p) => p.t === t0 + h * hour);
+  assert.deepEqual(
+    points.map((p) => [p.t - t0, p.value, p.contributed, p.deposited]),
+    [
+      [0, 1_000_000_000n, 1_000_000_000n, 1_000_000_000n],
+      [hour, 2_000_000_000n, 2_000_000_000n, 2_000_000_000n],
+      [2 * hour, 2_200_000_000n, 2_000_000_000n, 2_000_000_000n],
+      [4 * hour, 1_200_000_000n, 800_000_000n, 2_000_000_000n]
+    ]
+  );
+  // The second deposit is not profit: 2 shares × +10 = +20 on 200 at work (start 100 + 100 in).
+  assert.deepEqual(rangeGain(at(0), at(2)), { abs: 200_000_000n, bps: 1000 });
+  // Redeeming 1 share at 120 realizes +20; the remaining share is +20 too: +40 on 200.
+  assert.deepEqual(rangeGain(at(0), at(4)), { abs: 400_000_000n, bps: 2000 });
+  // The raw value change (+20 USDC) would understate it; Δ(value − invested basis) would drop
+  // the realized slice (+20). Neither is the headline.
+  assert.equal(at(4).value - at(0).value, 200_000_000n);
+  assert.deepEqual(rangeGain(at(4), at(4)), { abs: 0n, bps: 0 });
+});
+
+test("range gain values in-kind redemptions at NAV and has no % without capital", () => {
+  const samples = [
+    { t: t0, nav: NAV_100 },
+    { t: t0 + 2 * hour, nav: 2_000_000_000n }
+  ];
+  const events = [
+    deposit(1n, t0, 20_000_000n, 2_000_000_000n),
+    redeem(2n, t0 + 2 * hour, 10_000_000n, null, 3) // in kind: 1 share × 200 leaves
+  ];
+  const points = buildValueHistory(events, samples);
+  const first = points[0];
+  const last = points[points.length - 1];
+  assert.equal(last.contributed, 0n); // 200 in − 200 in kind out
+  // 2 shares × +100 = +200 on 200, regardless of the in-kind payout.
+  assert.deepEqual(rangeGain(first, last), { abs: 2_000_000_000n, bps: 10_000 });
+  const empty = { value: 0n, contributed: 0n, deposited: 0n };
+  assert.deepEqual(rangeGain(empty, { ...empty, value: 5n }), { abs: 5n, bps: null });
 });
 
 test("value history is empty without a deposit or without NAV samples", () => {

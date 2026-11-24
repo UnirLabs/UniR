@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { afterEach, mock, test } from "node:test";
 
-import { Asset, nativeToScVal, rpc } from "@stellar/stellar-sdk";
+import { Asset, Keypair, nativeToScVal, rpc } from "@stellar/stellar-sdk";
 import axios from "axios";
 
 // Node 24's built-in TypeScript stripping; no test framework or network required.
@@ -316,4 +316,24 @@ test("mock prices fetch from backend oracle endpoint, memoize briefly, and fall 
   assert.equal(fallback.source, "fallback");
   assert.equal(fallback.feeds.length, config.feeds.length);
   assert.ok(fallback.feeds.every((feed) => feed.price === 10_000_000n && feed.stale === true));
+});
+
+test("vault activity accepts account (G…) and contract (C…) investors only", async () => {
+  const { VaultActivityItemSchema } =
+    await import("../src/features/vault/schemas/vault-activity.schema.ts");
+  const row = (investor) => ({
+    eventId: "e1",
+    type: 1,
+    typeLabel: "DEPOSIT",
+    investor,
+    shares: "10",
+    usdcAmount: "10",
+    txHash: null,
+    ledger: "1",
+    createdAt: "2026-11-24T00:00:00.000Z"
+  });
+  assert.ok(VaultActivityItemSchema.safeParse(row(Keypair.random().publicKey())).success);
+  assert.ok(VaultActivityItemSchema.safeParse(row(config.vault)).success);
+  assert.equal(VaultActivityItemSchema.safeParse(row("not-an-address")).success, false);
+  assert.equal(VaultActivityItemSchema.safeParse(row(config.vault.slice(1))).success, false);
 });

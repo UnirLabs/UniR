@@ -44,6 +44,9 @@ export function VaultOverview() {
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const [tradeTab, setTradeTab] = useState<TradeTab>("deposit");
   const panelRef = useRef<HTMLElement>(null);
+  // Last `?action=` value this page wrote/handled itself, so in-panel tab changes (which update
+  // the URL) don't re-run the deep-link scroll.
+  const syncedActionRef = useRef<TradeTab | null>(null);
 
   const nav = useVaultNav({ refetchInterval: LIVE_NAV_MS });
   const config = useVaultConfig();
@@ -69,6 +72,8 @@ export function VaultOverview() {
   const paused = config.data?.config.paused;
 
   const selectAction = useCallback((tab: TradeTab) => {
+    if (syncedActionRef.current === tab) return;
+    syncedActionRef.current = tab;
     setTradeTab(tab);
     // Deep links (e.g. from Portfolio) bring the panel into view on small screens.
     if (!window.matchMedia(LG_QUERY).matches) {
@@ -76,7 +81,9 @@ export function VaultOverview() {
     }
   }, []);
 
+  // In-panel tab taps and the MobileTradeBar (which scrolls on its own): sync the URL, no scroll.
   const changeTradeTab = (tab: TradeTab) => {
+    syncedActionRef.current = tab;
     setTradeTab(tab);
     const url = new URL(window.location.href);
     url.searchParams.set("action", tab);
@@ -199,7 +206,7 @@ export function VaultOverview() {
 
       <MobileTradeBar
         panelRef={panelRef}
-        onSelect={setTradeTab}
+        onSelect={changeTradeTab}
         navPerShare={live?.nav.nav_per_share}
       />
     </div>
