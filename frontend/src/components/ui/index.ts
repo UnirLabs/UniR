@@ -1,5 +1,6 @@
 export * from "./button";
 export * from "./card";
+export * from "./chart";
 export * from "./dialog";
 export * from "./dropdown-menu";
 export * from "./field";
@@ -9,4 +10,5 @@ export * from "./label";
 export * from "./separator";
 export * from "./sonner";
 export * from "./table";
+export * from "./tabs";
 export * from "./tooltip";
