@@ -169,6 +169,28 @@ describe('SDK keeper source-account signing', () => {
     s.intent.minOut = '0';
     await expect(s.chain.prepare(s.intent)).rejects.toThrow('minimum');
   });
+  it('applies the explicitly configured keeper cap to the total fee, without changing the RPC network gate', async () => {
+    const originalEnv = process.env;
+    try {
+      process.env = {
+        ...originalEnv,
+        STELLAR_NETWORK: 'TESTNET',
+        STELLAR_NETWORK_PASSPHRASE: Networks.TESTNET,
+        KEEPER_TESTNET_MAX_SWAP_FEE_STROOPS: '1000000000',
+      };
+      const s = setup();
+      // The SDK adds the base fee (100 stroops) to the simulated resource fee.
+      s.fee('999999900');
+      expect((await s.chain.prepare(s.intent)).tx.fee).toBe('1000000000');
+      s.fee('999999901');
+      await expect(s.chain.prepare(s.intent)).rejects.toThrow('fee ceiling');
+      s.fee('153278463');
+      s.network.mockResolvedValue({ passphrase: Networks.PUBLIC } as any);
+      await expect(s.chain.prepare(s.intent)).rejects.toThrow('TESTNET');
+    } finally {
+      process.env = originalEnv;
+    }
+  });
   it('rejects stale ledger clocks, stale negative receipt simulations and restoration', async () => {
     const s = setup();
     s.ledger.mockResolvedValue({ sequence: 110, closeTime: '1' } as any);

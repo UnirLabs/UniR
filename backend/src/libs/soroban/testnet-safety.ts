@@ -2,12 +2,29 @@ import { Networks, rpc } from '@stellar/stellar-sdk';
 
 // Explicitly approved by the operator for the week-2 in-place upgrade (2026-11-04).
 export const MAX_UPGRADE_FEE_STROOPS = 100_000_000n; // 10 TESTNET XLM; only bound upgrade(vault, hash).
-export const MAX_FEE_STROOPS = 10_000_000n; // Hard ceiling: 1 XLM per call, including resources.
+export const MAX_FEE_STROOPS = 10_000_000n; // Default: 1 XLM per call, including resources.
 export const MAX_UPLOAD_FEE_STROOPS = 50_000_000n; // WASM rent: 5 testnet XLM (27KB vault simulation costs ~2.3 XLM).
 /** Explicit per-process TESTNET smoke override; default remains 1 XLM. Never persisted by scripts. */
 export function testnetCallFeeCap(env = process.env): bigint {
   const value = env.UNIR_TESTNET_MAX_CALL_FEE_STROOPS;
-  if (value === undefined) return MAX_FEE_STROOPS;
+  return value === undefined
+    ? MAX_FEE_STROOPS
+    : boundedTestnetFee(env, value, 10n);
+}
+
+/** Only the background keeper's execute_swap path may use the higher ceiling. */
+export function keeperSwapFeeCap(env = process.env): bigint {
+  const value = env.KEEPER_TESTNET_MAX_SWAP_FEE_STROOPS;
+  return value === undefined
+    ? testnetCallFeeCap(env)
+    : boundedTestnetFee(env, value, 100n);
+}
+
+function boundedTestnetFee(
+  env: NodeJS.ProcessEnv,
+  value: string,
+  maxXlm: bigint,
+): bigint {
   check(
     env.STELLAR_NETWORK === 'TESTNET' &&
       env.STELLAR_NETWORK_PASSPHRASE === Networks.TESTNET,
@@ -16,8 +33,8 @@ export function testnetCallFeeCap(env = process.env): bigint {
   check(/^\d+$/.test(value), 'Invalid testnet call fee ceiling.');
   const cap = BigInt(value);
   check(
-    cap > 0n && cap <= 100_000_000n,
-    'Testnet call fee ceiling cannot exceed 10 XLM.',
+    cap > 0n && cap <= maxXlm * 10_000_000n,
+    `Testnet call fee ceiling must be positive and cannot exceed ${maxXlm} XLM.`,
   );
   return cap;
 }

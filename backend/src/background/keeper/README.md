@@ -84,10 +84,12 @@ The generated migration was applied during live week-2 verification. The actual
 Nest worker confirmed 16 BUY and 4 SELL swaps, with source-signature, envelope,
 on-chain receipt and custody checks. See the [runbook/evidence](../../../../docs/week2-sodax-keeper.md).
 
-Normal prepared calls are capped at 1 testnet XLM; an explicitly approved
-`UNIR_TESTNET_MAX_CALL_FEE_STROOPS` process override is bounded to 10 XLM and exact
-TESTNET configuration. Do not persist a larger budget as the default. The live
-smoke required this override for code/storage rent. Source authorization remains
+The default prepared fee cap is 1 testnet XLM per call. For keeper swaps only,
+`KEEPER_TESTNET_MAX_SWAP_FEE_STROOPS` accepts a positive integer up to
+`1000000000` (100 XLM) with exact TESTNET configuration. It limits the total
+prepared fee, not a fixed price to pay. If unset, the legacy
+`UNIR_TESTNET_MAX_CALL_FEE_STROOPS` override (≤10 XLM) still applies. Standalone
+scripts ignore the keeper-only setting. Changing the cap does not retry failed intents. Source authorization remains
 mandatory; legacy and protocol-30 AddressV2 credentials are never signed by the
 worker. Disabled-worker startup and mocked-RPC/DB tests spend nothing.
 

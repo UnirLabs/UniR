@@ -23,9 +23,9 @@ import {
   assertTestnet,
   check,
   currentTimestampUs,
+  keeperSwapFeeCap,
   RPC_TIMEOUT_MS,
   simulationError,
-  testnetCallFeeCap,
   TX_TIMEOUT_SECONDS,
 } from '@/libs/soroban/testnet-safety';
 
@@ -85,6 +85,7 @@ export function matchesRecord(intent: SwapIntent, record: SwapRecord): boolean {
 export class KeeperChain {
   readonly server: rpc.Server;
   readonly manifest: KeeperDeployment;
+  private readonly maxSwapFee = keeperSwapFeeCap();
   private readonly key: Keypair;
   private readonly marketPrice: MarketPriceService;
   private lastSource: SnapshotSource = 'fixed';
@@ -317,7 +318,7 @@ export class KeeperChain {
     );
     const tx = rpc.assembleTransaction(raw, simulation).build();
     check(
-      BigInt(tx.fee) <= testnetCallFeeCap() && BigInt(tx.fee) > 0n,
+      BigInt(tx.fee) <= this.maxSwapFee && BigInt(tx.fee) > 0n,
       'Keeper transaction exceeds fee ceiling.',
     );
     await assertTestnet(this.server); // Immediately before signature, not just startup.
