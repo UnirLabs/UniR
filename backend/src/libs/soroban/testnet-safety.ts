@@ -68,7 +68,9 @@ export async function assertTestnet(server: rpc.Server): Promise<void> {
 }
 
 /** Prefer ledger time, but do not silently use an old ledger during an outage. */
-export async function currentTimestampUs(server: rpc.Server): Promise<bigint> {
+export async function currentTimestampUs(
+  server: Pick<rpc.Server, 'getLatestLedger'>,
+): Promise<bigint> {
   const ledger = await server.getLatestLedger();
   const closeTime = Number(ledger.closeTime);
   const wallTime = Math.floor(Date.now() / 1000);
