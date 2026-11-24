@@ -14,6 +14,15 @@ start:bg:dev` from the repository root after applying migrations.
   ledger time. Set `MOCK_PRICE_SOURCE=fixed` for deterministic `$100` E2E smoke
   runs (`e2e-week4-testnet.ts`).
 - `KEEPER_ENABLED=false` by default: no keeper queue/consumer/repeat job or RPC calls.
+- `KEEPER_MODE=execute` (default) plans and signs swaps. `KEEPER_MODE=observe` only
+  ingests vault events (deposit/redeem/swap) into this database for
+  `/v1/vault/activity` and portfolio reads: it never reads `UNIR_KEEPER_SECRET_KEY`,
+  takes no price snapshot, plans nothing and sends no transaction. Observed events are
+  stored `processed=true`, so switching that database to `execute` later does not
+  replay swaps another signer already made. `/v1/keeper/status` reports
+  `enabled=false` for an observer. Use it for local development while the VPS keeper
+  signs: two `execute` keepers on one key in different databases are not locked
+  against each other.
 - Enabled requires `STELLAR_NETWORK=TESTNET`, HTTPS `STELLAR_RPC_URL`, and
   `UNIR_KEEPER_SECRET_KEY` via Nest ConfigService. The key must match the public v2
   manifest's keeper, differ from its issuer/admin, and differ from optional

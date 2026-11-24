@@ -17,6 +17,7 @@ const eventTypes: Record<string, KeeperEventType> = {
 function decode(
   vault: string,
   event: rpc.Api.EventResponse,
+  observe: boolean,
 ): Partial<VaultEvent> | null {
   if (event.inSuccessfulContractCall === false) return null;
   check(
@@ -48,17 +49,22 @@ function decode(
     txHash: event.txHash,
     ledger: String(event.ledger),
     payload,
-    processed: type === KeeperEventType.SWAP_EXECUTED,
+    // Observed events belong to another signer: never plan swaps for them here.
+    processed: observe || type === KeeperEventType.SWAP_EXECUTED,
   };
 }
 
-/** No planning until caught up. Each page and its progress are one durable transaction. */
+/**
+ * No planning until caught up. Each page and its progress are one durable transaction.
+ * `observe` stores every event as already processed (ingest-only mode).
+ */
 export async function ingestEvents(
   server: Pick<rpc.Server, 'getEvents' | 'getHealth'>,
   store: Pick<KeeperStore, 'cursor' | 'ingest'>,
   vault: string,
   startLedger: number,
   maxPages = 20,
+  observe = false,
 ): Promise<boolean> {
   let saved = await store.cursor(vault);
   for (let page = 0; page < maxPages; page++) {
@@ -122,7 +128,7 @@ export async function ingestEvents(
       cursor: full ? response.cursor : null,
     };
     const events = response.events
-      .map((e) => decode(vault, e))
+      .map((e) => decode(vault, e, observe))
       .filter((e): e is Partial<VaultEvent> => e !== null);
     await store.ingest(next, events);
     saved = next as typeof saved;

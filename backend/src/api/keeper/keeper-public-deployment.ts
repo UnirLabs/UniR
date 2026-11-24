@@ -10,7 +10,10 @@ import {
 @Injectable()
 export class KeeperPublicDeployment {
   read(): { enabled: boolean; manifest: KeeperDeployment | null } {
-    const enabled = process.env.KEEPER_ENABLED === 'true';
+    // An observer (KEEPER_MODE=observe) never plans or swaps, so execution stays disabled.
+    const enabled =
+      process.env.KEEPER_ENABLED === 'true' &&
+      (process.env.KEEPER_MODE ?? 'execute') === 'execute';
     try {
       return {
         enabled,

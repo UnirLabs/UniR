@@ -1,6 +1,7 @@
 import { BullModule, InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger, Module, type OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { rpc } from '@stellar/stellar-sdk';
 import { Job, Queue } from 'bullmq';
 import { DataSource } from 'typeorm';
 
@@ -9,9 +10,10 @@ import {
   createMarketPriceService,
   type MarketPriceConfig,
 } from '@/libs/market-price/market-price.config';
+import { assertTestnet, RPC_TIMEOUT_MS } from '@/libs/soroban/testnet-safety';
 
 import { KeeperChain } from './keeper-chain';
-import { keeperTick } from './keeper-engine';
+import { keeperTick, observeTick } from './keeper-engine';
 import { withKeeperLock } from './keeper-store';
 import type { KeeperConfig } from './keeper.config';
 
@@ -20,7 +22,9 @@ export class KeeperWorker extends WorkerHost implements OnModuleInit {
   private readonly logger = new Logger(KeeperWorker.name);
   private readonly settings: KeeperConfig;
   private readonly marketPriceConfig: MarketPriceConfig;
-  private readonly chain: KeeperChain;
+  /** Exactly one is set: the signer chain (execute) or a key-less RPC client (observe). */
+  private readonly chain?: KeeperChain;
+  private readonly observer?: rpc.Server;
   constructor(
     config: ConfigService<AllConfigType>,
     private readonly database: DataSource,
@@ -29,6 +33,13 @@ export class KeeperWorker extends WorkerHost implements OnModuleInit {
     super();
     this.settings = config.getOrThrow('keeper', { infer: true });
     this.marketPriceConfig = config.getOrThrow('marketPrice', { infer: true });
+    if (!this.settings.enabled) return;
+    if (this.settings.mode === 'observe') {
+      this.observer = new rpc.Server(this.settings.rpcUrl!, {
+        timeout: RPC_TIMEOUT_MS,
+      });
+      return;
+    }
     const marketPrice = createMarketPriceService(this.marketPriceConfig, {
       feeds: this.settings.manifest?.feeds,
       onError: (message) => this.logger.warn(message),
@@ -38,7 +49,8 @@ export class KeeperWorker extends WorkerHost implements OnModuleInit {
   async onModuleInit(): Promise<void> {
     if (!this.settings.enabled) return;
     try {
-      await this.chain.verify();
+      if (this.observer) await assertTestnet(this.observer);
+      else await this.chain!.verify();
       await this.queue.add(
         'tick',
         {},
@@ -51,7 +63,9 @@ export class KeeperWorker extends WorkerHost implements OnModuleInit {
         },
       );
       this.logger.log(
-        `TESTNET MOCK keeper enabled; mock oracle prices (${this.marketPriceConfig.source}), not authenticated.`,
+        this.observer
+          ? 'TESTNET keeper OBSERVE mode: ingesting vault events only; no signing key, planning or swaps.'
+          : `TESTNET MOCK keeper enabled; mock oracle prices (${this.marketPriceConfig.source}), not authenticated.`,
       );
     } catch {
       throw new Error(
@@ -62,11 +76,16 @@ export class KeeperWorker extends WorkerHost implements OnModuleInit {
   async process(job: Job): Promise<void> {
     if (!this.settings.enabled || job.name !== 'tick') return;
     try {
-      await withKeeperLock(this.database, this.chain.manifest.keeper, (store) =>
-        keeperTick(this.settings, this.chain, store, (entry) =>
+      const { manifest } = this.settings;
+      await withKeeperLock(this.database, manifest!.keeper, async (store) => {
+        if (this.observer) {
+          await observeTick(this.settings, this.observer, store);
+          return;
+        }
+        await keeperTick(this.settings, this.chain!, store, (entry) =>
           this.logger.log(entry),
-        ),
-      );
+        );
+      });
     } catch {
       // Never let BullMQ persist raw SDK/env/SQL errors or credentials in Redis.
       this.logger.error(

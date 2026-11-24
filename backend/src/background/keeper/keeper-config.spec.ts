@@ -34,6 +34,15 @@ describe('public deployment and fail-closed config', () => {
       if (previous !== undefined) process.env.KEEPER_ENABLED = previous;
     }
   });
+  it('coerces numeric env strings (as loaded from .env)', () => {
+    expect(
+      createKeeperConfig({
+        KEEPER_POLL_INTERVAL_MS: '7000',
+        KEEPER_LOW_WATERMARK_BPS: '4000',
+      }),
+    ).toMatchObject({ pollIntervalMs: 7000, lowWatermarkBps: 4000 });
+  });
+
   it('accepts v2 independently of admin secrets, defaults to execution ledger, allows explicit start without clamping', () => {
     const { manifest, key } = fixture();
     const path = resolve(dir, 'deployment.json');
@@ -57,6 +66,38 @@ describe('public deployment and fail-closed config', () => {
     expect(() =>
       createKeeperConfig({ ...env, UNIR_KEEPER_SECRET_KEY: 'invalid-secret' }),
     ).toThrow('withheld');
+  });
+  it('observe mode needs no signing key and never exposes one', () => {
+    const { manifest, key } = fixture();
+    const path = resolve(dir, 'observe-deployment.json');
+    writeFileSync(path, JSON.stringify(manifest));
+    const env = {
+      KEEPER_ENABLED: 'true',
+      KEEPER_MODE: 'observe',
+      STELLAR_NETWORK: 'TESTNET',
+      KEEPER_MANIFEST_PATH: path,
+    };
+    expect(createKeeperConfig(env)).toMatchObject({
+      enabled: true,
+      mode: 'observe',
+      startLedger: 100,
+      rpcUrl: 'https://soroban-testnet.stellar.org',
+    });
+    const withKey = createKeeperConfig({
+      ...env,
+      UNIR_KEEPER_SECRET_KEY: key.secret(),
+    });
+    expect(withKey.secretKey).toBeUndefined();
+    expect(JSON.stringify(withKey)).not.toContain(key.secret());
+    expect(() =>
+      createKeeperConfig({ ...env, STELLAR_NETWORK: 'PUBLIC' }),
+    ).toThrow('TESTNET');
+    expect(() =>
+      createKeeperConfig({ ...env, STELLAR_RPC_URL: 'http://rpc.example' }),
+    ).toThrow('HTTPS');
+    expect(() => createKeeperConfig({ ...env, KEEPER_MODE: 'sign' })).toThrow(
+      'KEEPER_MODE',
+    );
   });
   it('rejects v1, pending receipts, altered weights/WASM/history/accounts', () => {
     const { manifest, prior } = fixture();

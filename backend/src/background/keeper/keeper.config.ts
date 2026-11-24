@@ -22,10 +22,16 @@ class KeeperEnvironment {
   @IsIn(['true', 'false'])
   KEEPER_ENABLED = 'false';
 
+  // `observe`: ingest vault events only (no signing key, planning or swaps), for
+  // a database that is not the signer's (e.g. local dev while the VPS keeper signs).
+  @IsIn(['execute', 'observe'])
+  KEEPER_MODE: KeeperMode = 'execute';
+
   @IsInt()
   @Min(1000)
   @Max(60000)
-  KEEPER_POLL_INTERVAL_MS = 5000;
+  // Explicit type: without it decorator metadata is Object and env strings are not coerced.
+  KEEPER_POLL_INTERVAL_MS: number = 5000;
 
   @IsOptional()
   @IsInt()
@@ -40,10 +46,12 @@ class KeeperEnvironment {
   @IsInt()
   @Min(1)
   @Max(10000)
-  KEEPER_LOW_WATERMARK_BPS = 5000;
+  KEEPER_LOW_WATERMARK_BPS: number = 5000;
 }
+export type KeeperMode = 'execute' | 'observe';
 export type KeeperConfig = {
   enabled: boolean;
+  mode: KeeperMode;
   pollIntervalMs: number;
   minLeg: string;
   lowWatermarkBps: number;
@@ -73,6 +81,7 @@ export function createKeeperConfig(
   );
   const config: KeeperConfig = {
     enabled: values.KEEPER_ENABLED === 'true',
+    mode: values.KEEPER_MODE,
     pollIntervalMs: values.KEEPER_POLL_INTERVAL_MS,
     minLeg: minLeg.toString(),
     lowWatermarkBps: values.KEEPER_LOW_WATERMARK_BPS,
@@ -85,6 +94,11 @@ export function createKeeperConfig(
   const manifest = loadKeeperDeployment(
     keeperManifestPath(env.KEEPER_MANIFEST_PATH),
   );
+  const startLedger =
+    values.KEEPER_START_LEDGER ?? manifest.executionStartLedger;
+  // Observe mode never reads the signing key, so it cannot sign even if one is present.
+  if (config.mode === 'observe')
+    return { ...config, manifest, startLedger, rpcUrl: keeperRpcUrl(env) };
   try {
     check(
       typeof env.UNIR_KEEPER_SECRET_KEY === 'string' &&
@@ -109,18 +123,12 @@ export function createKeeperConfig(
         'Invalid or non-distinct investor public account.',
       );
     }
-    const rpcUrl = env.STELLAR_RPC_URL || 'https://soroban-testnet.stellar.org';
-    const url = new URL(rpcUrl);
-    check(
-      url.protocol === 'https:' && !url.username && !url.password,
-      'Keeper RPC requires HTTPS without embedded credentials.',
-    );
     return {
       ...config,
       manifest,
-      startLedger: values.KEEPER_START_LEDGER ?? manifest.executionStartLedger,
+      startLedger,
       secretKey: env.UNIR_KEEPER_SECRET_KEY,
-      rpcUrl,
+      rpcUrl: keeperRpcUrl(env),
     };
   } catch (error) {
     if (error instanceof PublicError) throw error;
@@ -128,6 +136,21 @@ export function createKeeperConfig(
       'Invalid keeper credentials or RPC configuration (values withheld).',
     );
   }
+}
+
+function keeperRpcUrl(env: Record<string, string | undefined>): string {
+  const rpcUrl = env.STELLAR_RPC_URL || 'https://soroban-testnet.stellar.org';
+  let url: URL;
+  try {
+    url = new URL(rpcUrl);
+  } catch {
+    throw new PublicError('Invalid keeper RPC configuration (value withheld).');
+  }
+  check(
+    url.protocol === 'https:' && !url.username && !url.password,
+    'Keeper RPC requires HTTPS without embedded credentials.',
+  );
+  return rpcUrl;
 }
 
 export default registerAs('keeper', () => createKeeperConfig(process.env));

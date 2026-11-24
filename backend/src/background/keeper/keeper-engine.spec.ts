@@ -2,7 +2,7 @@ import { VaultSimulationError } from '@/libs/soroban/testnet-safety';
 
 import type { KeeperChain } from './keeper-chain';
 import { KeeperDispatcher } from './keeper-dispatcher';
-import { keeperTick } from './keeper-engine';
+import { keeperTick, observeTick } from './keeper-engine';
 import { planKeeper, type Basket } from './keeper-planner';
 import type { KeeperStore } from './keeper-store';
 import { fixture } from './keeper-test-fixtures';
@@ -444,5 +444,48 @@ describe('keeper restart orchestration', () => {
     });
     await expect(s.run()).rejects.toThrow('history gap');
     expect(s.store.plan).not.toHaveBeenCalled();
+  });
+});
+
+describe('observe mode', () => {
+  it('keeperTick never touches the chain while observing', async () => {
+    const s = setup();
+    s.deposit('deposit:observe', 10_000_000n);
+    await keeperTick(
+      { ...s.config, mode: 'observe' },
+      s.chain as unknown as KeeperChain,
+      s.store as unknown as KeeperStore,
+      jest.fn(),
+    );
+    expect(s.chain.verify).not.toHaveBeenCalled();
+    expect(s.sent).toHaveLength(0);
+  });
+  it('observeTick ingests only and refuses a config carrying a signing key', async () => {
+    const f = fixture();
+    const observer = {
+      ...f.config,
+      mode: 'observe' as const,
+      secretKey: undefined,
+    };
+    const server = {
+      getHealth: jest
+        .fn()
+        .mockResolvedValue({ oldestLedger: 90, latestLedger: 99 }),
+      getEvents: jest.fn(),
+    };
+    const store = { cursor: jest.fn(async () => null), ingest: jest.fn() };
+    // startLedger 100 > latestLedger 99: caught up without any RPC event read.
+    await expect(observeTick(observer, server, store)).resolves.toBe(true);
+    expect(server.getEvents).not.toHaveBeenCalled();
+    await expect(
+      observeTick(
+        { ...observer, secretKey: f.config.secretKey },
+        server,
+        store,
+      ),
+    ).rejects.toThrow('observer');
+    await expect(observeTick(f.config, server, store)).rejects.toThrow(
+      'observer',
+    );
   });
 });

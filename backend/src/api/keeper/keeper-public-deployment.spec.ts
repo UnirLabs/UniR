@@ -16,12 +16,14 @@ describe('public-only API deployment reader', () => {
     enabled: process.env.KEEPER_ENABLED,
     path: process.env.KEEPER_MANIFEST_PATH,
     secret: process.env.UNIR_KEEPER_SECRET_KEY,
+    mode: process.env.KEEPER_MODE,
   };
   afterEach(() => {
     for (const [key, value] of [
       ['KEEPER_ENABLED', previous.enabled],
       ['KEEPER_MANIFEST_PATH', previous.path],
       ['UNIR_KEEPER_SECRET_KEY', previous.secret],
+      ['KEEPER_MODE', previous.mode],
     ]) {
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;
@@ -64,6 +66,13 @@ describe('public-only API deployment reader', () => {
       enabled: true,
       manifest: null,
     });
+    // An observer ingests only; the public status must not claim execution.
+    process.env.KEEPER_MODE = 'observe';
+    expect(new KeeperPublicDeployment().read()).toEqual({
+      enabled: false,
+      manifest: null,
+    });
+    delete process.env.KEEPER_MODE;
     delete process.env.KEEPER_ENABLED;
     expect(new KeeperPublicDeployment().read()).toEqual({
       enabled: false,

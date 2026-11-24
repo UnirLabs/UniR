@@ -65,6 +65,7 @@ export function fixture() {
   };
   const config: KeeperConfig = {
     enabled: true,
+    mode: 'execute',
     pollIntervalMs: 5000,
     minLeg: '100000',
     lowWatermarkBps: 5000,

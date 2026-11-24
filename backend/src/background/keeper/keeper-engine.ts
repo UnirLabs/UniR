@@ -1,3 +1,5 @@
+import type { rpc } from '@stellar/stellar-sdk';
+
 import { check } from '@/libs/soroban/testnet-safety';
 
 import type { KeeperChain } from './keeper-chain';
@@ -15,7 +17,7 @@ export async function keeperTick(
   store: KeeperStore,
   log: KeeperLog,
 ): Promise<void> {
-  if (!config.enabled) return;
+  if (!config.enabled || config.mode !== 'execute') return;
   const m = chain.manifest;
   const dispatcher = new KeeperDispatcher(chain, store, config, log);
   await chain.verify();
@@ -72,6 +74,29 @@ export async function keeperTick(
   if (!legs.length) return;
   await store.plan(event, m.keeper, legs);
   await dispatchPlanned(store, dispatcher, m.keeper);
+}
+/** Ingest-only tick: no signing key, snapshot, planning or dispatch. */
+export async function observeTick(
+  config: KeeperConfig,
+  server: Pick<rpc.Server, 'getEvents' | 'getHealth'>,
+  store: Pick<KeeperStore, 'cursor' | 'ingest'>,
+): Promise<boolean> {
+  check(
+    config.enabled &&
+      config.mode === 'observe' &&
+      !config.secretKey &&
+      config.manifest !== undefined &&
+      config.startLedger !== undefined,
+    'Keeper observer is disabled or misconfigured.',
+  );
+  return ingestEvents(
+    server,
+    store,
+    config.manifest.contracts.vault,
+    config.startLedger,
+    undefined,
+    true,
+  );
 }
 function planningInput(
   config: KeeperConfig,

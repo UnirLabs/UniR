@@ -46,6 +46,16 @@ function setup() {
   return { store, server, events, page, saved: () => cursor };
 }
 describe('durable paginated RPC events', () => {
+  it('observe mode stores events as processed so they are never planned here', async () => {
+    const s = setup();
+    s.server.getEvents.mockResolvedValueOnce(s.page([event('1')]));
+    expect(
+      await ingestEvents(s.server as any, s.store, vault, 100, 20, true),
+    ).toBe(true);
+    expect([...s.events.values()]).toEqual([
+      expect.objectContaining({ type: 1, processed: true }),
+    ]);
+  });
   it('uses full-page cursor, includes duplicate replay safely, ignores failed calls, then advances an empty page', async () => {
     const s = setup();
     const full = Array.from({ length: EVENT_PAGE_SIZE }, (_, i) =>
