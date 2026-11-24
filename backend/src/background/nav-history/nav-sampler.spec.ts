@@ -9,7 +9,11 @@ import type { VaultNavReading } from '@/libs/soroban/vault-reader';
 import { BackgroundModule } from '../background.module';
 import { fixture } from '../keeper/keeper-test-fixtures';
 import { createNavHistoryConfig } from './nav-history.config';
-import { NAV_SAMPLER_ACTOR, sampleNav } from './nav-sampler';
+import {
+  NAV_SAMPLER_ACTOR,
+  sampleNav,
+  untrustedPriceReason,
+} from './nav-sampler';
 import { NavSnapshotKind } from './nav-snapshot.entity';
 
 const reading = (
@@ -52,17 +56,32 @@ describe('sampleNav', () => {
     );
   });
 
-  it('never persists $100 fallback quotes', async () => {
-    const save = jest.fn();
-    const outcome = await sampleNav(
-      {
-        vault: 'CVAULT',
-        nav: () => Promise.resolve(reading({ priceSource: 'fallback' })),
-      },
-      { save },
-    );
-    expect(outcome).toEqual({ status: 'SKIPPED_FALLBACK_PRICES' });
-    expect(save).not.toHaveBeenCalled();
+  it.each([
+    ['fallback', { priceSource: 'fallback' }],
+    ['fixed', { priceSource: 'fixed' }],
+    ['stale', { priceStale: true }],
+    ['fallback', { priceSource: 'fallback', priceStale: true }],
+    ['fixed', { priceSource: 'fixed', priceStale: true }],
+  ] as const)(
+    'never persists %s quotes',
+    async (reason, overrides: Partial<VaultNavReading>) => {
+      const save = jest.fn();
+      const outcome = await sampleNav(
+        { vault: 'CVAULT', nav: () => Promise.resolve(reading(overrides)) },
+        { save },
+      );
+      expect(outcome).toEqual({ status: 'SKIPPED_UNTRUSTED_PRICES', reason });
+      expect(save).not.toHaveBeenCalled();
+    },
+  );
+
+  it('trusts only fresh yahoo readings', () => {
+    expect(
+      untrustedPriceReason({ priceSource: 'yahoo', priceStale: false }),
+    ).toBeNull();
+    expect(
+      untrustedPriceReason({ priceSource: 'yahoo', priceStale: true }),
+    ).toBe('stale');
   });
 
   it('propagates reader failures without writing', async () => {

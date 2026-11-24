@@ -3,8 +3,15 @@
  * first LIVE snapshot (or now), shaped by Yahoo hourly closes of the basket and anchored
  * so the last backfill point equals the first live NAV/share (no jump at the seam).
  *
- * Dry-run by default; `--apply` replaces only kind=BACKFILL rows inside the window, in
- * one transaction, so reruns are idempotent. Never signs or submits anything.
+ * Dry-run by default; `--apply` deletes every kind=BACKFILL row for the vault from the
+ * launch onward (including rows an earlier run wrote past today's seam) and inserts the
+ * new series, in one transaction, so reruns are idempotent. LIVE rows are never touched.
+ * Never signs or submits anything.
+ *
+ * A run made before the first LIVE sample anchors to the simulated NAV at that moment and
+ * ends at "now". Rerun `--apply` once after the sampler stores its first LIVE row: that
+ * re-anchors the series to the first LIVE NAV/share and removes backfill rows that would
+ * otherwise overlap the live series (closes the seam).
  *
  *   pnpm --filter @unir/backend nav:backfill            # dry run
  *   pnpm --filter @unir/backend nav:backfill --apply    # write
@@ -53,7 +60,8 @@ export function usage(): string {
     'Usage: pnpm --filter @unir/backend nav:backfill [--dry-run | --apply]',
     '',
     'Dry-run by default: prints the window, point count, price source and seam value.',
-    '--apply replaces kind=BACKFILL nav_snapshot rows inside the window (idempotent).',
+    '--apply replaces all kind=BACKFILL nav_snapshot rows from launch onward (idempotent).',
+    'If run before the first LIVE sample, rerun --apply once after it to close the seam.',
   ].join('\n');
 }
 
@@ -201,16 +209,21 @@ async function main(): Promise<void> {
       feeds: manifest.feeds,
       seed: seedFrom(vault),
     });
-    const window = repo
+    // Scope is every BACKFILL row from launch onward, not just [start, end): an earlier
+    // run made before the first LIVE sample may have written rows past today's seam.
+    const scope = repo
       .createQueryBuilder()
       .where('vault = :vault', { vault })
       .andWhere('kind = :kind', { kind: NavSnapshotKind.BACKFILL })
-      .andWhere('sampled_at >= :start', { start })
-      .andWhere('sampled_at < :end', { end });
-    const existing = await window.clone().getCount();
+      .andWhere('sampled_at >= :start', { start });
+    const existing = await scope.clone().getCount();
+    const existingPastSeam = await scope
+      .clone()
+      .andWhere('sampled_at >= :end', { end })
+      .getCount();
 
     let deleted = 0;
-    if (args.apply && plan.points.length) {
+    if (args.apply) {
       await database.transaction(async (manager) => {
         const removed = await manager
           .createQueryBuilder()
@@ -219,7 +232,6 @@ async function main(): Promise<void> {
           .where('vault = :vault', { vault })
           .andWhere('kind = :kind', { kind: NavSnapshotKind.BACKFILL })
           .andWhere('sampled_at >= :start', { start })
-          .andWhere('sampled_at < :end', { end })
           .execute();
         deleted = removed.affected ?? 0;
         const rows = plan.points.map((p) =>
@@ -274,11 +286,21 @@ async function main(): Promise<void> {
             t: last.t.toISOString(),
             navPerShare: last.navPerShare.toString(),
           },
-          existingBackfillRowsInWindow: existing,
+          existingBackfillRows: existing,
+          existingBackfillRowsPastSeam: existingPastSeam,
           deleted,
-          backfillRowsInWindowAfter: args.apply
-            ? await window.clone().getCount()
+          backfillRowsAfter: args.apply
+            ? await scope.clone().getCount()
             : existing,
+          backfillRowsPastSeamAfter: args.apply
+            ? await scope
+                .clone()
+                .andWhere('sampled_at >= :end', { end })
+                .getCount()
+            : existingPastSeam,
+          liveRows: await repo.count({
+            where: { vault, kind: NavSnapshotKind.LIVE },
+          }),
         },
         null,
         2,

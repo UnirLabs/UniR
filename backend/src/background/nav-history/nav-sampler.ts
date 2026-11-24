@@ -13,9 +13,21 @@ export type NavSnapshotWriter = {
   save(row: NavSnapshot): Promise<void>;
 };
 
+/** Why a reading's prices cannot be trusted for the public chart. */
+export type UntrustedPriceReason = 'fallback' | 'fixed' | 'stale';
+
 export type NavSampleOutcome =
   | { status: 'WRITTEN'; snapshot: NavSnapshot }
-  | { status: 'SKIPPED_FALLBACK_PRICES' };
+  | { status: 'SKIPPED_UNTRUSTED_PRICES'; reason: UntrustedPriceReason };
+
+export function untrustedPriceReason(
+  reading: Pick<VaultNavReading, 'priceSource' | 'priceStale'>,
+): UntrustedPriceReason | null {
+  if (reading.priceSource === 'fallback') return 'fallback';
+  if (reading.priceSource === 'fixed') return 'fixed';
+  if (reading.priceStale) return 'stale';
+  return null;
+}
 
 export function toLiveSnapshot(
   vault: string,
@@ -38,8 +50,10 @@ export function toLiveSnapshot(
 }
 
 /**
- * One sampler tick. `fallback` prices are the $100 placeholder used when no quote
- * has ever been fetched; persisting them would put fake spikes into the chart.
+ * One sampler tick. Only fresh live market quotes are persisted: `fallback` is the
+ * $100 placeholder used when no quote has ever been fetched, `fixed` is the $100
+ * smoke-test source, and stale quotes are a cached last-known price. Persisting any
+ * of them would put fake spikes or flat segments into the chart.
  */
 export async function sampleNav(
   reader: NavReader,
@@ -47,8 +61,8 @@ export async function sampleNav(
   now: () => Date = () => new Date(),
 ): Promise<NavSampleOutcome> {
   const reading = await reader.nav();
-  if (reading.priceSource === 'fallback')
-    return { status: 'SKIPPED_FALLBACK_PRICES' };
+  const reason = untrustedPriceReason(reading);
+  if (reason) return { status: 'SKIPPED_UNTRUSTED_PRICES', reason };
   const snapshot = toLiveSnapshot(reader.vault, reading, now());
   await writer.save(snapshot);
   return { status: 'WRITTEN', snapshot };

@@ -11,10 +11,16 @@ import { PublicError } from '@/libs/soroban/testnet-safety';
 import { VaultReader } from '@/libs/soroban/vault-reader';
 
 import type { NavHistoryConfig } from './nav-history.config';
-import { sampleNav } from './nav-sampler';
+import { sampleNav, type UntrustedPriceReason } from './nav-sampler';
 import { NavSnapshot } from './nav-snapshot.entity';
 
 export const NAV_HISTORY_QUEUE = 'nav-history';
+
+const SKIP_MESSAGES: Record<UntrustedPriceReason, string> = {
+  fallback: 'market prices unavailable (fallback $100 quotes).',
+  fixed: 'price source is fixed ($100 smoke-test quotes).',
+  stale: 'one or more feed quotes are stale.',
+};
 
 @Processor(NAV_HISTORY_QUEUE, { concurrency: 1 })
 export class NavHistoryWorker extends WorkerHost implements OnModuleInit {
@@ -75,9 +81,9 @@ export class NavHistoryWorker extends WorkerHost implements OnModuleInit {
             .execute();
         },
       });
-      if (outcome.status === 'SKIPPED_FALLBACK_PRICES')
+      if (outcome.status === 'SKIPPED_UNTRUSTED_PRICES')
         this.logger.warn(
-          'NAV sample skipped: market prices unavailable (fallback $100 quotes are never persisted).',
+          `NAV sample skipped: ${SKIP_MESSAGES[outcome.reason]} Only fresh live quotes are persisted.`,
         );
       else
         this.logger.debug(
