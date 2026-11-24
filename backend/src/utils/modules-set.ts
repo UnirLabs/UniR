@@ -2,6 +2,7 @@ import { ApiModule } from '@/api/api.module';
 import authConfig from '@/api/auth/config/auth.config';
 import { BackgroundModule } from '@/background/background.module';
 import keeperConfig from '@/background/keeper/keeper.config';
+import navHistoryConfig from '@/background/nav-history/nav-history.config';
 import appConfig from '@/config/app.config';
 import { type AllConfigType } from '@/config/config.type';
 import databaseConfig from '@/database/config/database.config';
@@ -33,7 +34,7 @@ function createConfigModule(background: boolean): ModuleImport {
       authConfig,
       stellarConfig,
       marketPriceConfig,
-      ...(background ? [keeperConfig] : []),
+      ...(background ? [keeperConfig, navHistoryConfig] : []),
     ],
     envFilePath: ['.env'],
   });
