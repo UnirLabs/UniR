@@ -53,12 +53,20 @@ export function HowItWorks() {
             </li>
           ))}
         </ol>
-        <Link
-          href={routes.vault}
-          className="inline-block text-sm font-medium text-primary underline underline-offset-4"
-        >
-          Explore the vault →
-        </Link>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Link
+            href={routes.vault}
+            className="inline-block text-sm font-medium text-primary underline underline-offset-4"
+          >
+            Explore the vault →
+          </Link>
+          <Link
+            href={routes.portfolio}
+            className="inline-block text-sm font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          >
+            Track your portfolio
+          </Link>
+        </div>
       </div>
     </section>
   );

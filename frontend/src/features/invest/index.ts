@@ -1,1 +1,1 @@
-export { InvestOverview } from "./components/invest-overview/InvestOverview";
+export { PortfolioOverview } from "./components/portfolio-overview/PortfolioOverview";

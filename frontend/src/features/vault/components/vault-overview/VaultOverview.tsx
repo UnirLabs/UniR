@@ -1,86 +1,207 @@
 "use client";
 
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+
 import { RefreshCw } from "lucide-react";
 
-import { Button } from "@/ui";
-import { BasketTable } from "@/features/vault/components/basket-table/BasketTable";
+import { cn } from "@/lib/utils";
+
+import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui";
+import { MobileTradeBar } from "@/features/invest/components/mobile-trade-bar/MobileTradeBar";
+import { TradePanel, type TradeTab } from "@/features/invest/components/trade-panel/TradePanel";
+import { useExecutionConfig } from "@/features/invest/hooks/use-execution-config";
 import { ContractsCard } from "@/features/vault/components/contracts-card/ContractsCard";
-import { NavCard } from "@/features/vault/components/nav-card/NavCard";
-import { PositionCard } from "@/features/vault/components/position-card/PositionCard";
+import { NavChart } from "@/features/vault/components/nav-chart/NavChart";
+import { VaultActivity } from "@/features/vault/components/vault-activity/VaultActivity";
+import { VaultHeader } from "@/features/vault/components/vault-header/VaultHeader";
+import { VaultStats } from "@/features/vault/components/vault-stats/VaultStats";
+import {
+  VaultHoldingsTab,
+  VaultOverviewTab
+} from "@/features/vault/components/vault-tabs/VaultTabs";
+import { useNavHistory } from "@/features/vault/hooks/use-nav-history";
 import { useVaultConfig } from "@/features/vault/hooks/use-vault-config";
 import { useVaultNav } from "@/features/vault/hooks/use-vault-nav";
+import { formatPointDate, rangeLabels } from "@/features/vault/lib/chart-format";
+import { navChange, trendOf, withLivePoint } from "@/features/vault/lib/nav-series";
+import type { NavRange } from "@/features/vault/schemas/nav-history.schema";
+
+const LIVE_NAV_MS = 15_000;
+const LG_QUERY = "(min-width: 1024px)";
+
+/** Reads `?action=deposit|redeem` (Suspense-wrapped so the page shell still prerenders). */
+function ActionParamSync({ onAction }: { onAction: (tab: TradeTab) => void }) {
+  const action = useSearchParams().get("action");
+  useEffect(() => {
+    if (action === "deposit" || action === "redeem") onAction(action);
+  }, [action, onAction]);
+  return null;
+}
 
 export function VaultOverview() {
+  const [range, setRange] = useState<NavRange>("1M");
+  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+  const [tradeTab, setTradeTab] = useState<TradeTab>("deposit");
+  const panelRef = useRef<HTMLElement>(null);
+
+  const nav = useVaultNav({ refetchInterval: LIVE_NAV_MS });
   const config = useVaultConfig();
-  const nav = useVaultNav();
-  const refreshing = config.isFetching || nav.isFetching;
+  const execution = useExecutionConfig();
+  const history = useNavHistory(range);
+
+  const live = nav.data;
+  const series = useMemo(
+    () =>
+      withLivePoint(
+        history.data?.points.map((point) => ({ t: point.t, nav: point.navPerShare })) ?? [],
+        live ? { t: live.readAt, nav: live.nav.nav_per_share } : null
+      ),
+    [history.data, live]
+  );
+  const first = series[0];
+  const last = series[series.length - 1];
+  const hovered = hoverIndex !== null ? series[hoverIndex] : undefined;
+  const displayed = hovered ?? last;
+  const rangeChange = first && last && series.length > 1 ? navChange(first.nav, last.nav) : null;
+  const displayedChange =
+    first && displayed && series.length > 1 ? navChange(first.nav, displayed.nav) : null;
+  const paused = config.data?.config.paused;
+
+  const selectAction = useCallback((tab: TradeTab) => {
+    setTradeTab(tab);
+    // Deep links (e.g. from Portfolio) bring the panel into view on small screens.
+    if (!window.matchMedia(LG_QUERY).matches) {
+      requestAnimationFrame(() => panelRef.current?.scrollIntoView({ block: "start" }));
+    }
+  }, []);
+
+  const changeTradeTab = (tab: TradeTab) => {
+    setTradeTab(tab);
+    const url = new URL(window.location.href);
+    url.searchParams.set("action", tab);
+    window.history.replaceState(null, "", url);
+  };
+
+  const changeRange = (next: NavRange) => {
+    setHoverIndex(null);
+    setRange(next);
+  };
+
   return (
-    <div className="container max-w-6xl space-y-8 py-10 md:py-14">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-2">
-          <p className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">
-            uIDX index vault
-          </p>
-          <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
-            Inside the UniR vault
-          </h1>
-          <p className="max-w-2xl text-muted-foreground">
-            Live contracts, basket composition and net asset value.
-          </p>
-        </div>
-        <Button
-          variant="outline"
-          disabled={refreshing}
-          onClick={() => void Promise.all([config.refetch(), nav.refetch()])}
-        >
-          <RefreshCw className={refreshing ? "animate-spin" : ""} aria-hidden="true" />
-          {refreshing ? "Refreshing…" : "Refresh"}
-        </Button>
-      </div>
-      <section aria-label="Live vault data" aria-busy={refreshing} className="space-y-6">
-        {config.isError && (
-          <p
-            role="alert"
-            className="rounded-lg border border-destructive/40 p-4 text-sm text-destructive"
-          >
-            Couldn&apos;t load vault configuration. {config.error.message}
-          </p>
-        )}
-        <div className="grid items-start gap-6 lg:grid-cols-[1fr_1.4fr]">
-          <ContractsCard config={config.isError ? undefined : config.data?.config} />
-          {config.isError ? (
-            <div className="rounded-xl border p-6 text-sm text-muted-foreground">
-              Basket unavailable. Try refreshing.
-            </div>
-          ) : config.data ? (
-            <div className="min-w-0 space-y-2">
-              <BasketTable constituents={config.data.constituents} />
-              <p className="text-xs text-muted-foreground">
-                Updated {new Date(config.data.readAt).toLocaleTimeString()}
-              </p>
-            </div>
-          ) : (
-            <div role="status" className="animate-pulse rounded-xl bg-muted p-8">
-              Loading basket…
+    <div className="container max-w-6xl pt-6 pb-28 md:pt-10 lg:pb-14">
+      <Suspense fallback={null}>
+        <ActionParamSync onAction={selectAction} />
+      </Suspense>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(340px,380px)] lg:gap-x-8 lg:gap-y-8">
+        <div className="min-w-0 space-y-5 lg:col-start-1 lg:row-start-1">
+          <VaultHeader
+            value={displayed?.nav ?? null}
+            change={displayedChange}
+            caption={
+              hovered
+                ? formatPointDate(hovered.t, range)
+                : rangeChange
+                  ? rangeLabels[range]
+                  : "Live on-chain NAV"
+            }
+            hovering={hovered !== undefined}
+            paused={paused}
+            isLoading={nav.isPending}
+          />
+          {nav.isError && (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/40 p-3 text-sm text-destructive"
+            >
+              <span>Couldn&apos;t load live NAV. {nav.error.message}</span>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={nav.isFetching}
+                onClick={() => void nav.refetch()}
+              >
+                <RefreshCw className={cn(nav.isFetching && "animate-spin")} aria-hidden="true" />
+                Retry
+              </Button>
             </div>
           )}
+          <NavChart
+            series={series}
+            range={range}
+            onRangeChange={changeRange}
+            trend={rangeChange ? trendOf(rangeChange.abs) : "flat"}
+            onHover={setHoverIndex}
+            loading={history.isPending}
+            unavailable={history.isError}
+          />
+          <VaultStats
+            apyBps={history.data?.stats.apyBps}
+            apyWindowDays={history.data?.stats.apyWindowDays}
+            tvl={live?.nav.total_value}
+            depositors={history.data?.stats.depositors}
+            reserveBps={execution.data?.reserve_bps}
+          />
         </div>
-        {nav.isError ? (
-          <p
-            role="alert"
-            className="rounded-lg border border-destructive/40 p-4 text-sm text-destructive"
-          >
-            Couldn&apos;t load NAV. {nav.error.message}
-          </p>
-        ) : nav.data ? (
-          <NavCard data={nav.data} />
-        ) : (
-          <div role="status" className="animate-pulse rounded-xl bg-muted p-8">
-            Calculating NAV…
-          </div>
-        )}
-      </section>
-      <PositionCard />
+
+        <aside
+          aria-label="Deposit or redeem"
+          className="min-w-0 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
+        >
+          <TradePanel
+            ref={panelRef}
+            tab={tradeTab}
+            onTabChange={changeTradeTab}
+            nav={live?.nav}
+            paused={paused}
+          />
+        </aside>
+
+        <Tabs defaultValue="overview" className="min-w-0 gap-4 lg:col-start-1 lg:row-start-2">
+          <TabsList variant="line" className="w-full justify-start overflow-x-auto border-b pb-1">
+            <TabsTrigger value="overview" className="flex-none px-3">
+              Overview
+            </TabsTrigger>
+            <TabsTrigger value="holdings" className="flex-none px-3">
+              Holdings
+            </TabsTrigger>
+            <TabsTrigger value="activity" className="flex-none px-3">
+              Activity
+            </TabsTrigger>
+            <TabsTrigger value="contracts" className="flex-none px-3">
+              Contracts
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="overview">
+            <VaultOverviewTab
+              nav={nav}
+              config={config}
+              reserveBps={execution.data?.reserve_bps ?? null}
+            />
+          </TabsContent>
+          <TabsContent value="holdings">
+            <VaultHoldingsTab nav={nav} reserveBps={execution.data?.reserve_bps ?? null} />
+          </TabsContent>
+          <TabsContent value="activity">
+            <VaultActivity />
+          </TabsContent>
+          <TabsContent value="contracts">
+            {config.isError && (
+              <p role="alert" className="mb-4 text-sm text-destructive">
+                Couldn&apos;t load vault configuration. {config.error.message}
+              </p>
+            )}
+            <ContractsCard config={config.isError ? undefined : config.data?.config} />
+          </TabsContent>
+        </Tabs>
+      </div>
+
+      <MobileTradeBar
+        panelRef={panelRef}
+        onSelect={setTradeTab}
+        navPerShare={live?.nav.nav_per_share}
+      />
     </div>
   );
 }

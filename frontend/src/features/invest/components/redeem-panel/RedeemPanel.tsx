@@ -51,7 +51,14 @@ const assetCode = (token: string) =>
     ? "USDC"
     : (contractsConfig.feeds.find((feed) => feed.token === token)?.code ?? "Unknown");
 
-export function RedeemPanel({ address, nav }: { address: string; nav?: Nav }) {
+type Props = {
+  address: string;
+  nav?: Nav;
+  /** Render without the Card chrome (inside the vault TradePanel). */
+  embedded?: boolean;
+};
+
+export function RedeemPanel({ address, nav, embedded = false }: Props) {
   const [input, setInput] = useState("");
   const [mode, setMode] = useState<Mode>("usdc");
   const [feeAccepted, setFeeAccepted] = useState(false);
@@ -126,6 +133,220 @@ export function RedeemPanel({ address, nav }: { address: string; nav?: Nav }) {
       ? minUsdc !== null && minUsdc > 0n && !liquidityError
       : payouts !== null && missing.length === 0);
 
+  const body = (
+    <>
+      <div
+        role="radiogroup"
+        aria-label="Redemption type"
+        className="inline-flex rounded-lg border p-1"
+      >
+        {(
+          [
+            ["usdc", "USDC"],
+            ["in_kind", "In kind"]
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            role="radio"
+            aria-checked={mode === value}
+            disabled={busy}
+            onClick={() => {
+              setMode(value);
+              tx.reset();
+            }}
+            className={cn(
+              "rounded-md px-3 py-1.5 text-sm font-medium",
+              mode === value ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Label htmlFor={inputId}>Shares (uIDX)</Label>
+          <div className="flex gap-3 text-xs">
+            <button
+              type="button"
+              className="text-primary underline-offset-4 hover:underline"
+              disabled={busy}
+              onClick={() => setInput(formatUnits(shares))}
+            >
+              Max: {formatUnits(shares)}
+            </button>
+            {mode === "usdc" && nav && (
+              <button
+                type="button"
+                className="text-primary underline-offset-4 hover:underline"
+                disabled={busy || maxViaUsdc === 0n}
+                onClick={() => setInput(formatUnits(maxViaUsdc))}
+              >
+                Max via USDC: {formatUnits(maxViaUsdc)}
+              </button>
+            )}
+          </div>
+        </div>
+        <Input
+          id={inputId}
+          inputMode="decimal"
+          autoComplete="off"
+          placeholder="0.00"
+          value={input}
+          disabled={busy}
+          aria-invalid={Boolean(validation)}
+          className={cn(embedded && "h-12 font-mono text-lg tabular-nums")}
+          onChange={(event) => {
+            setInput(event.target.value.replace(",", "."));
+            tx.reset();
+          }}
+        />
+        {validation && (
+          <p role="alert" className="text-sm text-destructive">
+            {validation}
+          </p>
+        )}
+      </div>
+
+      {mode === "usdc" ? (
+        <>
+          {liquidityError && amount !== null && !tooMany ? (
+            <div
+              role="alert"
+              className="space-y-2 rounded-lg border border-amber-500/40 p-3 text-sm"
+            >
+              <p>
+                This exceeds the vault&apos;s idle USDC ({formatUnits(nav?.usdc_balance ?? 0n)}{" "}
+                USDC). Redeem at most {formatUnits(maxViaUsdc)} uIDX for USDC, or receive your share
+                of every basket asset in kind.
+              </p>
+              <Button size="sm" variant="outline" onClick={() => setMode("in_kind")}>
+                Redeem in kind instead
+              </Button>
+            </div>
+          ) : (
+            <dl className="grid grid-cols-2 gap-3 rounded-lg border p-3 text-sm">
+              <dt className="text-muted-foreground">You receive (quote)</dt>
+              <dd className="text-right font-mono">
+                {usdcQuote.data?.amount != null
+                  ? `${formatUnits(usdcQuote.data.amount)} USDC`
+                  : "—"}
+              </dd>
+              <dt className="text-muted-foreground">
+                Minimum ({DEFAULT_SLIPPAGE_BPS / 100}% protection)
+              </dt>
+              <dd className="text-right font-mono">
+                {minUsdc !== null ? `${formatUnits(minUsdc)} USDC` : "—"}
+              </dd>
+            </dl>
+          )}
+          {usdcQuote.isError && !liquidityError && (
+            <p role="alert" className="text-sm text-destructive">
+              {usdcQuote.error.message}
+            </p>
+          )}
+        </>
+      ) : (
+        <>
+          <div className="rounded-lg border p-3 text-sm">
+            <p className="mb-2 text-muted-foreground">You receive (quote)</p>
+            {payouts ? (
+              <ul className="space-y-1">
+                {payouts.map(([token, value]) => (
+                  <li key={token} className="flex justify-between font-mono">
+                    <span>{assetCode(token)}</span>
+                    <span>{formatUnits(value)}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="font-mono">—</p>
+            )}
+          </div>
+          {missing.length > 0 && (
+            <div role="alert" className="space-y-2 rounded-lg border p-3 text-sm">
+              <p>
+                In-kind payouts need trustlines for {missing.map((stock) => stock.code).join(", ")}{" "}
+                (0.5 XLM reserve each).
+              </p>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() => trustlines.mutate(missing.map((stock) => stock.asset))}
+              >
+                {trustlines.isPending ? "Adding trustlines…" : `Add ${missing.length} trustline(s)`}
+              </Button>
+            </div>
+          )}
+          {kindQuote.isError && (
+            <p role="alert" className="text-sm text-destructive">
+              {kindQuote.error.message}
+            </p>
+          )}
+          {trustlines.isError && (
+            <p role="alert" className="text-sm text-destructive">
+              {trustlines.error.message}
+            </p>
+          )}
+        </>
+      )}
+
+      {amount !== null && estimatedFee !== undefined && (
+        <FeeConsent estimatedFee={estimatedFee} accepted={feeAccepted} onChange={setFeeAccepted} />
+      )}
+      {tx.isPending && <TxProgress stage={tx.stage} />}
+      {outcome?.status === "SUCCESS" ? (
+        <div className="space-y-3">
+          <div className="flex items-start gap-3 rounded-lg bg-primary/10 p-4">
+            <CheckCircle2 className="mt-0.5 size-5 text-primary" aria-hidden="true" />
+            <div className="space-y-1 text-sm">
+              {outcome.amountOut !== undefined ? (
+                <p className="font-mono text-xl font-semibold" data-testid="redeemed-usdc">
+                  {formatUnits(outcome.amountOut)} USDC received
+                </p>
+              ) : (
+                <ul className="font-mono">
+                  {outcome.payouts?.map(([token, value]) => (
+                    <li key={token}>
+                      {formatUnits(value)} {assetCode(token)}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="text-muted-foreground">ledger {outcome.ledger}</p>
+              <TxLink hash={outcome.hash} />
+            </div>
+          </div>
+          <KeeperTracker
+            txHash={outcome.hash}
+            ledger={outcome.ledger}
+            kind={outcome.method === "redeem" ? "redeem" : "redeem_in_kind"}
+          />
+        </div>
+      ) : (
+        outcome && <TxOutcomeNotice outcome={outcome} />
+      )}
+      {tx.isError && (
+        <p role="alert" className="text-sm text-destructive">
+          {tx.error.message}
+        </p>
+      )}
+      <Button
+        onClick={submit}
+        disabled={!canSubmit}
+        size={embedded ? "lg" : "default"}
+        className={cn(embedded && "w-full")}
+      >
+        {tx.isPending ? "Redeeming…" : mode === "usdc" ? "Redeem for USDC" : "Redeem in kind"}
+      </Button>
+    </>
+  );
+
+  if (embedded) return <div className="space-y-4">{body}</div>;
   return (
     <Card>
       <CardHeader>
@@ -135,216 +356,7 @@ export function RedeemPanel({ address, nav }: { address: string; nav?: Nav }) {
           kind.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div
-          role="radiogroup"
-          aria-label="Redemption type"
-          className="inline-flex rounded-lg border p-1"
-        >
-          {(
-            [
-              ["usdc", "USDC"],
-              ["in_kind", "In kind"]
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              role="radio"
-              aria-checked={mode === value}
-              disabled={busy}
-              onClick={() => {
-                setMode(value);
-                tx.reset();
-              }}
-              className={cn(
-                "rounded-md px-3 py-1.5 text-sm font-medium",
-                mode === value ? "bg-primary text-primary-foreground" : "text-muted-foreground"
-              )}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <Label htmlFor={inputId}>Shares (uIDX)</Label>
-            <div className="flex gap-3 text-xs">
-              <button
-                type="button"
-                className="text-primary underline-offset-4 hover:underline"
-                disabled={busy}
-                onClick={() => setInput(formatUnits(shares))}
-              >
-                Max: {formatUnits(shares)}
-              </button>
-              {mode === "usdc" && nav && (
-                <button
-                  type="button"
-                  className="text-primary underline-offset-4 hover:underline"
-                  disabled={busy || maxViaUsdc === 0n}
-                  onClick={() => setInput(formatUnits(maxViaUsdc))}
-                >
-                  Max via USDC: {formatUnits(maxViaUsdc)}
-                </button>
-              )}
-            </div>
-          </div>
-          <Input
-            id={inputId}
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="0.00"
-            value={input}
-            disabled={busy}
-            aria-invalid={Boolean(validation)}
-            onChange={(event) => {
-              setInput(event.target.value.replace(",", "."));
-              tx.reset();
-            }}
-          />
-          {validation && (
-            <p role="alert" className="text-sm text-destructive">
-              {validation}
-            </p>
-          )}
-        </div>
-
-        {mode === "usdc" ? (
-          <>
-            {liquidityError && amount !== null && !tooMany ? (
-              <div
-                role="alert"
-                className="space-y-2 rounded-lg border border-amber-500/40 p-3 text-sm"
-              >
-                <p>
-                  This exceeds the vault&apos;s idle USDC ({formatUnits(nav?.usdc_balance ?? 0n)}{" "}
-                  USDC). Redeem at most {formatUnits(maxViaUsdc)} uIDX for USDC, or receive your
-                  share of every basket asset in kind.
-                </p>
-                <Button size="sm" variant="outline" onClick={() => setMode("in_kind")}>
-                  Redeem in kind instead
-                </Button>
-              </div>
-            ) : (
-              <dl className="grid grid-cols-2 gap-3 rounded-lg border p-3 text-sm">
-                <dt className="text-muted-foreground">You receive (quote)</dt>
-                <dd className="text-right font-mono">
-                  {usdcQuote.data?.amount != null
-                    ? `${formatUnits(usdcQuote.data.amount)} USDC`
-                    : "—"}
-                </dd>
-                <dt className="text-muted-foreground">
-                  Minimum ({DEFAULT_SLIPPAGE_BPS / 100}% protection)
-                </dt>
-                <dd className="text-right font-mono">
-                  {minUsdc !== null ? `${formatUnits(minUsdc)} USDC` : "—"}
-                </dd>
-              </dl>
-            )}
-            {usdcQuote.isError && !liquidityError && (
-              <p role="alert" className="text-sm text-destructive">
-                {usdcQuote.error.message}
-              </p>
-            )}
-          </>
-        ) : (
-          <>
-            <div className="rounded-lg border p-3 text-sm">
-              <p className="mb-2 text-muted-foreground">You receive (quote)</p>
-              {payouts ? (
-                <ul className="space-y-1">
-                  {payouts.map(([token, value]) => (
-                    <li key={token} className="flex justify-between font-mono">
-                      <span>{assetCode(token)}</span>
-                      <span>{formatUnits(value)}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="font-mono">—</p>
-              )}
-            </div>
-            {missing.length > 0 && (
-              <div role="alert" className="space-y-2 rounded-lg border p-3 text-sm">
-                <p>
-                  In-kind payouts need trustlines for{" "}
-                  {missing.map((stock) => stock.code).join(", ")} (0.5 XLM reserve each).
-                </p>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={busy}
-                  onClick={() => trustlines.mutate(missing.map((stock) => stock.asset))}
-                >
-                  {trustlines.isPending
-                    ? "Adding trustlines…"
-                    : `Add ${missing.length} trustline(s)`}
-                </Button>
-              </div>
-            )}
-            {kindQuote.isError && (
-              <p role="alert" className="text-sm text-destructive">
-                {kindQuote.error.message}
-              </p>
-            )}
-            {trustlines.isError && (
-              <p role="alert" className="text-sm text-destructive">
-                {trustlines.error.message}
-              </p>
-            )}
-          </>
-        )}
-
-        {amount !== null && estimatedFee !== undefined && (
-          <FeeConsent
-            estimatedFee={estimatedFee}
-            accepted={feeAccepted}
-            onChange={setFeeAccepted}
-          />
-        )}
-        {tx.isPending && <TxProgress stage={tx.stage} />}
-        {outcome?.status === "SUCCESS" ? (
-          <div className="space-y-3">
-            <div className="flex items-start gap-3 rounded-lg bg-primary/10 p-4">
-              <CheckCircle2 className="mt-0.5 size-5 text-primary" aria-hidden="true" />
-              <div className="space-y-1 text-sm">
-                {outcome.amountOut !== undefined ? (
-                  <p className="font-mono text-xl font-semibold" data-testid="redeemed-usdc">
-                    {formatUnits(outcome.amountOut)} USDC received
-                  </p>
-                ) : (
-                  <ul className="font-mono">
-                    {outcome.payouts?.map(([token, value]) => (
-                      <li key={token}>
-                        {formatUnits(value)} {assetCode(token)}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <p className="text-muted-foreground">ledger {outcome.ledger}</p>
-                <TxLink hash={outcome.hash} />
-              </div>
-            </div>
-            <KeeperTracker
-              txHash={outcome.hash}
-              ledger={outcome.ledger}
-              kind={outcome.method === "redeem" ? "redeem" : "redeem_in_kind"}
-            />
-          </div>
-        ) : (
-          outcome && <TxOutcomeNotice outcome={outcome} />
-        )}
-        {tx.isError && (
-          <p role="alert" className="text-sm text-destructive">
-            {tx.error.message}
-          </p>
-        )}
-        <Button onClick={submit} disabled={!canSubmit}>
-          {tx.isPending ? "Redeeming…" : mode === "usdc" ? "Redeem for USDC" : "Redeem in kind"}
-        </Button>
-      </CardContent>
+      <CardContent className="space-y-4">{body}</CardContent>
     </Card>
   );
 }

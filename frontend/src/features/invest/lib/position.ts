@@ -5,7 +5,7 @@ import { previewUsdc } from "@/features/invest/lib/amounts";
 const UNIT = 10_000_000n;
 const BPS = 10_000n;
 
-export type PositionSummaryInput = {
+type PositionSummaryInput = {
   sharesFromEvents: bigint;
   totalDepositedUsdc: bigint;
   totalRedeemedUsdc: bigint;
@@ -20,7 +20,7 @@ export type PositionNavInput = {
   nav_per_share: bigint;
 };
 
-export type ComputedPosition = {
+type ComputedPosition = {
   shares: bigint;
   currentValueUsdc: bigint | null;
   ownershipBps: number | null;

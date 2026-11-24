@@ -42,10 +42,13 @@ export const Header = () => {
             <Link href={routes.vault}>Vault</Link>
           </Button>
           <Button asChild variant="ghost">
-            <Link href={routes.invest}>Invest</Link>
+            <Link href={routes.portfolio}>Portfolio</Link>
           </Button>
         </nav>
         <div className="ml-auto flex items-center gap-2 md:ml-0">
+          <Button asChild className="hidden sm:inline-flex">
+            <Link href={routes.vault}>Invest</Link>
+          </Button>
           <div className="hidden md:block">
             <ThemeSwitcher />
           </div>
@@ -75,7 +78,12 @@ export const Header = () => {
                   <Link href={routes.vault}>Vault</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href={routes.invest}>Invest</Link>
+                  <Link href={routes.portfolio}>Portfolio</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href={routes.vault} className="font-semibold text-primary">
+                    Invest
+                  </Link>
                 </DropdownMenuItem>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />

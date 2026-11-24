@@ -4,8 +4,8 @@ Follow the repository root AGENTS.md. This is the Next.js investor app, not an a
 
 - Organize domain code under src/features/<feature>/{api,hooks,schemas,components}.
 - Reuse @/ui primitives, Zod response validation and TanStack Query hooks.
-- Keep public /vault read-only and independent of NestJS or wallet sign-in.
-- Never sign/send transactions from vault reads. Signing lives only in src/features/invest (/invest): simulate first, record the hash before send, never resend an unknown outcome, keep the fee policy (≤2 XLM normal, 2–10 XLM explicit consent, >10 XLM refused).
+- /vault public reads work without wallet/sign-in (live NAV comes from the chain; NestJS history/activity are optional and degrade to empty states). The trading UI on /vault renders src/features/invest components; /portfolio shows the investor position; /invest redirects to /vault?action=deposit.
+- Never sign/send transactions from vault reads. Signing code still lives only in src/features/invest: simulate first, record the hash before send, never resend an unknown outcome, keep the fee policy (≤2 XLM normal, 2–10 XLM explicit consent, >10 XLM refused).
 - Varial is the renamed Freighter wallet; use the kit's VarialModule. Prices are test data; disclose via the Testnet `NetworkBadge`, not inline 'mock' labels.
 - Keep chain quantities as bigint; use format-units rather than floating-point conversion.
 - Only public configuration belongs in browser code. Never commit .env or keys.

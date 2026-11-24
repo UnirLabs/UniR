@@ -21,9 +21,9 @@ const navigationItems = [
     label: "Vault"
   },
   {
-    href: routes.invest,
+    href: routes.portfolio,
     icon: HandCoins,
-    label: "Invest"
+    label: "Portfolio"
   },
   {
     href: routes.dashboard.wallet,

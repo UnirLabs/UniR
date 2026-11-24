@@ -1,12 +1,8 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { InvestOverview } from "@/features/invest";
+import { routes } from "@/config/routes";
 
-export const metadata: Metadata = {
-  title: "Invest",
-  description: "Deposit USDC into the UniR index vault and receive uIDX shares at on-chain NAV.",
-  alternates: { canonical: "/invest" }
-};
+/** Legacy route: investing now happens on the vault page. */
 export default function InvestPage() {
-  return <InvestOverview />;
+  redirect(routes.vaultDeposit);
 }

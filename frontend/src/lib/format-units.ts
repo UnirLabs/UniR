@@ -16,3 +16,26 @@ export function formatPrice(price: bigint, exponent: number): string {
     ? formatUnits(price, -exponent)
     : (price * 10n ** BigInt(exponent)).toString();
 }
+
+/**
+ * Rounded, thousands-grouped display string (e.g. `1,622.84`) using exact bigint rounding
+ * (half away from zero). Display only; never parse the result back into an amount.
+ */
+export function formatDisplayUnits(value: bigint, decimals = 7, fractionDigits = 2): string {
+  if (!Number.isInteger(fractionDigits) || fractionDigits < 0 || fractionDigits > 18)
+    throw new RangeError("Invalid fraction digits");
+  const negative = value < 0n;
+  let abs = negative ? -value : value;
+  if (fractionDigits < decimals) {
+    const factor = 10n ** BigInt(decimals - fractionDigits);
+    abs = (abs + factor / 2n) / factor;
+  } else if (fractionDigits > decimals) {
+    abs *= 10n ** BigInt(fractionDigits - decimals);
+  }
+  const digits = abs.toString().padStart(fractionDigits + 1, "0");
+  const whole = digits
+    .slice(0, digits.length - fractionDigits)
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const fraction = fractionDigits ? "." + digits.slice(-fractionDigits) : "";
+  return (negative && abs !== 0n ? "-" : "") + whole + fraction;
+}

@@ -8,17 +8,17 @@ const signedDecimal = z
   .pipe(z.coerce.bigint());
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
 
-export const PortfolioPayoutSchema = z.object({
+const PortfolioPayoutSchema = z.object({
   token: z.string().min(1),
   amount: unsignedDecimal
 });
 
-export const PortfolioIndexingSchema = z.object({
+const PortfolioIndexingSchema = z.object({
   enabled: z.boolean(),
   indexedThroughLedger: unsignedDecimal.nullable()
 });
 
-export const PortfolioEventSchema = z.object({
+const PortfolioEventSchema = z.object({
   eventId: z.string().min(1),
   type: z.number().int(),
   typeLabel: z.string(),
@@ -47,7 +47,4 @@ export const PortfolioSchema = z.object({
   events: z.array(PortfolioEventSchema)
 });
 
-export type PortfolioPayout = z.infer<typeof PortfolioPayoutSchema>;
-export type PortfolioIndexing = z.infer<typeof PortfolioIndexingSchema>;
-export type PortfolioEvent = z.infer<typeof PortfolioEventSchema>;
 export type Portfolio = z.infer<typeof PortfolioSchema>;

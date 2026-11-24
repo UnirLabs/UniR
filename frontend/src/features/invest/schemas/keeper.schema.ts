@@ -18,12 +18,21 @@ export const KeeperIntentSchema = z.object({
   statusLabel: z.string(),
   txHash: hash.nullable(),
   amountOut: decimal.nullable(),
-  explorerUrl: z.url().nullable()
+  explorerUrl: z.url().nullable(),
+  /** Intent creation time (ISO). Optional: older backends omit it. */
+  createdAt: z.string().optional()
 });
 
 export const KeeperIntentsResponseSchema = z.object({
   data: z.array(KeeperIntentSchema),
-  pagination: z.object({ totalRecords: z.number().int().nonnegative().optional() }).optional()
+  pagination: z
+    .object({
+      totalRecords: z.number().int().nonnegative().optional(),
+      nextPage: z.number().int().positive().nullable().optional(),
+      currentPage: z.number().int().positive().optional(),
+      totalPages: z.number().int().nonnegative().optional()
+    })
+    .optional()
 });
 
 export const KeeperStatusSchema = z.object({

@@ -44,8 +44,8 @@ export const NavSchema = z.object({
   price_timestamp_us: amount
 });
 export const ShareBalanceSchema = amount;
-export const OraclePriceSourceSchema = z.enum(["yahoo", "fixed", "fallback"]);
-export const OraclePriceFeedSchema = z.object({
+const OraclePriceSourceSchema = z.enum(["yahoo", "fixed", "fallback"]);
+const OraclePriceFeedSchema = z.object({
   code: z.string().min(1),
   feedId: z.number().int().nonnegative(),
   price: integer.refine((value) => value > 0n),
@@ -60,6 +60,4 @@ export const OraclePricesSchema = z.object({
 });
 export type VaultConfig = z.infer<typeof VaultConfigSchema>;
 export type Constituent = z.infer<typeof ConstituentsSchema>[number];
-export type OraclePriceSource = z.infer<typeof OraclePriceSourceSchema>;
-export type OraclePriceFeed = z.infer<typeof OraclePriceFeedSchema>;
 export type OraclePrices = z.infer<typeof OraclePricesSchema>;

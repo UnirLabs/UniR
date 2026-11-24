@@ -57,7 +57,7 @@ export function encodeLazerPayload(timestampUs: bigint, feeds: readonly LazerFee
   return bytes;
 }
 
-export type PriceOverride = {
+type PriceOverride = {
   readonly feedId: number;
   readonly price: bigint;
   readonly exponent: number;
