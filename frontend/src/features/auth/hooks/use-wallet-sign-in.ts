@@ -9,6 +9,7 @@ import { routes } from "@/config/routes";
 import { connectWallet, signTransaction } from "@/lib/stellar-wallet";
 
 import { setAuthSession } from "@/stores/auth.store";
+import { setInvestorAddress } from "@/stores/investor-wallet.store";
 
 import { authKeys } from "@/features/auth/api/query-keys";
 import { getStellarChallenge, stellarSignIn } from "@/features/auth/api/stellar-auth.api";
@@ -27,10 +28,12 @@ export const useWalletSignIn = () => {
         address
       );
 
-      return stellarSignIn({ transaction: signedTransaction });
+      const session = await stellarSignIn({ transaction: signedTransaction });
+      return { session, address };
     },
-    onSuccess: async (session) => {
+    onSuccess: async ({ session, address }) => {
       setAuthSession(session);
+      setInvestorAddress(address);
       await queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
       router.push(routes.dashboard.me);
     }

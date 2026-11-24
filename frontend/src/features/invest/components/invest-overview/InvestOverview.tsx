@@ -7,14 +7,13 @@ import { formatUnits } from "@/lib/format-units";
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/ui";
 import { AccountChecklist } from "@/features/invest/components/account-checklist/AccountChecklist";
 import { BasketBreakdown } from "@/features/invest/components/basket-breakdown/BasketBreakdown";
-import { DepositDialog } from "@/features/invest/components/deposit-dialog/DepositDialog";
+import { PositionCard } from "@/features/invest/components/position-card/PositionCard";
 import { RecentActivity } from "@/features/invest/components/recent-activity/RecentActivity";
 import { RedeemPanel } from "@/features/invest/components/redeem-panel/RedeemPanel";
 import { useExecutionConfig } from "@/features/invest/hooks/use-execution-config";
+import { useRefreshInvestorReads } from "@/features/invest/hooks/use-investor-account";
 import { useInvestorWallet } from "@/features/invest/hooks/use-investor-wallet";
 import { useNow } from "@/features/invest/hooks/use-now";
-import { previewUsdc } from "@/features/invest/lib/amounts";
-import { useShareBalance } from "@/features/vault/hooks/use-share-balance";
 import { useVaultConfig } from "@/features/vault/hooks/use-vault-config";
 import { useVaultNav } from "@/features/vault/hooks/use-vault-nav";
 
@@ -24,13 +23,17 @@ export function InvestOverview() {
   const nav = useVaultNav({ refetchInterval: LIVE_NAV_MS });
   const config = useVaultConfig();
   const execution = useExecutionConfig();
-  const { address } = useInvestorWallet();
-  const balance = useShareBalance(address ?? "");
+  const { address, hydrated, connect } = useInvestorWallet();
+  const refreshReads = useRefreshInvestorReads();
   const now = useNow();
   const data = nav.data;
   const paused = config.data?.config.paused ?? false;
-  const shares = balance.data?.balance;
   const ageSeconds = data ? Math.max(0, Math.round((now - data.readAt) / 1000)) : null;
+
+  const handleRefresh = () => {
+    void nav.refetch();
+    if (address) void refreshReads(address);
+  };
 
   return (
     <div className="container max-w-6xl space-y-8 py-10 md:py-14">
@@ -45,13 +48,16 @@ export function InvestOverview() {
             for the vault.
           </p>
         </div>
-        <Button variant="outline" disabled={nav.isFetching} onClick={() => void nav.refetch()}>
+        <Button variant="outline" disabled={nav.isFetching} onClick={handleRefresh}>
           <RefreshCw className={nav.isFetching ? "animate-spin" : ""} aria-hidden="true" />
           {nav.isFetching ? "Refreshing…" : "Refresh"}
         </Button>
       </div>
 
-      <section aria-label="Live NAV" className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <section
+        aria-label="Live NAV"
+        className="grid items-start gap-6 lg:grid-cols-[1.15fr_1.25fr]"
+      >
         <Card>
           <CardHeader>
             <CardTitle>Net asset value</CardTitle>
@@ -70,11 +76,11 @@ export function InvestOverview() {
               </div>
             ) : (
               <>
-                <dl className="grid grid-cols-2 gap-5 sm:grid-cols-3">
-                  <div className="col-span-2 sm:col-span-1">
+                <dl className="grid grid-cols-2 gap-5">
+                  <div className="col-span-2">
                     <dt className="text-xs text-muted-foreground">NAV / share (USDC)</dt>
                     <dd
-                      className="mt-2 font-mono text-3xl font-semibold text-primary tabular-nums"
+                      className="mt-2 font-mono text-3xl font-semibold break-all text-primary tabular-nums"
                       data-testid="nav-per-share"
                     >
                       {formatUnits(data.nav.nav_per_share)}
@@ -101,48 +107,7 @@ export function InvestOverview() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Your position</CardTitle>
-            <CardDescription>uIDX share balance and its value at current NAV.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {!address ? (
-              <p className="text-sm text-muted-foreground">Connect a wallet to invest.</p>
-            ) : balance.isError ? (
-              <p role="alert" className="text-sm text-destructive">
-                {balance.error.message}
-              </p>
-            ) : shares === undefined ? (
-              <p role="status" className="text-sm text-muted-foreground">
-                Reading shares…
-              </p>
-            ) : (
-              <div className="space-y-1">
-                <p className="font-mono text-2xl font-semibold" data-testid="share-balance">
-                  {formatUnits(shares)} uIDX
-                </p>
-                {data && (
-                  <p className="text-sm text-muted-foreground">
-                    ≈ {formatUnits(previewUsdc(shares, data.nav))} USDC
-                  </p>
-                )}
-              </div>
-            )}
-            {address && (
-              <DepositDialog
-                address={address}
-                navPerShare={data?.nav.nav_per_share}
-                paused={paused}
-              />
-            )}
-            {paused && (
-              <p role="alert" className="text-sm text-destructive">
-                The vault is paused. Deposits and USDC redemptions are disabled.
-              </p>
-            )}
-          </CardContent>
-        </Card>
+        <PositionCard nav={data?.nav} paused={paused} />
       </section>
 
       {data && <BasketBreakdown data={data} reserveBps={execution.data?.reserve_bps ?? null} />}
@@ -157,6 +122,22 @@ export function InvestOverview() {
               <CardTitle>Redeem</CardTitle>
               <CardDescription>Connect a wallet to redeem uIDX.</CardDescription>
             </CardHeader>
+            <CardContent className="space-y-3">
+              {!hydrated ? (
+                <p role="status" className="text-sm text-muted-foreground">
+                  Loading wallet…
+                </p>
+              ) : (
+                <Button onClick={() => connect.mutate()} disabled={connect.isPending}>
+                  {connect.isPending ? "Connecting…" : "Connect wallet"}
+                </Button>
+              )}
+              {connect.error && (
+                <p role="alert" className="text-sm text-destructive">
+                  {connect.error.message}
+                </p>
+              )}
+            </CardContent>
           </Card>
         )}
       </div>

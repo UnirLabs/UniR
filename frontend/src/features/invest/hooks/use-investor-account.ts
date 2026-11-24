@@ -28,6 +28,7 @@ export function useRefreshInvestorReads() {
   return (address: string) =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: investKeys.account(address) }),
+      queryClient.invalidateQueries({ queryKey: investKeys.portfolio(address) }),
       queryClient.invalidateQueries({ queryKey: vaultKeys.balance(address) }),
       queryClient.invalidateQueries({ queryKey: vaultKeys.nav() })
     ]);

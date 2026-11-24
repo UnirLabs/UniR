@@ -43,12 +43,13 @@ function Item({
 }
 
 export function AccountChecklist() {
-  const { address, hydrated, connect, disconnect } = useInvestorWallet();
+  const { address, hydrated, isSession, connect, disconnect, isDisconnecting, disconnectError } =
+    useInvestorWallet();
   const account = useInvestorAccount(address);
   const trustline = useAddTrustlines(address);
   const friendbot = useFriendbot(address);
   const data = account.data;
-  const error = connect.error ?? trustline.error ?? friendbot.error;
+  const error = connect.error ?? disconnectError ?? trustline.error ?? friendbot.error;
 
   return (
     <Card>
@@ -57,7 +58,9 @@ export function AccountChecklist() {
           <Wallet className="size-5" aria-hidden="true" /> Wallet
         </CardTitle>
         <CardDescription>
-          Connect Varial (formerly Freighter) or another Stellar wallet on Testnet.
+          {isSession
+            ? "Signed in with your Stellar wallet on Testnet."
+            : "Connect Varial (formerly Freighter) or another Stellar wallet on Testnet."}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -75,8 +78,14 @@ export function AccountChecklist() {
               <ExplorerLink type="account" id={address} network="TESTNET" title={address}>
                 <span className="font-mono text-sm">{formatAddress(address)} ↗</span>
               </ExplorerLink>
-              <Button variant="ghost" size="sm" onClick={() => void disconnect()}>
-                <LogOut aria-hidden="true" /> Disconnect
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={isDisconnecting}
+                onClick={() => void disconnect()}
+              >
+                <LogOut aria-hidden="true" />
+                {isSession ? (isDisconnecting ? "Logging out…" : "Log out") : "Disconnect"}
               </Button>
             </div>
             {account.isError ? (

@@ -6,12 +6,14 @@ import { AppError } from "@/lib/app-error";
 import { disconnectWallet } from "@/lib/stellar-wallet";
 
 import { clearAuthSessionAfterLogout } from "@/stores/auth.store";
+import { setInvestorAddress } from "@/stores/investor-wallet.store";
 
 import { logout } from "@/features/auth/api/logout.api";
 
 const clearLocalAuth = async (): Promise<void> => {
-  await disconnectWallet();
+  await disconnectWallet().catch(() => undefined);
   clearAuthSessionAfterLogout();
+  setInvestorAddress(null);
 };
 
 export const useLogout = () => {
