@@ -126,6 +126,10 @@ describe('KeeperService public read model', () => {
       sideLabel: 'BUY',
     });
     expect(JSON.stringify(instanceToPlain(result))).not.toContain('PRIVATE');
+    // Activity tab merges intents with vault events by this ISO creation time.
+    expect(
+      JSON.parse(JSON.stringify(instanceToPlain(result))).data[0].createdAt,
+    ).toBe('2026-11-04T00:00:00.000Z');
     expect(s.builder.select.mock.calls[0][0]).not.toContain('intent.error');
   });
   it('filters by any trigger transaction (deposit or redeem) case-insensitively', async () => {

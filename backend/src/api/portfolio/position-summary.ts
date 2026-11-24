@@ -73,6 +73,44 @@ function parsePayouts(raw: unknown): PortfolioEventPayout[] {
   });
 }
 
+/** Investor address from the indexed `topics[1]` (same JSON path as the DB index). */
+export function eventInvestor(payload: Record<string, unknown>): string {
+  const topics = payload?.topics;
+  const investor = Array.isArray(topics) ? topics[1] : undefined;
+  if (typeof investor !== 'string' || investor.length === 0) {
+    throw new Error('Missing investor topic in vault event.');
+  }
+  return investor;
+}
+
+/** Decodes one DEPOSIT / REDEEM / REDEEM_IN_KIND row; other types return null. */
+export function decodeInvestorEvent(
+  record: PortfolioVaultEventRecord,
+): PortfolioEventItem | null {
+  if (
+    record.type !== KeeperEventType.DEPOSIT &&
+    record.type !== KeeperEventType.REDEEM &&
+    record.type !== KeeperEventType.REDEEM_IN_KIND
+  ) {
+    return null;
+  }
+  const data = readData(record.payload);
+  const inKind = record.type === KeeperEventType.REDEEM_IN_KIND;
+  return {
+    eventId: record.eventId,
+    type: record.type,
+    typeLabel: KeeperEventType[record.type] ?? 'UNKNOWN',
+    txHash: record.txHash,
+    ledger: record.ledger,
+    shares: parseNonNegBigInt(data.shares, 'shares').toString(),
+    usdcAmount: inKind
+      ? null
+      : parseNonNegBigInt(data.usdc_amount, 'usdc_amount').toString(),
+    payouts: inKind ? parsePayouts(data.payouts) : null,
+    createdAt: record.createdAt,
+  };
+}
+
 /**
  * Average-cost position calculation across chronological investor vault events.
  *
@@ -102,31 +140,18 @@ export function summarizePosition(
   const events: PortfolioEventItem[] = [];
 
   for (const record of records) {
-    const data = readData(record.payload);
-    const typeLabel = KeeperEventType[record.type] ?? 'UNKNOWN';
+    const item = decodeInvestorEvent(record);
+    if (!item) continue;
+    const s = BigInt(item.shares);
 
-    if (record.type === KeeperEventType.DEPOSIT) {
-      const s = parseNonNegBigInt(data.shares, 'shares');
-      const u = parseNonNegBigInt(data.usdc_amount, 'usdc_amount');
+    if (item.type === KeeperEventType.DEPOSIT) {
+      const u = BigInt(item.usdcAmount!);
       totalDeposited += u;
       costBasis += u;
       shares += s;
       if (firstDepositLedger === null) firstDepositLedger = record.ledger;
-      lastEventLedger = record.ledger;
-      events.push({
-        eventId: record.eventId,
-        type: record.type,
-        typeLabel,
-        txHash: record.txHash,
-        ledger: record.ledger,
-        shares: s.toString(),
-        usdcAmount: u.toString(),
-        payouts: null,
-        createdAt: record.createdAt,
-      });
-    } else if (record.type === KeeperEventType.REDEEM) {
-      const s = parseNonNegBigInt(data.shares, 'shares');
-      const u = parseNonNegBigInt(data.usdc_amount, 'usdc_amount');
+    } else if (item.type === KeeperEventType.REDEEM) {
+      const u = BigInt(item.usdcAmount!);
       totalRedeemed += u;
       if (shares === 0n || s > shares) {
         basisIncomplete = true;
@@ -140,23 +165,9 @@ export function summarizePosition(
         costBasis -= removed;
         shares -= s;
       }
-      lastEventLedger = record.ledger;
-      events.push({
-        eventId: record.eventId,
-        type: record.type,
-        typeLabel,
-        txHash: record.txHash,
-        ledger: record.ledger,
-        shares: s.toString(),
-        usdcAmount: u.toString(),
-        payouts: null,
-        createdAt: record.createdAt,
-      });
-    } else if (record.type === KeeperEventType.REDEEM_IN_KIND) {
-      const s = parseNonNegBigInt(data.shares, 'shares');
-      const payouts = parsePayouts(data.payouts);
+    } else {
       inKindShares += s;
-      for (const payout of payouts) {
+      for (const payout of item.payouts ?? []) {
         const amt = BigInt(payout.amount);
         if (amt > 0n) {
           inKindByToken.set(
@@ -174,19 +185,9 @@ export function summarizePosition(
         costBasis -= removed;
         shares -= s;
       }
-      lastEventLedger = record.ledger;
-      events.push({
-        eventId: record.eventId,
-        type: record.type,
-        typeLabel,
-        txHash: record.txHash,
-        ledger: record.ledger,
-        shares: s.toString(),
-        usdcAmount: null,
-        payouts,
-        createdAt: record.createdAt,
-      });
     }
+    lastEventLedger = record.ledger;
+    events.push(item);
   }
 
   return {

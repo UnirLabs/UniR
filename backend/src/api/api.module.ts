@@ -6,6 +6,7 @@ import { OracleModule } from './oracle/oracle.module';
 import { PortfolioModule } from './portfolio/portfolio.module';
 import { StellarModule } from './stellar/stellar.module';
 import { UserModule } from './user/user.module';
+import { VaultReadModule } from './vault/vault.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { UserModule } from './user/user.module';
     KeeperReadModule,
     OracleModule,
     PortfolioModule,
+    VaultReadModule,
   ],
 })
 export class ApiModule {}
