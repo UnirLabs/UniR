@@ -6,6 +6,7 @@ import appConfig from '@/config/app.config';
 import { type AllConfigType } from '@/config/config.type';
 import databaseConfig from '@/database/config/database.config';
 import { TypeOrmConfigService } from '@/database/typeorm-config.service';
+import marketPriceConfig from '@/libs/market-price/market-price.config';
 import stellarConfig from '@/libs/stellar/config/stellar.config';
 import { StellarModule } from '@/libs/stellar/stellar.module';
 import redisConfig from '@/redis/config/redis.config';
@@ -31,6 +32,7 @@ function createConfigModule(background: boolean): ModuleImport {
       redisConfig,
       authConfig,
       stellarConfig,
+      marketPriceConfig,
       ...(background ? [keeperConfig] : []),
     ],
     envFilePath: ['.env'],

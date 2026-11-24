@@ -22,7 +22,7 @@ import { decodeAmount, decodePayouts, type VaultMethod } from "@/features/invest
 
 type VaultTxInput = {
   method: VaultMethod;
-  buildArgs: () => xdr.ScVal[];
+  buildArgs: () => Promise<xdr.ScVal[]> | xdr.ScVal[];
   amountIn: bigint;
   feeLimit?: bigint;
 };

@@ -19,7 +19,17 @@ import {
 import type { getVaultNav } from "@/features/vault/api/get-vault-nav.api";
 
 type Props = { data: Awaited<ReturnType<typeof getVaultNav>> };
-export function NavCard({ data: { nav, constituents, readAt } }: Props) {
+export function NavCard({ data: { nav, constituents, readAt, priceSource, priceStale } }: Props) {
+  const isFallback = priceSource === "fallback";
+  const showWarning = isFallback || priceStale;
+  const oracleCaption = isFallback
+    ? "Testnet mock oracle — live quote unavailable, using $100 fallback."
+    : priceSource === "fixed"
+      ? "Testnet mock oracle — fixed $100 test mode."
+      : priceStale
+        ? "Testnet mock oracle — anchored to Yahoo Finance (stale cached quote)."
+        : "Testnet mock oracle — anchored to Yahoo Finance (delayed).";
+
   return (
     <Card className="min-w-0">
       <CardHeader>
@@ -80,9 +90,14 @@ export function NavCard({ data: { nav, constituents, readAt } }: Props) {
             ))}
           </TableBody>
         </Table>
-        <p className="text-xs text-muted-foreground">
-          Updated {new Date(readAt).toLocaleTimeString()}
-        </p>
+        <div className="space-y-1.5">
+          <p className="text-xs text-muted-foreground">
+            Updated {new Date(readAt).toLocaleTimeString()} ·{" "}
+            <span className={cn(showWarning && "font-medium text-amber-600 dark:text-amber-400")}>
+              {oracleCaption}
+            </span>
+          </p>
+        </div>
       </CardContent>
     </Card>
   );

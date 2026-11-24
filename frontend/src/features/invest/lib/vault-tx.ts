@@ -14,6 +14,7 @@ import { contractsConfig } from "@/config/contracts.config";
 
 import { formatUnits } from "@/lib/format-units";
 
+import { getMockPrices } from "@/features/vault/api/get-mock-prices.api";
 import { encodeLazerPayload, mockPrices } from "@/features/vault/lib/lazer-payload";
 
 /** Prepared fees (inclusive of Soroban resources/rent) up to this are signed without extra consent. */
@@ -28,37 +29,40 @@ export type VaultMethod = "deposit" | "redeem" | "redeem_in_kind";
 
 const i128 = (value: bigint) => nativeToScVal(value, { type: "i128" });
 
-/** TESTNET MOCK ONLY: fixed $100 prices, built immediately before each simulation. */
-function freshPricePayload(now = Date.now()): Uint8Array {
+/** TESTNET MOCK ONLY: prices from backend oracle endpoint, built immediately before each simulation. */
+async function freshPricePayload(now = Date.now()): Promise<Uint8Array> {
+  const prices = await getMockPrices();
   const timestamp = BigInt(now - 2000) * 1000n;
-  return encodeLazerPayload(timestamp, mockPrices(timestamp, contractsConfig.feeds));
+  return encodeLazerPayload(timestamp, mockPrices(timestamp, contractsConfig.feeds, prices));
 }
 
-export function depositArgs(
+export async function depositArgs(
   from: string,
   usdcAmount: bigint,
   minShares: bigint,
-  payload = freshPricePayload()
-): xdr.ScVal[] {
+  payload?: Uint8Array
+): Promise<xdr.ScVal[]> {
+  const resolved = payload ?? (await freshPricePayload());
   return [
     new Address(from).toScVal(),
     i128(usdcAmount),
     i128(minShares),
-    nativeToScVal(payload, { type: "bytes" })
+    nativeToScVal(resolved, { type: "bytes" })
   ];
 }
 
-export function redeemArgs(
+export async function redeemArgs(
   from: string,
   shares: bigint,
   minUsdc: bigint,
-  payload = freshPricePayload()
-): xdr.ScVal[] {
+  payload?: Uint8Array
+): Promise<xdr.ScVal[]> {
+  const resolved = payload ?? (await freshPricePayload());
   return [
     new Address(from).toScVal(),
     i128(shares),
     i128(minUsdc),
-    nativeToScVal(payload, { type: "bytes" })
+    nativeToScVal(resolved, { type: "bytes" })
   ];
 }
 

@@ -74,3 +74,35 @@ export function mockPrices(timestampUs: bigint): LazerFeed[] {
     timestampUs,
   }));
 }
+
+export type PricedFeedInput = {
+  readonly feedId: number;
+  readonly price: bigint;
+  readonly exponent: number;
+};
+
+export function pricedFeeds(
+  timestampUs: bigint,
+  snapshot: { readonly feeds: readonly PricedFeedInput[] },
+  feeds: readonly { readonly feedId: number }[] = FEEDS,
+): LazerFeed[] {
+  const byId = new Map<number, PricedFeedInput>();
+  for (const feed of snapshot.feeds) {
+    if (byId.has(feed.feedId)) {
+      throw new RangeError(`Duplicate feed ${feed.feedId} in price snapshot.`);
+    }
+    byId.set(feed.feedId, feed);
+  }
+  return feeds.map(({ feedId }) => {
+    const entry = byId.get(feedId);
+    if (!entry) {
+      throw new RangeError(`Missing feed ${feedId} in price snapshot.`);
+    }
+    return {
+      feedId,
+      price: entry.price,
+      exponent: entry.exponent,
+      timestampUs,
+    };
+  });
+}

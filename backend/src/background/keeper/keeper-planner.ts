@@ -7,6 +7,8 @@ import { KeeperEventType, SwapSide } from './keeper.entity';
 export type Holding = {
   token: string;
   balance: bigint;
+  price: bigint;
+  exponent: number;
   value: bigint;
   weightBps: number;
 };
@@ -28,9 +30,80 @@ export type PlannedLeg = {
   minOut: string;
 };
 const BPS = 10_000n;
+const TOKEN_DECIMALS = 7;
+const MAX_I64 = (1n << 63n) - 1n;
 const min = (a: bigint, b: bigint) => (a < b ? a : b);
 const max = (a: bigint, b: bigint) => (a > b ? a : b);
 const ceil = (a: bigint, b: bigint) => (a + b - 1n) / b;
+
+/**
+ * Mirrors contracts/index-vault/src/pricing.rs::value.
+ * Returns 7-decimal USD value (floored) for a constituent token balance.
+ */
+export function usdValue(
+  balance: bigint,
+  price: bigint,
+  exponent: number,
+  decimals = TOKEN_DECIMALS,
+): bigint {
+  check(
+    balance >= 0n &&
+      price > 0n &&
+      price <= MAX_I64 &&
+      Number.isInteger(exponent) &&
+      exponent >= -18 &&
+      exponent <= 18 &&
+      Number.isInteger(decimals) &&
+      decimals >= 0 &&
+      decimals <= 18,
+    'Invalid price valuation inputs.',
+  );
+  const scale = 7 + exponent - decimals;
+  const product = balance * price;
+  const factor = 10n ** BigInt(Math.abs(scale));
+  return scale >= 0 ? product * factor : product / factor;
+}
+
+/**
+ * Mirrors contracts/index-vault/src/sodax.rs::fair_out.
+ * - buy = true:  amount is 7-decimal USDC in -> floored constituent token units out.
+ * - buy = false: amount is constituent token units in -> floored 7-decimal USDC out.
+ */
+export function fairOut(
+  amount: bigint,
+  price: bigint,
+  exponent: number,
+  buy: boolean,
+  decimals = TOKEN_DECIMALS,
+): bigint {
+  check(
+    amount >= 0n &&
+      price > 0n &&
+      price <= MAX_I64 &&
+      Number.isInteger(exponent) &&
+      exponent >= -18 &&
+      exponent <= 18 &&
+      Number.isInteger(decimals) &&
+      decimals >= 0 &&
+      decimals <= 18,
+    'Invalid fair-out inputs.',
+  );
+  const scale = 7 + exponent - decimals;
+  const factor = 10n ** BigInt(Math.abs(scale));
+  let numerator = amount;
+  let denominator = 1n;
+  if (buy) {
+    denominator = price;
+  } else {
+    numerator *= price;
+  }
+  if (scale >= 0 === buy) {
+    denominator *= factor;
+  } else {
+    numerator *= factor;
+  }
+  return numerator / denominator;
+}
 
 export function intentId(
   vault: string,
@@ -43,7 +116,7 @@ export function intentId(
     .digest('hex');
 }
 
-/** All amounts are 7-decimal units. Prices are explicitly fixed MOCK $100. */
+/** All amounts are 7-decimal units. Uses per-holding oracle prices from the NAV snapshot. */
 export function planKeeper(input: {
   vault: string;
   usdc: string;
@@ -79,11 +152,16 @@ export function planKeeper(input: {
       b.holdings.every(
         (h) =>
           h.balance >= 0n &&
-          h.value === h.balance * 100n &&
+          h.price > 0n &&
+          h.price <= MAX_I64 &&
+          Number.isInteger(h.exponent) &&
+          h.exponent >= -18 &&
+          h.exponent <= 18 &&
+          h.value === usdValue(h.balance, h.price, h.exponent) &&
           Number.isInteger(h.weightBps) &&
           h.weightBps > 0,
       ),
-    'Invalid MOCK basket holdings.',
+    'Invalid basket holdings.',
   );
   check(
     b.nav === b.cash + b.holdings.reduce((sum, h) => sum + h.value, 0n),
@@ -118,10 +196,13 @@ export function planKeeper(input: {
   for (const { h, capacity } of capacities) {
     const value = min(sell ? h.value : capacity, (budget * capacity) / total);
     if (value < minLeg) continue;
-    const amount = sell ? min(h.balance, value / 100n) : value;
-    const fair = sell ? amount * 100n : amount / 100n;
+    const amount = sell
+      ? min(h.balance, fairOut(value, h.price, h.exponent, true))
+      : value;
+    const fair = fairOut(amount, h.price, h.exponent, !sell);
     const minimum = (fair * (BPS - BigInt(b.slippageBps))) / BPS;
-    if (minimum <= 0n || (sell ? amount * 100n : amount) < minLeg) continue;
+    const legUsd = sell ? fair : amount;
+    if (minimum <= 0n || legUsd < minLeg) continue;
     legs.push({
       intentId: intentId(input.vault, input.eventId, side, h.token),
       side,

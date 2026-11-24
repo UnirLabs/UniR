@@ -1,11 +1,18 @@
 # TESTNET mock keeper
 
-This background worker uses **fixed $100 mock prices**, never market data. It does
-not expose an API or perform deployment/funding. Start with `pnpm --filter
-@unir/backend start:bg:dev` from the repository root after applying migrations.
+This background worker encodes **unsigned testnet mock oracle prices** anchored to
+delayed Yahoo Finance stock quotes by default (`MOCK_PRICE_SOURCE=yahoo`, falling
+back to last-known cached quotes or `$100` if upstream is unreachable). It does not
+expose an API or perform deployment/funding. Start with `pnpm --filter @unir/backend
+start:bg:dev` from the repository root after applying migrations.
 
 ## Configuration
 
+- `MOCK_PRICE_SOURCE=yahoo` (default) or `fixed`: `yahoo` fetches `AAPL`, `NVDA`,
+  `TSLA`, and `SPY` from Yahoo Finance (`MOCK_PRICE_TTL_MS=60000`,
+  `MOCK_PRICE_TIMEOUT_MS=5000`) while keeping payload timestamps fresh against
+  ledger time. Set `MOCK_PRICE_SOURCE=fixed` for deterministic `$100` E2E smoke
+  runs (`e2e-week4-testnet.ts`).
 - `KEEPER_ENABLED=false` by default: no keeper queue/consumer/repeat job or RPC calls.
 - Enabled requires `STELLAR_NETWORK=TESTNET`, HTTPS `STELLAR_RPC_URL`, and
   `UNIR_KEEPER_SECRET_KEY` via Nest ConfigService. The key must match the public v2
@@ -41,7 +48,8 @@ sides and statuses are numeric enums in `keeper.entity.ts`.
   SHA-256 of `vault|eventId|numericSide|constituentToken`. No clock/random retry IDs.
 - Immediately before preparing each **unsent PLANNED** leg, read its persisted
   original trigger (including auto reserve checks), verify no on-chain receipt,
-  and replan against a fresh mock-$100 holdings snapshot. Only the matching intent
+  and replan against a fresh on-chain holdings snapshot using per-holding oracle
+  prices. Only the matching intent
   ID may proceed; persist changed `amountIn`/`minOut` before preparation. Never
   recreate confirmed/skipped legs or change their IDs/indexes. New deposits get
   their own stable trigger IDs, not retry IDs for old legs.

@@ -1,12 +1,12 @@
 import axios from "axios";
 
 export class AppError extends Error {
-  constructor(
-    message: string,
-    public readonly status?: number
-  ) {
+  readonly status?: number;
+
+  constructor(message: string, status?: number) {
     super(message);
     this.name = "AppError";
+    this.status = status;
   }
 }
 

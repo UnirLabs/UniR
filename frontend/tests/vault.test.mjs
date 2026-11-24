@@ -4,6 +4,7 @@ import { registerHooks } from "node:module";
 import { afterEach, mock, test } from "node:test";
 
 import { Asset, nativeToScVal, rpc } from "@stellar/stellar-sdk";
+import axios from "axios";
 
 // Node 24's built-in TypeScript stripping; no test framework or network required.
 registerHooks({
@@ -25,11 +26,52 @@ const { encodeLazerPayload, mockPrices } =
 const { formatUnits, formatPrice } = await import("../src/lib/format-units.ts");
 const { vaultErrorMessage } = await import("../src/features/vault/lib/vault-errors.ts");
 const { simulateRead } = await import("../src/features/vault/api/soroban-read.api.ts");
+const { getMockPrices, resetMockPricesCache } =
+  await import("../src/features/vault/api/get-mock-prices.api.ts");
 const { getVaultConfig } = await import("../src/features/vault/api/get-vault-config.api.ts");
 const { getShareBalance } = await import("../src/features/vault/api/get-share-balance.api.ts");
 const { getVaultNav } = await import("../src/features/vault/api/get-vault-nav.api.ts");
 const { NavSchema } = await import("../src/features/vault/schemas/vault.schema.ts");
 const json = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
+
+const yahooOracleResponse = {
+  source: "yahoo",
+  fetchedAt: "2026-11-24T20:05:00.000Z",
+  feeds: [
+    {
+      code: "AAPL",
+      feedId: 922,
+      price: "34908000",
+      exponent: -5,
+      quotedAt: "2026-11-24T20:00:01.000Z",
+      stale: false
+    },
+    {
+      code: "NVDA",
+      feedId: 1314,
+      price: "16505000",
+      exponent: -5,
+      quotedAt: "2026-11-24T20:00:01.000Z",
+      stale: false
+    },
+    {
+      code: "TSLA",
+      feedId: 1435,
+      price: "38546000",
+      exponent: -5,
+      quotedAt: "2026-11-24T20:00:00.000Z",
+      stale: false
+    },
+    {
+      code: "SPY",
+      feedId: 1398,
+      price: "72229000",
+      exponent: -5,
+      quotedAt: "2026-11-24T20:00:00.000Z",
+      stale: false
+    }
+  ]
+};
 
 const liveConfig = {
   admin: config.sourceAccount,
@@ -73,6 +115,8 @@ const success = (value) => ({
   }
 });
 function stubReads(values = {}) {
+  resetMockPricesCache();
+  mock.method(axios.Axios.prototype, "request", async () => ({ data: yahooOracleResponse }));
   mock.method(rpc.Server.prototype, "getNetwork", async () => ({
     passphrase: config.networkPassphrase
   }));
@@ -242,4 +286,34 @@ test("responses reject lossy numbers and invalid values", () => {
   assert.throws(() => NavSchema.parse({ ...nav, total_value: Number.MAX_SAFE_INTEGER + 1 }));
   assert.throws(() => NavSchema.parse({ ...nav, total_supply: -1n }));
   assert.match(vaultErrorMessage(new Error("Error(Contract, #9)")), /older/);
+});
+
+test("mock prices fetch from backend oracle endpoint, memoize briefly, and fall back to $100 on error", async () => {
+  resetMockPricesCache();
+  const reqMock = mock.method(axios.Axios.prototype, "request", async () => ({
+    data: yahooOracleResponse
+  }));
+  const first = await getMockPrices();
+  const second = await getMockPrices();
+  assert.equal(reqMock.mock.callCount(), 1);
+  assert.equal(first, second);
+  assert.equal(first.source, "yahoo");
+  assert.equal(first.feeds[0].price, 34_908_000n);
+  assert.equal(first.feeds[3].price, 72_229_000n);
+
+  mock.restoreAll();
+  stubReads();
+  const navResult = await getVaultNav();
+  assert.equal(navResult.priceSource, "yahoo");
+  assert.equal(navResult.priceStale, false);
+
+  resetMockPricesCache();
+  mock.restoreAll();
+  mock.method(axios.Axios.prototype, "request", async () => {
+    throw new Error("backend unreachable");
+  });
+  const fallback = await getMockPrices();
+  assert.equal(fallback.source, "fallback");
+  assert.equal(fallback.feeds.length, config.feeds.length);
+  assert.ok(fallback.feeds.every((feed) => feed.price === 10_000_000n && feed.stale === true));
 });

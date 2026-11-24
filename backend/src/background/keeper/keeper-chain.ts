@@ -12,8 +12,13 @@ import {
   xdr,
 } from '@stellar/stellar-sdk';
 
+import { FixedPriceProvider } from '@/libs/market-price/fixed-price.provider';
+import {
+  MarketPriceService,
+  type SnapshotSource,
+} from '@/libs/market-price/market-price.service';
 import type { KeeperDeployment } from '@/libs/soroban/keeper-deployment';
-import { encodeLazerPayload, mockPrices } from '@/libs/soroban/lazer-payload';
+import { encodeLazerPayload, pricedFeeds } from '@/libs/soroban/lazer-payload';
 import {
   assertTestnet,
   check,
@@ -49,6 +54,23 @@ function amount(value: unknown): bigint {
   );
   return value;
 }
+function positivePrice(value: unknown): bigint {
+  check(
+    typeof value === 'bigint' && value > 0n && value < 1n << 63n,
+    'Invalid on-chain price.',
+  );
+  return value;
+}
+function priceExponent(value: unknown): number {
+  check(
+    typeof value === 'number' &&
+      Number.isInteger(value) &&
+      value >= -18 &&
+      value <= 18,
+    'Invalid on-chain price exponent.',
+  );
+  return value;
+}
 export function matchesRecord(intent: SwapIntent, record: SwapRecord): boolean {
   return (
     record.token_in === intent.tokenIn &&
@@ -64,7 +86,9 @@ export class KeeperChain {
   readonly server: rpc.Server;
   readonly manifest: KeeperDeployment;
   private readonly key: Keypair;
-  constructor(config: KeeperConfig) {
+  private readonly marketPrice: MarketPriceService;
+  private lastSource: SnapshotSource = 'fixed';
+  constructor(config: KeeperConfig, marketPrice?: MarketPriceService) {
     check(
       config.enabled && config.manifest && config.secretKey && config.rpcUrl,
       'Keeper is disabled or incomplete.',
@@ -72,6 +96,15 @@ export class KeeperChain {
     this.manifest = config.manifest;
     this.key = Keypair.fromSecret(config.secretKey);
     this.server = new rpc.Server(config.rpcUrl, { timeout: RPC_TIMEOUT_MS });
+    this.marketPrice =
+      marketPrice ??
+      new MarketPriceService({
+        provider: new FixedPriceProvider(),
+        feeds: config.manifest.feeds,
+      });
+  }
+  get priceSource(): SnapshotSource {
+    return this.lastSource;
   }
   private async raw(method: string, args: xdr.ScVal[]): Promise<Transaction> {
     const account = await this.server.getAccount(this.manifest.keeper);
@@ -168,10 +201,20 @@ export class KeeperChain {
     };
   }
   async prices(): Promise<xdr.ScVal> {
-    const timestamp = await currentTimestampUs(this.server);
-    return nativeToScVal(encodeLazerPayload(timestamp, mockPrices(timestamp)), {
-      type: 'bytes',
-    });
+    const [timestamp, snapshot] = await Promise.all([
+      currentTimestampUs(this.server),
+      this.marketPrice.get(),
+    ]);
+    this.lastSource = snapshot.source;
+    return nativeToScVal(
+      encodeLazerPayload(
+        timestamp,
+        pricedFeeds(timestamp, snapshot, this.manifest.feeds),
+      ),
+      {
+        type: 'bytes',
+      },
+    );
   }
   async snapshot(): Promise<Basket> {
     const execution = await this.verify();
@@ -193,6 +236,8 @@ export class KeeperChain {
           token: f.token,
           weightBps: f.weightBps,
           balance: amount(h.balance),
+          price: positivePrice(h.price),
+          exponent: priceExponent(h.exponent),
           value: amount(h.value),
         };
       }),

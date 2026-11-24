@@ -176,20 +176,20 @@ async function restoreFootprint(
 export async function executeVaultCall(
   address: string,
   method: VaultMethod,
-  buildArgs: () => xdr.ScVal[],
+  buildArgs: () => Promise<xdr.ScVal[]> | xdr.ScVal[],
   hooks: TxHooks = {}
 ): Promise<TxResult> {
   await assertRpcNetwork();
   await assertWalletNetwork();
   hooks.onStage?.("preparing");
-  const simulation = await simulate(address, method, buildArgs());
+  const simulation = await simulate(address, method, await buildArgs());
   if (rpc.Api.isSimulationRestore(simulation)) {
     await restoreFootprint(address, simulation.restorePreamble, hooks);
     hooks.onStage?.("preparing");
   }
   const account = await investorRpc.getAccount(address);
   const prepared = await investorRpc.prepareTransaction(
-    buildVaultInvocation(account, method, buildArgs())
+    buildVaultInvocation(account, method, await buildArgs())
   );
   return signAndSend(prepared, address, hooks, "main");
 }

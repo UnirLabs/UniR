@@ -1,4 +1,8 @@
-import axios, { AxiosHeaders, AxiosRequestConfig, InternalAxiosRequestConfig } from "axios";
+import axios, {
+  AxiosHeaders,
+  type AxiosRequestConfig,
+  type InternalAxiosRequestConfig
+} from "axios";
 
 import { env } from "@/env";
 

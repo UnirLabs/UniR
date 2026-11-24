@@ -2,7 +2,7 @@
 
 **A 1-click tokenized equity index on Stellar Soroban.** You deposit USDC and the vault mints **uIDX** index shares (SEP-41) instantly at an on-chain NAV priced by a Pyth-style oracle. A Keeper then buys the equal-weight basket (AAPL, NVDA, TSLA, SPY) through a SODAX-style asset manager. Burn uIDX to redeem it for USDC or for the basket in kind.
 
-> **TESTNET MOCK ONLY.** The oracle is an unsigned Mock Pyth with fixed $100 prices, the stocks are issuer-controlled mocks, and Mock SODAX fills atomically from its own inventory. The contracts are not audited. Do not use real funds or mainnet keys.
+> **TESTNET MOCK ONLY.** The oracle is an unsigned Mock Pyth whose payloads are anchored to delayed Yahoo Finance quotes via `GET /api/v1/oracle/prices` (falling back to last-known cached quotes or `$100` when unavailable; set `MOCK_PRICE_SOURCE=fixed` for deterministic `$100` smoke runs). The stocks are issuer-controlled mocks, and Mock SODAX fills atomically from its own inventory. The contracts are not audited. Do not use real funds or mainnet keys.
 
 **Start here:** [Week-4 handover and evidence](docs/week4-handover.md) · [Architecture](docs/architecture.md) · [Operator runbook](docs/runbook.md) · [SOW](docs/sow_unir.docx.md)
 
@@ -44,7 +44,7 @@ KEEPER_ENABLED=true pnpm --filter @unir/backend start:bg:prod   # Keeper worker
 pnpm --filter @unir/frontend dev                                # http://localhost:3003/invest
 ```
 
-The first run needs local `backend/.env` and `frontend/.env` files with Testnet-only keys (never commit them); see [runbook §1](docs/runbook.md#1-prerequisites). `/vault` works with no backend and no wallet. `/invest` needs a Testnet wallet with testnet USDC, and the Keeper tracker degrades gracefully when the API is down.
+The first run needs local `backend/.env` and `frontend/.env` files with Testnet-only keys (never commit them); see [runbook §1](docs/runbook.md#1-prerequisites). `/vault` works with no backend and no wallet (falling back to `$100` mock prices when the API is unreachable). `/invest` needs a Testnet wallet with testnet USDC, and the Keeper tracker degrades gracefully when the API is down.
 
 ## Common commands
 

@@ -57,11 +57,25 @@ export function encodeLazerPayload(timestampUs: bigint, feeds: readonly LazerFee
   return bytes;
 }
 
-export function mockPrices(timestampUs: bigint, feeds: readonly { feedId: number }[]): LazerFeed[] {
-  return feeds.map(({ feedId }) => ({
-    feedId,
-    price: 10000000n, // $100 at exponent -5. Never a live market quote.
-    exponent: -5,
-    timestampUs
-  }));
+export type PriceOverride = {
+  readonly feedId: number;
+  readonly price: bigint;
+  readonly exponent: number;
+};
+
+export function mockPrices(
+  timestampUs: bigint,
+  feeds: readonly { feedId: number }[],
+  snapshot?: { readonly feeds: readonly PriceOverride[] }
+): LazerFeed[] {
+  const byId = snapshot ? new Map(snapshot.feeds.map((item) => [item.feedId, item])) : null;
+  return feeds.map(({ feedId }) => {
+    const quoted = byId?.get(feedId);
+    return {
+      feedId,
+      price: quoted ? quoted.price : 10000000n, // $100 fallback at exponent -5.
+      exponent: quoted ? quoted.exponent : -5,
+      timestampUs
+    };
+  });
 }

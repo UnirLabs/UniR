@@ -36,6 +36,8 @@ function setup() {
         token: feed.token,
         weightBps: 2500,
         balance: 0n,
+        price: 10_000_000n,
+        exponent: -5,
         value: 0n,
       }))
       .sort((a, b) => a.token.localeCompare(b.token)),

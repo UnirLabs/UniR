@@ -25,7 +25,7 @@ function useDebounced<T>(value: T, delayMs = 400): T {
   return debounced;
 }
 
-function args(method: VaultMethod, address: string, amount: bigint) {
+async function args(method: VaultMethod, address: string, amount: bigint) {
   if (method === "deposit") return depositArgs(address, amount, 0n);
   if (method === "redeem") return redeemArgs(address, amount, 0n);
   return redeemInKindArgs(address, amount);
@@ -43,7 +43,11 @@ export function useVaultQuote(method: VaultMethod, address: string | null, amoun
       debounced?.toString() ?? ""
     ] as const,
     queryFn: async () => {
-      const quote = await quoteVaultCall(address!, method, args(method, address!, debounced!));
+      const quote = await quoteVaultCall(
+        address!,
+        method,
+        await args(method, address!, debounced!)
+      );
       return {
         ...quote,
         amount: method === "redeem_in_kind" ? null : decodeAmount(quote.returnValue),

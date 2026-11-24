@@ -63,7 +63,9 @@ export async function keeperTick(
     type: KeeperEventType.RESERVE_CHECK,
     ledger: latest?.ledger ?? String(m.executionStartLedger),
     txHash: null,
-    payload: { mockPrices: '$100 fixed; not market data' },
+    payload: {
+      mockPrices: `${chain.priceSource ?? 'fixed'} anchored; not authenticated`,
+    },
   };
   const legs = planKeeper({ ...planningInput(config, chain, event), basket });
   // Do not consume the reserve check while healthy; it may be needed later.

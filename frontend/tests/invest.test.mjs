@@ -13,6 +13,7 @@ import {
   SorobanDataBuilder,
   TransactionBuilder
 } from "@stellar/stellar-sdk";
+import axios from "axios";
 
 const fakeWallet = new URL("./fixtures/fake-wallet.mjs", import.meta.url).href;
 registerHooks({
@@ -31,6 +32,7 @@ process.env.NEXT_PUBLIC_STELLAR_RPC_URL = "https://soroban-testnet.stellar.org";
 
 const { wallet } = await import(fakeWallet);
 const { contractsConfig: config } = await import("../src/config/contracts.config.ts");
+const { resetMockPricesCache } = await import("../src/features/vault/api/get-mock-prices.api.ts");
 const amounts = await import("../src/features/invest/lib/amounts.ts");
 const vaultTx = await import("../src/features/invest/lib/vault-tx.ts");
 const { txErrorMessage } = await import("../src/features/invest/lib/tx-errors.ts");
@@ -46,11 +48,52 @@ const investor = Keypair.random();
 const address = investor.publicKey();
 const nav = { total_value: 4_000_000_000n, total_supply: 10_000_000n };
 
+const sampleOracleResponse = {
+  source: "yahoo",
+  fetchedAt: "2026-11-24T20:05:00.000Z",
+  feeds: [
+    {
+      code: "AAPL",
+      feedId: 922,
+      price: "34908000",
+      exponent: -5,
+      quotedAt: "2026-11-24T20:00:01.000Z",
+      stale: false
+    },
+    {
+      code: "NVDA",
+      feedId: 1314,
+      price: "16505000",
+      exponent: -5,
+      quotedAt: "2026-11-24T20:00:01.000Z",
+      stale: false
+    },
+    {
+      code: "TSLA",
+      feedId: 1435,
+      price: "38546000",
+      exponent: -5,
+      quotedAt: "2026-11-24T20:00:00.000Z",
+      stale: false
+    },
+    {
+      code: "SPY",
+      feedId: 1398,
+      price: "72229000",
+      exponent: -5,
+      quotedAt: "2026-11-24T20:00:00.000Z",
+      stale: false
+    }
+  ]
+};
+
 beforeEach(() => {
   wallet.signer = investor;
   wallet.passphrase = config.networkPassphrase;
   wallet.calls = [];
   wallet.override = null;
+  resetMockPricesCache();
+  mock.method(axios.Axios.prototype, "request", async () => ({ data: sampleOracleResponse }));
 });
 afterEach(() => mock.restoreAll());
 
@@ -125,8 +168,8 @@ test("fees between 2 and 10 XLM are signed only with an explicit fee limit", asy
   assert.equal(chain.sent[0].fee, "34224993");
 });
 
-test("deposit/redeem arguments encode address, i128 amounts and a fresh mock payload", () => {
-  const args = vaultTx.depositArgs(address, 20_000_000n, 19_900_000n);
+test("deposit/redeem arguments encode address, i128 amounts and live backend oracle prices", async () => {
+  const args = await vaultTx.depositArgs(address, 20_000_000n, 19_900_000n);
   assert.equal(args.length, 4);
   assert.equal(scValToNative(args[0]), address);
   assert.equal(scValToNative(args[1]), 20_000_000n);
@@ -136,8 +179,11 @@ test("deposit/redeem arguments encode address, i128 amounts and a fresh mock pay
   const view = new DataView(payload.buffer, payload.byteOffset);
   const ts = view.getBigUint64(75, true);
   assert.ok(Math.abs(Number(ts / 1000n) - Date.now()) < 10_000);
+  // First feed (AAPL) carries the backend Yahoo quote ($349.08 at exponent -5).
+  assert.equal(view.getUint32(85, true), 922);
+  assert.equal(view.getBigInt64(91, true), 34_908_000n);
   const big = (1n << 100n) + 3n;
-  assert.equal(scValToNative(vaultTx.redeemArgs(address, big, 0n)[1]), big);
+  assert.equal(scValToNative((await vaultTx.redeemArgs(address, big, 0n))[1]), big);
   assert.deepEqual(vaultTx.redeemInKindArgs(address, 7n).map(scValToNative), [address, 7n]);
 });
 
@@ -237,6 +283,7 @@ function stubChain({ fee = 50_000, restore = false, send = "PENDING", poll = "SU
   const order = [];
   let sequence = 100n;
   const retval = nativeToScVal(49_875n, { type: "i128" });
+  mock.method(axios.Axios.prototype, "request", async () => ({ data: sampleOracleResponse }));
   mock.method(rpc.Server.prototype, "getNetwork", async () => ({
     passphrase: config.networkPassphrase
   }));
@@ -385,7 +432,11 @@ test("archived state is restored by a separately signed transaction first", asyn
 
 test("quotes are unsigned simulations that surface restore requirements and fees", async () => {
   const chain = stubChain({ restore: true });
-  const quote = await quoteVaultCall(address, "deposit", vaultTx.depositArgs(address, 1n, 0n));
+  const quote = await quoteVaultCall(
+    address,
+    "deposit",
+    await vaultTx.depositArgs(address, 1n, 0n)
+  );
   assert.equal(quote.value, 49_875n);
   assert.equal(quote.restoreRequired, true);
   assert.equal(quote.estimatedFee, 100n + 40_000n + 1_000n);

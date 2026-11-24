@@ -3,11 +3,13 @@ import {
   nativeToScVal,
   Networks,
   rpc,
+  scValToNative,
   SorobanDataBuilder,
   Transaction,
   xdr,
 } from '@stellar/stellar-sdk';
 
+import { MarketPriceService } from '@/libs/market-price/market-price.service';
 import { currentTimestampUs } from '@/libs/soroban/testnet-safety';
 
 import { KeeperChain, matchesRecord } from './keeper-chain';
@@ -250,5 +252,84 @@ describe('SDK keeper source-account signing', () => {
     await expect(s.chain.verify()).rejects.toThrow('Vault config');
     hashes[m.contracts.mockSodax] = 'f'.repeat(64);
     await expect(s.chain.verify()).rejects.toThrow('WASM');
+  });
+
+  it('encodes MarketPriceService quotes with fresh ledger timestamps and records priceSource', async () => {
+    const f = fixture();
+    const quotes = {
+      AAPL: 34_908_000n,
+      NVDA: 16_505_000n,
+      TSLA: 38_546_000n,
+      SPY: 72_229_000n,
+    };
+    const marketPrice = new MarketPriceService({
+      feeds: f.manifest.feeds,
+      provider: {
+        source: 'yahoo',
+        fetchQuotes: async (feeds) =>
+          feeds.map((feed) => ({
+            code: feed.code,
+            feedId: feed.feedId,
+            price: quotes[feed.code as keyof typeof quotes],
+            exponent: -5,
+            quotedAt: '2026-11-20T20:00:00.000Z',
+          })),
+      },
+    });
+    const chain = new KeeperChain(f.config, marketPrice);
+    const closeSec = Math.floor(Date.now() / 1000);
+    jest.spyOn(chain.server, 'getLatestLedger').mockResolvedValue({
+      sequence: 110,
+      closeTime: String(closeSec),
+    } as any);
+
+    const scval = await chain.prices();
+    expect(chain.priceSource).toBe('yahoo');
+    const bytes = Buffer.from(scValToNative(scval) as Uint8Array);
+    // Envelope is 71 bytes; payload header is 14 bytes; each feed is 27 bytes.
+    const payload = bytes.subarray(71);
+    expect(payload.readBigUInt64LE(4)).toBe(BigInt(closeSec) * 1_000_000n);
+    expect(payload[13]).toBe(4);
+    const decoded = Array.from({ length: 4 }, (_, i) => {
+      const offset = 14 + i * 27;
+      return {
+        feedId: payload.readUInt32LE(offset),
+        price: payload.readBigInt64LE(offset + 6),
+        exponent: payload.readInt16LE(offset + 15),
+        timestampUs: payload.readBigUInt64LE(offset + 19),
+      };
+    });
+    expect(decoded.map((d) => [d.feedId, d.price, d.exponent])).toEqual([
+      [922, 34_908_000n, -5],
+      [1314, 16_505_000n, -5],
+      [1435, 38_546_000n, -5],
+      [1398, 72_229_000n, -5],
+    ]);
+    expect(
+      decoded.every((d) => d.timestampUs === BigInt(closeSec) * 1_000_000n),
+    ).toBe(true);
+
+    jest
+      .spyOn(chain, 'verify')
+      .mockResolvedValue({ reserveBps: 1000, slippageBps: 100 });
+    jest.spyOn(chain, 'read').mockResolvedValue({
+      usdc_balance: 1_000_000n,
+      total_value: 1_000_000n,
+      total_supply: 1_000_000n,
+      holdings: f.manifest.feeds.map((feed) => ({
+        token: feed.token,
+        balance: 0n,
+        price: quotes[feed.code as keyof typeof quotes],
+        exponent: -5,
+        value: 0n,
+      })),
+    });
+    const basket = await chain.snapshot();
+    expect(basket.holdings.map((h) => [h.price, h.exponent])).toEqual([
+      [34_908_000n, -5],
+      [16_505_000n, -5],
+      [38_546_000n, -5],
+      [72_229_000n, -5],
+    ]);
   });
 });

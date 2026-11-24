@@ -5,6 +5,10 @@ import { Job, Queue } from 'bullmq';
 import { DataSource } from 'typeorm';
 
 import type { AllConfigType } from '@/config/config.type';
+import {
+  createMarketPriceService,
+  type MarketPriceConfig,
+} from '@/libs/market-price/market-price.config';
 
 import { KeeperChain } from './keeper-chain';
 import { keeperTick } from './keeper-engine';
@@ -15,6 +19,7 @@ import type { KeeperConfig } from './keeper.config';
 export class KeeperWorker extends WorkerHost implements OnModuleInit {
   private readonly logger = new Logger(KeeperWorker.name);
   private readonly settings: KeeperConfig;
+  private readonly marketPriceConfig: MarketPriceConfig;
   private readonly chain: KeeperChain;
   constructor(
     config: ConfigService<AllConfigType>,
@@ -23,7 +28,12 @@ export class KeeperWorker extends WorkerHost implements OnModuleInit {
   ) {
     super();
     this.settings = config.getOrThrow('keeper', { infer: true });
-    this.chain = new KeeperChain(this.settings);
+    this.marketPriceConfig = config.getOrThrow('marketPrice', { infer: true });
+    const marketPrice = createMarketPriceService(this.marketPriceConfig, {
+      feeds: this.settings.manifest?.feeds,
+      onError: (message) => this.logger.warn(message),
+    });
+    this.chain = new KeeperChain(this.settings, marketPrice);
   }
   async onModuleInit(): Promise<void> {
     if (!this.settings.enabled) return;
@@ -41,7 +51,7 @@ export class KeeperWorker extends WorkerHost implements OnModuleInit {
         },
       );
       this.logger.log(
-        'TESTNET MOCK keeper enabled; fixed $100 prices, not market data.',
+        `TESTNET MOCK keeper enabled; mock oracle prices (${this.marketPriceConfig.source}), not authenticated.`,
       );
     } catch {
       throw new Error(
