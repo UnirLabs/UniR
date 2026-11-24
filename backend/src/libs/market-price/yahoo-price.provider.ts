@@ -9,7 +9,8 @@ import {
 export const DEFAULT_YAHOO_BASE_URL = 'https://query1.finance.yahoo.com';
 export const DEFAULT_YAHOO_TIMEOUT_MS = 5_000;
 
-const YAHOO_USER_AGENT = 'Mozilla/5.0 (compatible; UniR-Testnet-Oracle/1.0)';
+export const YAHOO_USER_AGENT =
+  'Mozilla/5.0 (compatible; UniR-Testnet-Oracle/1.0)';
 
 export type YahooPriceProviderOptions = {
   timeoutMs?: number;
