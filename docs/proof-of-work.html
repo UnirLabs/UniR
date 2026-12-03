@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>UniR — Proof of Work · 26 Oct–24 Nov 2026</title>
+<style>
+*{box-sizing:border-box}body{max-width:58rem;padding:clamp(1rem,4vw,3rem);margin:auto;font:16px/1.5 system-ui,sans-serif;color:#203343}header{border-bottom:3px solid #185f65;padding-bottom:1em}h1,h2,h3{color:#193957}header h1{margin:.1em 0}h2{margin:1.65em 0 .5em;font-size:1.4rem}h3{font-size:1.05rem;margin:0}small,.tag{font-size:.78rem;color:#19615b;font-weight:700;letter-spacing:.03em}.tag{text-transform:uppercase}small{margin-left:.5em}p{margin:.6em 0}a{color:#075a7e;text-underline-offset:.14em}a:hover,a:focus{color:#123a54}ul{padding-left:1.4em;margin:.5em 0}li+li{margin-top:.3em}.report,.facts{width:100%;border-collapse:collapse}.report td,.facts td,.facts th{border:1px solid #c9d3e3;padding:.85em;text-align:left}.facts th{width:32%;background:#eef2f7}.report td{vertical-align:top}.report tr:nth-child(even) td{background:#f5f8fa}.report th{background:#1b2a4a;color:white;text-align:left;padding:.5em .85em}.report img{display:block;width:min(100%,460pt);height:auto;border:1px solid #b7c9d1}figure{margin:1em 0 .4em}figcaption{font-size:.85rem;color:#425766}.archive{margin-top:2em;overflow-x:auto}aside{background:#eef5f4;padding:.8em 1em;border-left:3px solid #256b68}@media print{body{padding:0}figure{break-inside:avoid}h2,h3{break-after:avoid}.archive{overflow:visible}}
+</style></head><body>
+<header><div class="tag">UniR · Stellar Testnet · Instaward</div><h1>Proof of Work</h1><p>26 October – 24 November 2026</p></header>
+<main><h2>1. Project &amp; Team Information</h2><table class="facts"><tbody><tr><th scope="row">Project Name</th><td>UniR · <a href="https://unir-stellar.vercel.app/">Open the Testnet demo</a></td></tr><tr><th scope="row">Team Email</th><td>duyn.38817@gmail.com</td></tr><tr><th scope="row">Project Github</th><td></td></tr><tr><th scope="row">SOW Link</th><td></td></tr><tr><th scope="row">Start Date</th><td>2026-10-26</td></tr><tr><th scope="row">End Date</th><td>2026-11-24</td></tr></tbody></table>
+<h2>2. Deliverables Completed</h2><table class="report"><thead><tr><th>Statement of Work · four deliverables</th></tr></thead><tbody><tr><td><h3>D1 · Soroban vault &amp; Mock Pyth oracle <small>Completed</small></h3><ul><li>The vault takes test USDC and issues uIDX shares in the same transaction, priced from assets held by the vault before the deposit.</li><li>Mock Pyth supplies prices for AAPL, NVDA, TSLA and SPY. Investors can burn shares for available USDC or a proportional slice of the basket.</li><li>Week 1 verified NAV-based issuance, both redemption paths and seven rejected simulations. The contract suite passed 68 native tests and 72 tests with compiled WASM.</li></ul></td></tr>
+<tr><td><h3>D2 · Mock SODAX adapter &amp; Keeper <small>Completed</small></h3><ul><li>An in-place vault upgrade added a contract-authorized swap adapter and Mock SODAX asset manager.</li><li>The Keeper observes vault events, signs the basket trades and exposes their status through a read-only API. The investor does not sign individual stock swaps.</li><li>Week 2 verified 16 buys after four deposits and four sells to refill the cash reserve (499 assertions). The backend suite passed 422 tests at handover.</li></ul></td></tr>
+<tr><td><h3>D3 · Next.js investor application <small>Completed</small></h3><ul><li>The wallet integration supports Freighter through Stellar Wallets Kit. The recorded week-3 UI run used Varial.</li><li>The vault view shows NAV per share, basket allocations, and deposit and redemption quotes before signing.</li><li>The app tracks Keeper fills after a deposit. A portfolio view and mobile layout are available on the hosted Testnet demo.</li></ul></td></tr>
+<tr><td><h3>D4 · Testnet deployment, smoke test &amp; handover <small>Completed</small></h3><ul><li>IndexVault, Mock Pyth and Mock SODAX were deployed on Stellar Testnet.</li><li>The final end-to-end run passed 250 distinct checks across deposit, mint, Keeper buys, both forms of redemption and reserve-refill sells.</li><li>The handover covered the architecture, operator runbook and deployment manifest. The transaction receipts are linked below. The walkthrough is supplied as screenshots in place of a Loom recording.</li></ul></td></tr></tbody></table>
+<h2>3. Evidence Collected</h2><p>Start with the image under each deliverable. Select an image to view it at full size, or open a Stellar Expert link to check the transaction on the ledger. All assets shown are Testnet assets.</p><table class="report"><thead><tr><th>Evidence by deliverable</th></tr></thead><tbody><tr><td><h3>Evidence 1 · NAV-priced issuance</h3><p>A second week-1 deposit of 1 USDC returned 0.5 uIDX: shares were priced at the vault’s NAV rather than minted one-for-one.</p><figure><a href="https://files.catbox.moe/x1f3qy.png"><img src="https://files.catbox.moe/x1f3qy.png" alt="Successful deposit and share return on Stellar Expert"></a><figcaption>Successful deposit and share return on Stellar Expert · <a href="https://files.catbox.moe/x1f3qy.png">Full-size image</a></figcaption></figure><ul><li><a href="https://stellar.expert/explorer/testnet/tx/65699aee3f004d15f31a17b29686acec507d736d02b6ad45f0f1ae9e2c939437">Inspect the deposit receipt</a> · <a href="https://stellar.expert/explorer/testnet/contract/CDFBRYZCIFR6AHKKOACI6VWMULCBPEIMC6UAK6KJMQSV5N7AP5VEVXIW">Vault &amp; SEP-41 share contract</a> (<a href="https://files.catbox.moe/ifq184.png">image</a>) · <a href="https://stellar.expert/explorer/testnet/contract/CAHNIYOFQT7XM6IJTFJ4S5USMOWZNZW2C6G7PT4B7BPXGF7OJ6EAUR6P">Mock Pyth contract</a> (<a href="https://files.catbox.moe/1za8hg.png">image</a>)</li><li><a href="https://files.catbox.moe/spk2fm.png">Native and WASM test results</a></li></ul></td></tr>
+<tr><td><h3>Evidence 2 · The Keeper signs the trades</h3><p>In the final run the Keeper, not the depositing investor, signed the SPY purchase. Compare the signer on the swap receipt with the deposit receipt under Evidence 4.</p><figure><a href="https://files.catbox.moe/eqr4ir.png"><img src="https://files.catbox.moe/eqr4ir.png" alt="Keeper-signed SPY purchase, ledger 5850739"></a><figcaption>Keeper-signed SPY purchase, ledger 5850739 · <a href="https://files.catbox.moe/eqr4ir.png">Full-size image</a></figcaption></figure><ul><li><a href="https://stellar.expert/explorer/testnet/tx/ee47f0b5476bb920aea9e65d0726e2fb370a3fdd6366fcbaf4fcc443acb145fc">Inspect the swap</a> · <a href="https://stellar.expert/explorer/testnet/account/GDUP7CGETI5P6DHWHCYFJBA7RE57B66WTX3XFWM6XDLXBN3CZNVK2AFZ">Keeper account history</a> (<a href="https://files.catbox.moe/foe57w.png">image</a>) · <a href="https://stellar.expert/explorer/testnet/contract/CA57ZHJABUDXMJHZOHLTP5E4HJM4ZXRORWYNHJWP5AEMJYEWHDQLKL5J">Mock SODAX contract</a> (<a href="https://files.catbox.moe/fhlt1r.png">image</a>)</li><li>Keeper API snapshots: <a href="https://files.catbox.moe/k4qhv8.png">readiness</a> · <a href="https://files.catbox.moe/rxy17d.png">latest intent</a>. Readiness is a database check, not a worker heartbeat.</li><li><a href="https://files.catbox.moe/1js4xw.png">Backend rerun: 540 tests in 49 suites</a></li></ul></td></tr>
+<tr><td><h3>Evidence 3 · Investor screenshot walkthrough</h3><p>In the hosted vault, entering 2 USDC produced a quote of 0.0012885 uIDX. The preview also shows the minimum shares after slippage protection. No transaction was signed for these screenshots.</p><figure><a href="https://files.catbox.moe/q8klgt.png"><img src="https://files.catbox.moe/q8klgt.png" alt="Connected wallet: deposit amount, quote and minimum shares"></a><figcaption>Connected wallet: deposit amount, quote and minimum shares · <a href="https://files.catbox.moe/q8klgt.png">Full-size image</a></figcaption></figure><ul><li>Open the <a href="https://unir-stellar.vercel.app/">home page</a>, <a href="https://unir-stellar.vercel.app/vault">vault</a>, <a href="https://unir-stellar.vercel.app/vault?action=deposit">deposit panel</a> or <a href="https://unir-stellar.vercel.app/portfolio">portfolio</a>.</li><li>Walkthrough: <a href="https://files.catbox.moe/ssdmao.png">home</a> → <a href="https://files.catbox.moe/gib30p.png">connected vault and NAV</a> → <a href="https://files.catbox.moe/q8klgt.png">deposit quote</a> → <a href="https://files.catbox.moe/lx9c2t.png">USDC redemption quote</a> → <a href="https://files.catbox.moe/hca562.png">portfolio</a>.</li><li><a href="https://files.catbox.moe/r632sy.png">Mobile trade panel (390 px)</a> · <a href="https://files.catbox.moe/5k7j4z.png">Archived pre-connection view</a> (21 Nov, earlier UI). The other walkthrough images show the hosted build, captured 25 Nov.</li></ul></td></tr>
+<tr><td><h3>Evidence 4 · Settlement and final acceptance</h3><p>On 21 Nov the investor deposited 2 USDC and received 0.0046189 uIDX. After four Keeper buys, a partial burn returned 0.3509881 USDC. Four sells restored the reserve; the investor then redeemed the remaining shares from this run in kind.</p><figure><a href="https://files.catbox.moe/momhzh.png"><img src="https://files.catbox.moe/momhzh.png" alt="Week-4 acceptance report excerpt: SUCCESS, 250 distinct assertions"></a><figcaption>Week-4 acceptance report excerpt: SUCCESS, 250 distinct assertions · <a href="https://files.catbox.moe/momhzh.png">Full-size image</a></figcaption></figure><ul><li><a href="https://stellar.expert/explorer/testnet/tx/a15b78eecf217eec795df779a6b8ebab4665421d77cfd1d602f91ce1cf45b636">Deposit and mint</a> (<a href="https://files.catbox.moe/8pzqya.png">image</a>) · <a href="https://stellar.expert/explorer/testnet/tx/8d46ac2a636ca78b67190725aa366fa5845e55308c0ae35c6f57a59eee843727">USDC redemption</a> (<a href="https://files.catbox.moe/o4cf3g.png">image</a>) · <a href="https://stellar.expert/explorer/testnet/tx/913e1268b9a767652b8c247655f29560f686a2dbd316219a7c1aa8e9f80f3a2e">In-kind redemption</a> (<a href="https://files.catbox.moe/7zvpzd.png">image</a>)</li><li>The hosted quote in Evidence 3 was captured later; it is not a receipt for this run.</li></ul></td></tr>
+<tr><td><h3>Supporting materials · Test results</h3><p>Two screenshots record the 25 Nov verification rerun: <a href="https://files.catbox.moe/spk2fm.png">contract tests</a> and <a href="https://files.catbox.moe/1js4xw.png">backend tests</a>. They show test results, not additional ledger transactions.</p></td></tr></tbody></table>
+<h2>4. Outcome and Feedback</h2><table class="report"><thead><tr><th>Sprint observations</th></tr></thead><tbody><tr><td><h3>General comments and outcomes</h3><p>An investor used one vault to buy and redeem a four-stock Testnet basket without placing four individual trades. The final smoke reconciled each Keeper fill against its on-chain receipt, the change in vault balances and the matching API record. The run ended with 32 confirmed intents in the API and none unresolved.</p><p>The hosted demo and API can now be reviewed without setting up a node. The results establish technical feasibility with mocks; they do not establish mainnet readiness, real equity custody or investor demand.</p></td></tr>
+<tr><td><h3>Blockers, lessons and application to the next SOW</h3><ul><li><strong>Settlement and pricing.</strong> SODAX had no Testnet venue. The acceptance run used inventory-backed mock fills and unsigned, fixed-$100 oracle inputs. Before any real-funds pilot, verify signed prices and settlement against the intended providers.</li><li><strong>Share price at launch.</strong> Reusing an almost empty vault left a NAV near 433 USDC per share during the final smoke. Quotes remained consistent, but a fresh vault with seeded supply would give investors a clearer starting price.</li><li><strong>Activity tracking.</strong> A reserve check saw a redemption before its event was ingested. The sells settled, but looking them up by the redemption hash missed them. The run reconciled by intent ID instead of resending. Next, wait for ingestion to reach the snapshot ledger before attributing refill trades.</li><li><strong>User feedback.</strong> These observations are technical, not testimonials. Schedule tester walkthroughs early in the next sprint and record whether users can distinguish a quote from a completed trade.</li></ul></td></tr></tbody></table></main>
+<div class="archive"><h1 style="margin-top:0pt; margin-bottom:0pt; line-height:150%; font-size:16pt; background-color:#ffffff">
+				<a name="_heading_h.eh3cakgz4i8s"></a><span style="color:#073763">Assessment &amp; Next Steps</span>
+			</h1>
+			<h1 style="margin-top:0pt; margin-bottom:0pt; line-height:150%; font-size:10.5pt; background-color:#ffffff">
+				<span style="font-weight:normal; color:#1d1f25">Evaluate your work and suggest future actions.</span>
+			</h1>
+			<h1 style="margin-top:0pt; margin-bottom:0pt; line-height:normal; font-size:10.5pt; background-color:#ffffff">
+				<a name="_heading_h.r1zq6ssx9xc1"></a><span style="font-weight:normal; color:#1d1f25">Completion Self-Assessment</span>
+			</h1>
+			<p style="margin-top:0pt; margin-bottom:3.5pt; line-height:110%; font-size:12pt">
+				<span style="color:#888888">☐</span><span style="line-height:110%; font-size:11pt; color:#2e8b57">&#xa0; </span><span style="line-height:110%; font-size:10.5pt; color:#222222">Fully completed</span>
+			</p>
+			<p style="margin-top:0pt; margin-bottom:3.5pt; line-height:110%; font-size:10.5pt">
+				<span style="color:#888888">☐</span><span style="color:#2e8b57">&#xa0; </span><span style="color:#222222">Mostly completed</span>
+			</p>
+			<p style="margin-top:0pt; margin-bottom:3.5pt; line-height:110%; font-size:10.5pt">
+				<span style="color:#888888">☐</span><span style="color:#2e8b57">&#xa0; </span><span style="color:#222222">Partially completed</span>
+			</p>
+			<p style="margin-top:0pt; margin-bottom:3.5pt; line-height:110%; font-size:10.5pt">
+				<span style="color:#888888">☐</span><span style="color:#888888">&#xa0; </span><span style="color:#222222">Not completed</span>
+			</p>
+			<p style="margin-top:14pt; margin-bottom:8pt; line-height:normal">
+				&#xa0;
+			</p>
+			<h1 style="margin-top:14pt; margin-bottom:8pt; line-height:normal; font-size:16pt">
+				<a name="_heading_h.pdptg19rnwzx"></a><span style="color:#1e3a5f">5. T</span><span style="font-size:15pt; color:#1b2a4a">arget Customer Profile</span>
+			</h1>
+			<p style="margin-top:0pt; margin-bottom:0pt; line-height:115%; font-size:10.5pt">
+				<strong>5.1 Customer Discovery Activities </strong>
+			</p>
+			<p style="margin-top:0pt; margin-bottom:5pt; line-height:110%; font-size:10.5pt">
+				Describe detail target user that your project solving, must be specific about the type of users
+			</p>
+			<p style="margin-top:0pt; margin-bottom:5pt; line-height:110%; font-size:10.5pt">
+				&#xa0;
+			</p>
+			<table cellspacing="0" cellpadding="0" style="width:486.75pt; border:0.75pt solid #c9d3e3; border-collapse:collapse">
+				<thead>
+					<tr>
+						<td style="border-bottom:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#1b2a4a">
+							<p style="margin-top:0pt; margin-bottom:1pt; text-align:center; line-height:104%; font-size:10.5pt">
+								<span style="color:#ffffff">Customer Discovery Activities </span>
+							</p>
+						</td>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td style="border-top:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#ffffff">
+							<p style="margin-top:0pt; margin-bottom:0pt; line-height:115%; font-size:10.5pt">
+								<strong><span style="color:#1b2a4a">Customer Discovery Activities</span></strong>
+							</p>
+							<p style="margin-top:0pt; margin-bottom:0pt; line-height:115%; font-size:10.5pt">
+								<em>Describe how your team shape type of users using your project, include the research, evidence (interviews, survey, etc)</em>
+							</p>
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:10.5pt">
+								<br ><em>&#xa0;</em>
+							</p>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			<p style="margin-top:0pt; margin-bottom:0pt">
+				<strong><span style="line-height:115%; font-size:10.5pt; ">5.2 </span></strong><strong>Key Learnings &amp; Evidence </strong>
+			</p>
+			<p style="margin-top:0pt; margin-bottom:0pt; line-height:115%; font-size:10.5pt">
+				<strong>5.2.1 Validated / Invalidated Assumptions </strong>
+			</p>
+			<p style="margin-top:0pt; margin-bottom:0pt; line-height:115%; font-size:10.5pt">
+				<strong>Note: </strong>Summarize what has been confirmed or disproven through the discovery activities above.
+			</p>
+			<p style="margin-top:0pt; margin-bottom:0pt; line-height:115%; font-size:10.5pt">
+				<strong>&#xa0;</strong>
+			</p>
+			<p style="margin-top:0pt; margin-bottom:0pt; line-height:115%; font-size:10.5pt">
+				<strong>&#xa0;</strong>
+			</p>
+			<p style="margin-top:0pt; margin-bottom:0pt; line-height:115%; font-size:10.5pt">
+				<strong>5.2.2 Supporting Evidence</strong>
+			</p>
+			<p style="margin-top:0pt; margin-bottom:0pt; line-height:115%; font-size:10.5pt">
+				Evidence should be clear, verifiable, and reviewable by the Ambassador Chapter Lead with minimal technical expertise.
+			</p>
+			<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:10.5pt">
+				Evidence link to Key Learnings &amp; Evidence in your SOW
+			</p>
+			<p style="margin-top:0pt; margin-bottom:5pt; line-height:110%; font-size:12.5pt">
+				<strong><span style="color:#0b5394">&#xa0;</span></strong>
+			</p>
+			<table cellspacing="0" cellpadding="0" style="width:505.5pt; border:0.75pt solid #c9d3e3; border-collapse:collapse">
+				<thead>
+					<tr>
+						<td style="border-right:0.75pt solid #c9d3e3; border-bottom:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#1b2a4a">
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:10.5pt">
+								<strong><span style="color:#ffffff">Evidence Type</span></strong>
+							</p>
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:10.5pt">
+								<strong><span style="color:#ffffff">&#xa0;</span></strong>
+							</p>
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:10.5pt">
+								<strong><span style="color:#ffffff">&#xa0;</span></strong>
+							</p>
+						</td>
+						<td style="border-right:0.75pt solid #c9d3e3; border-left:0.75pt solid #c9d3e3; border-bottom:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#1b2a4a">
+							<p style="margin-top:0pt; margin-bottom:0pt; line-height:115%; font-size:10.5pt">
+								<strong><span style="color:#ffffff">Description</span></strong>
+							</p>
+						</td>
+						<td style="border-left:0.75pt solid #c9d3e3; border-bottom:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#1b2a4a">
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:10.5pt">
+								<strong><span style="color:#ffffff">Link/Reference</span></strong>
+							</p>
+						</td>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td style="border-top:0.75pt solid #c9d3e3; border-right:0.75pt solid #c9d3e3; border-bottom:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#ffffff">
+							<p style="margin-top:0pt; margin-bottom:0pt; line-height:115%; font-size:10.5pt">
+								<strong><span style="color:#1b2a4a">Loom recording of a product demo</span></strong>
+							</p>
+						</td>
+						<td style="border:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#ffffff">
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:11.5pt">
+								&#xa0;
+							</p>
+						</td>
+						<td style="border-top:0.75pt solid #c9d3e3; border-left:0.75pt solid #c9d3e3; border-bottom:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#ffffff">
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:11.5pt">
+								&#xa0;
+							</p>
+						</td>
+					</tr>
+					<tr>
+						<td style="border-top:0.75pt solid #c9d3e3; border-right:0.75pt solid #c9d3e3; border-bottom:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#f2f5fa">
+							<p style="margin-top:0pt; margin-bottom:0pt; line-height:115%; font-size:10.5pt">
+								<strong><span style="color:#1b2a4a">Prove user usages and feedback enhance</span></strong>
+							</p>
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:9.5pt">
+								<em>- Data records show that user actively use your product (database of transactions, volume, etc.), besides must have the form for user to feedback about product</em>
+							</p>
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:9.5pt">
+								<em>- Real life usage (link video demo, etc)</em>
+							</p>
+						</td>
+						<td style="border:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#f2f5fa">
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:11.5pt">
+								&#xa0;
+							</p>
+						</td>
+						<td style="border-top:0.75pt solid #c9d3e3; border-left:0.75pt solid #c9d3e3; border-bottom:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#f2f5fa">
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:11.5pt">
+								&#xa0;
+							</p>
+						</td>
+					</tr>
+					<tr>
+						<td style="border-top:0.75pt solid #c9d3e3; border-right:0.75pt solid #c9d3e3; border-bottom:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#ffffff">
+							<p style="margin-top:0pt; margin-bottom:0pt; line-height:115%; font-size:10.5pt">
+								<strong><span style="color:#1b2a4a">Google Analytics or website traffic report </span></strong>
+							</p>
+						</td>
+						<td style="border:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#ffffff">
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:11.5pt">
+								&#xa0;
+							</p>
+						</td>
+						<td style="border-top:0.75pt solid #c9d3e3; border-left:0.75pt solid #c9d3e3; border-bottom:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#ffffff">
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:11.5pt">
+								&#xa0;
+							</p>
+						</td>
+					</tr>
+					<tr>
+						<td style="border-top:0.75pt solid #c9d3e3; border-right:0.75pt solid #c9d3e3; border-bottom:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#f2f5fa">
+							<p style="margin-top:0pt; margin-bottom:0pt; line-height:115%; font-size:10.5pt">
+								<strong><span style="color:#1b2a4a">Customer experience optimization plan</span></strong>
+							</p>
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:9.5pt">
+								<em>- You can list down evidence based on user experience that you have improved. Such as: </em>
+							</p>
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:9.5pt">
+								<em>1st week: cut off user fee 20%</em><br ><em>2nd week: speed up trx 1s</em>
+							</p>
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:9.5pt">
+								<em>3rd week: beta test users</em>
+							</p>
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:9.5pt">
+								<em>etc.</em>
+							</p>
+						</td>
+						<td style="border:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#f2f5fa">
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:9.5pt">
+								<em>&#xa0;</em>
+							</p>
+						</td>
+						<td style="border-top:0.75pt solid #c9d3e3; border-left:0.75pt solid #c9d3e3; border-bottom:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#f2f5fa">
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:11.5pt">
+								&#xa0;
+							</p>
+						</td>
+					</tr>
+					<tr>
+						<td style="border-top:0.75pt solid #c9d3e3; border-right:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#f2f5fa">
+							<p style="margin-top:0pt; margin-bottom:0pt; line-height:115%; font-size:10.5pt">
+								<strong><span style="color:#1b2a4a">Other</span></strong>
+							</p>
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:9.5pt">
+								<em>Other metrics related to develop your user base</em>
+							</p>
+						</td>
+						<td style="border-top:0.75pt solid #c9d3e3; border-right:0.75pt solid #c9d3e3; border-left:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#f2f5fa">
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:9.5pt">
+								<em>&#xa0;</em>
+							</p>
+						</td>
+						<td style="border-top:0.75pt solid #c9d3e3; border-left:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#f2f5fa">
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:11.5pt">
+								&#xa0;
+							</p>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			<p style="margin-top:0pt; margin-bottom:0pt">
+				&#xa0;
+			</p>
+			<p style="margin-top:0pt; margin-bottom:0pt">
+				<strong><span style="line-height:115%; font-size:10.5pt; ">Detailed plan breakdown for this instaward</span></strong><strong> </strong>
+			</p>
+			<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:9.5pt">
+				<em>Evidence link to customer development plans break down in your SOW</em>
+			</p>
+			<table cellspacing="0" cellpadding="0" style="width:505.5pt; border:0.75pt solid #c9d3e3; border-collapse:collapse">
+				<thead>
+					<tr>
+						<td style="border-right:0.75pt solid #c9d3e3; border-bottom:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#1b2a4a">
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:10.5pt">
+								<strong><span style="color:#ffffff">Timeline</span></strong>
+							</p>
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:10.5pt">
+								<strong><span style="color:#ffffff">&#xa0;</span></strong>
+							</p>
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:10.5pt">
+								<strong><span style="color:#ffffff">&#xa0;</span></strong>
+							</p>
+						</td>
+						<td style="border-right:0.75pt solid #c9d3e3; border-left:0.75pt solid #c9d3e3; border-bottom:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#1b2a4a">
+							<p style="margin-top:0pt; margin-bottom:0pt; line-height:115%; font-size:10.5pt">
+								<strong><span style="color:#ffffff">Planned Activity </span></strong>
+							</p>
+							<p style="margin-top:0pt; margin-bottom:0pt; line-height:115%; font-size:10.5pt">
+								<strong><span style="color:#ffffff">&#xa0;</span></strong>
+							</p>
+						</td>
+						<td style="border-right:0.75pt solid #c9d3e3; border-left:0.75pt solid #c9d3e3; border-bottom:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#1b2a4a">
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:10.5pt">
+								<strong><span style="color:#ffffff">Expected Outcome </span></strong>
+							</p>
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:10.5pt">
+								<strong><span style="color:#ffffff">&#xa0;</span></strong>
+							</p>
+						</td>
+						<td style="border-left:0.75pt solid #c9d3e3; border-bottom:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#1b2a4a">
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:10.5pt">
+								<strong><span style="color:#ffffff">Link/Reference </span></strong>
+							</p>
+						</td>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td style="border-top:0.75pt solid #c9d3e3; border-right:0.75pt solid #c9d3e3; border-bottom:0.75pt solid #c9d3e3; padding:5pt 4.62pt; vertical-align:top">
+							<p style="margin-top:0pt; margin-bottom:0pt; widows:0; orphans:0; font-size:11pt">
+								<strong><span style="color:#1b2a4a">Week 1-2</span></strong>
+							</p>
+						</td>
+						<td style="border:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#ffffff">
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:11.5pt">
+								&#xa0;
+							</p>
+						</td>
+						<td style="border:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#ffffff">
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:11.5pt">
+								&#xa0;
+							</p>
+						</td>
+						<td style="border-top:0.75pt solid #c9d3e3; border-left:0.75pt solid #c9d3e3; border-bottom:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#ffffff">
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:11.5pt">
+								&#xa0;
+							</p>
+						</td>
+					</tr>
+					<tr>
+						<td style="border-top:0.75pt solid #c9d3e3; border-right:0.75pt solid #c9d3e3; border-bottom:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#f2f5fa">
+							<p style="margin-top:0pt; margin-bottom:0pt; widows:0; orphans:0; font-size:11pt">
+								<strong><span style="color:#1b2a4a">Week 3-4</span></strong>
+							</p>
+						</td>
+						<td style="border:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#f2f5fa">
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:11.5pt">
+								&#xa0;
+							</p>
+						</td>
+						<td style="border:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#f2f5fa">
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:11.5pt">
+								&#xa0;
+							</p>
+						</td>
+						<td style="border-top:0.75pt solid #c9d3e3; border-left:0.75pt solid #c9d3e3; border-bottom:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#f2f5fa">
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:11.5pt">
+								&#xa0;
+							</p>
+						</td>
+					</tr>
+					<tr>
+						<td style="border-top:0.75pt solid #c9d3e3; border-right:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#f2f5fa">
+							<p style="margin-top:0pt; margin-bottom:0pt; widows:0; orphans:0; font-size:11pt">
+								<strong><span style="color:#1b2a4a">Week …</span></strong>
+							</p>
+						</td>
+						<td style="border-top:0.75pt solid #c9d3e3; border-right:0.75pt solid #c9d3e3; border-left:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#f2f5fa">
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:11.5pt">
+								&#xa0;
+							</p>
+						</td>
+						<td style="border-top:0.75pt solid #c9d3e3; border-right:0.75pt solid #c9d3e3; border-left:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#f2f5fa">
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:11.5pt">
+								&#xa0;
+							</p>
+						</td>
+						<td style="border-top:0.75pt solid #c9d3e3; border-left:0.75pt solid #c9d3e3; padding:3pt 4.62pt; vertical-align:top; background-color:#f2f5fa">
+							<p style="margin-top:0pt; margin-bottom:1pt; line-height:104%; font-size:11.5pt">
+								&#xa0;
+							</p>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			<p style="margin-top:0pt; margin-bottom:0pt">
+				&#xa0;
+			</p>
+	</div>
+</body></html>

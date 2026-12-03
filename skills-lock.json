@@ -1,35 +1,42 @@
 {
-  "version": 1,
+  "version": 2,
   "skills": {
+    "agent-desktop": {
+      "source": "vercel-labs/agent-desktop",
+      "commit": "ce2ddf07226346818de2a1c6bae9869cfad142df",
+      "sourceType": "github",
+      "skillPath": "skills/agent-desktop/SKILL.md",
+      "computedHash": "241993fe8465bd04f7ed582387b5f0d7ef1795355907c588ad553a8e98a88386"
+    },
     "assets": {
       "source": "stellar/stellar-dev-skill",
       "sourceType": "github",
       "skillPath": "skills/assets/SKILL.md",
-      "computedHash": "0956b083414f93df2e2b1015c24558b07b3c51511ef39ed4a9c7d047d06afac3"
+      "computedHash": "4919be9963ce6a029e2700665e88c47ac567e407ff9b9329cb262bd0c3a495ce"
     },
     "dapp": {
       "source": "stellar/stellar-dev-skill",
       "sourceType": "github",
       "skillPath": "skills/dapp/SKILL.md",
-      "computedHash": "992c2cbe1eca18e0d98d6cf9ea106c3e0ec1bd0ea37faeef72e20f9675aeb4fe"
+      "computedHash": "dfc5b347a5573a3caaebeb8a4228a8fb662d0468227a6e9470d914078ebf2b90"
     },
     "data": {
       "source": "stellar/stellar-dev-skill",
       "sourceType": "github",
       "skillPath": "skills/data/SKILL.md",
-      "computedHash": "0944f2679f533e6898e0425c9d9922c9f287256634d20c90c4c75bc3c331473a"
+      "computedHash": "c9c791f5e6d448ece0aab0d7a9858d702ee286686a29ebdb9ad4cf81a9742c13"
     },
     "smart-contracts": {
       "source": "stellar/stellar-dev-skill",
       "sourceType": "github",
       "skillPath": "skills/smart-contracts/SKILL.md",
-      "computedHash": "9e9c55951a4f2253ccf94442df24c5d43f6027d19cdf65241df1ae93af954b3b"
+      "computedHash": "7826ac799652e8b8e0752adae73347106aae4636391786ce30946330186f301a"
     },
     "standards": {
       "source": "stellar/stellar-dev-skill",
       "sourceType": "github",
       "skillPath": "skills/standards/SKILL.md",
-      "computedHash": "7b4daebc7ee7be4dd0229b72e165eba60acdc47f361c7bd6f7007ef5d1630876"
+      "computedHash": "aedaa2573b1f990c0d64c6655acb013dfce783ae7a8b9256db77f829133f5837"
     }
   }
 }
