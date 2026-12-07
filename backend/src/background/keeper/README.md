@@ -89,9 +89,9 @@ sides and statuses are numeric enums in `keeper.entity.ts`.
 - A healthy/no-supply/dust basket creates no tick intents. Reserve checks use one
   stable trigger per investor event, not one new identifier per ledger.
 
-The generated migration was applied during live week-2 verification. The actual
+The generated migration was applied during the live SOW 1 (week 2) verification. The actual
 Nest worker confirmed 16 BUY and 4 SELL swaps, with source-signature, envelope,
-on-chain receipt and custody checks. See the [runbook/evidence](../../../../docs/week2-sodax-keeper.md).
+on-chain receipt and custody checks. See the [archived evidence](../../../../docs/sow-1/week2-sodax-keeper.md).
 
 The default prepared fee cap is 1 testnet XLM per call. For keeper swaps only,
 `KEEPER_TESTNET_MAX_SWAP_FEE_STROOPS` accepts a positive integer up to
@@ -104,7 +104,7 @@ worker. Disabled-worker startup and mocked-RPC/DB tests spend nothing.
 
 ## Known limitation: reserve-check attribution
 
-A reserve check reads a **live** chain snapshot, while `latestTrigger` reads only events that have already been ingested. If a redeem lands between the last ingested page and the snapshot, the refill SELL legs are planned under `reserve:<previous investor event>` (no `txHash`) instead of under the redeem. Execution is still correct: intent IDs are stable and receipts are verified. However, `GET /v1/keeper/intents?triggerTx=<redeem>` then returns 0 rows, and the investor tracker shows "No swaps needed". This was observed in the week-4 smoke (see [handover](../../../../docs/week4-handover.md#known-limitations)). A future fix should skip the reserve check until ingestion has covered the snapshot ledger.
+A reserve check reads a **live** chain snapshot, while `latestTrigger` reads only events that have already been ingested. If a redeem lands between the last ingested page and the snapshot, the refill SELL legs are planned under `reserve:<previous investor event>` (no `txHash`) instead of under the redeem. Execution is still correct: intent IDs are stable and receipts are verified. However, `GET /v1/keeper/intents?triggerTx=<redeem>` then returns 0 rows, and the investor tracker shows "No swaps needed". This was observed in the SOW 1 final smoke (see [handover](../../../../docs/sow-1/README.md#known-limitations)). A future fix should skip the reserve check until ingestion has covered the snapshot ledger.
 
 ## Operator backfill: RPC retention gap
 

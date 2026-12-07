@@ -1,4 +1,4 @@
-# Public keeper read API (step 8)
+# Public keeper read API
 
 All routes are read-only and public under the existing URI versioning scheme:
 
@@ -13,7 +13,7 @@ A reverse proxy may add an external `/api` prefix; the HTTP tests also exercise 
 `PageOptionsDto`, `paginate` helper and `OffsetPaginatedDto` (`data` + `pagination`).
 Ordering is stable by creation time then intent ID. `depositTx` joins the intent's
 trigger to a **DEPOSIT** event, not to the swap's transaction hash. `triggerTx`
-(week 3) joins the trigger event of **any** type — DEPOSIT, REDEEM or
+joins the trigger event of **any** type — DEPOSIT, REDEEM or
 REDEEM_IN_KIND — so the investor app can track BUY legs after a deposit and SELL
 legs after a redeem with the investor's own transaction hash. Filters are
 combined (AND). Uppercase hexadecimal IDs/hashes are accepted and normalized.
@@ -47,7 +47,7 @@ Explicit query projections and response allowlists exclude stored error text,
 event payloads, audit identities and private configuration. No write/retry/admin
 endpoint is provided.
 
-Live week-2 verification found 20 CONFIRMED records (16 BUY, 4 SELL), all four
+Live SOW 1 (week 2) verification found 20 CONFIRMED records (16 BUY, 4 SELL), all four
 deposit filters returned four legs, detail lookup matched, and invalid/unknown
 IDs returned 422/404. The read-model snapshot is published at
-[`contracts/deployments/testnet-week2-keeper-api.json`](../../../../contracts/deployments/testnet-week2-keeper-api.json).
+[`contracts/deployments/sow-1/testnet-week2-keeper-api.json`](../../../../contracts/deployments/sow-1/testnet-week2-keeper-api.json).

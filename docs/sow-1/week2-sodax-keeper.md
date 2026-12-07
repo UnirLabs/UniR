@@ -1,5 +1,7 @@
 # Week 2 — Mock SODAX, durable Keeper and tracking API
 
+> **Archived — SOW 1 (26 Oct–24 Nov 2026), closed 2026-12-03.** Frozen record; only relative links were updated. Package index: [SOW 1 handover](README.md). Current operations: [runbook](../runbook.md).
+
 > **TESTNET MOCK ONLY.** Unsigned Mock Pyth, fixed $100 prices and issuer-controlled stocks are not production feeds/assets. Atomic mock fills are not real SODAX cross-chain settlement. Do not use real funds.
 
 ## Completed live evidence
@@ -15,12 +17,12 @@ Smoke completed **2026-11-04 10:25:29 UTC** with **499 distinct assertions**:
 
 Public artifacts (no private keys or signed envelopes):
 
-- [v2 manifest and 14 upgrade/setup receipts](../contracts/deployments/testnet.json); complete v1 manifest retained in `history`.
-- [Pre-upgrade preservation snapshot](../contracts/deployments/testnet-week2-upgrade-snapshot.json). The upgrade script compares the post-upgrade state to this snapshot before publishing v2.
-- [Smoke: investor receipts, 20 fills, assertions and balance/NAV snapshots](../contracts/deployments/testnet-week2-smoke.json).
-- [API evidence](../contracts/deployments/testnet-week2-keeper-api.json).
-- [Sanitized worker transitions: 20 SUBMITTED → 20 CONFIRMED](../contracts/deployments/testnet-week2-keeper-dispatcher.json).
-- [Unchanged week-1 smoke](../contracts/deployments/testnet-smoke.json).
+- [v2 manifest and 14 upgrade/setup receipts](../../contracts/deployments/testnet.json); complete v1 manifest retained in `history`.
+- [Pre-upgrade preservation snapshot](../../contracts/deployments/sow-1/testnet-week2-upgrade-snapshot.json). The upgrade script compares the post-upgrade state to this snapshot before publishing v2.
+- [Smoke: investor receipts, 20 fills, assertions and balance/NAV snapshots](../../contracts/deployments/sow-1/testnet-week2-smoke.json).
+- [API evidence](../../contracts/deployments/sow-1/testnet-week2-keeper-api.json).
+- [Sanitized worker transitions: 20 SUBMITTED → 20 CONFIRMED](../../contracts/deployments/sow-1/testnet-week2-keeper-dispatcher.json).
+- [Unchanged week-1 smoke](../../contracts/deployments/sow-1/testnet-smoke.json).
 
 ### Addresses and representative Stellar Expert links
 
@@ -74,7 +76,7 @@ Hashes are persisted **before send**. Unknown outcomes are never resent. Retain 
 
 During verification, the first deposit's four fills were already confirmed when an outdated event-success-field check timed out. A second check needed fresh per-simulation prices; protocol 30 also returns `sorobanCredentialsAddressV2`. The verifier was corrected and the confirmed journal reconciled; **no deposit was resent**. Regression tests cover missing success flags, legacy/V2 auth and conservative resume gates. The final SUCCESS report retains the original deposit hashes and initial snapshots.
 
-Keeper architecture/recovery: [worker guide](../backend/src/background/keeper/README.md). API semantics: [read API](../backend/src/api/keeper/README.md). Script safeguards: [contract scripts](../backend/src/scripts/contracts/README.md).
+Keeper architecture/recovery: [worker guide](../../backend/src/background/keeper/README.md). API semantics: [read API](../../backend/src/api/keeper/README.md). Script safeguards: [contract scripts](../../backend/src/scripts/contracts/README.md).
 
 ## Offline verification
 

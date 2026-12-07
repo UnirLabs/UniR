@@ -1,9 +1,9 @@
 # UniR backend
 
-NestJS API and background keeper for the [30-day Stellar Testnet MVP](../docs/sow_unir.docx.md). **Testnet only; no real funds.** Mock Pyth and Mock SODAX are test fixtures, not production price feeds or liquidity.
+NestJS API and background worker for the UniR Stellar Testnet index vault ([architecture](../docs/architecture.md), [runbook](../docs/runbook.md); milestones in [docs](../docs/README.md)). **Testnet only; no real funds.** Mock Pyth and Mock SODAX are test fixtures, not production price feeds or liquidity.
 
-- **API**: SEP-10 wallet authentication, JWT sessions, user/profile and admin CRUD, Stellar account onboarding, health checks, and public **read-only keeper tracking**. It never loads the keeper signer or dispatches swaps.
-- **Worker**: monitors vault events and dispatches basket swap intents through Mock SODAX. Disabled by default; runs separately from the API.
+- **API**: SEP-10 wallet authentication, JWT sessions, user/profile and admin CRUD, Stellar account onboarding, health checks, and public read-only routes: **keeper tracking**, **vault NAV history and activity**, **investor portfolio** and **mock oracle prices**. It never loads the keeper signer or dispatches swaps.
+- **Worker**: monitors vault events and dispatches basket swap intents through Mock SODAX (`KEEPER_MODE=execute`), or only ingests events (`KEEPER_MODE=observe`). Also samples vault NAV/share history (`NAV_HISTORY_ENABLED`). Both are disabled by default; the worker runs separately from the API.
 - **Contract scripts**: standalone deployment, upgrade and smoke-test tools under `src/scripts/contracts/`.
 
 ## Setup and running
@@ -74,8 +74,9 @@ Friendbot supplies testnet XLM, not USDC. Use `StellarService` (`src/libs/stella
 
 - [Public keeper API](src/api/keeper/README.md): `GET /v1/keeper/status`, `/v1/keeper/intents` and intent details. Status describes read-model readiness, not worker liveness.
 - [Worker configuration and recovery](src/background/keeper/README.md): after migrations, configure a matching v2 testnet manifest and a distinct keeper signer, then explicitly enable `KEEPER_ENABLED` and run `pnpm --filter @unir/backend start:bg:dev`. Enabling the worker can submit testnet transactions; it is not needed to serve the API.
-- [Contract scripts and safety rules](src/scripts/contracts/README.md): deployment/upgrade and Week 1 smoke run without a database; Week 2 smoke requires PostgreSQL, Redis and the actual keeper.
-- [Week 2 runbook and evidence](../docs/week2-sodax-keeper.md) and [contract documentation](../contracts/README.md).
+- [Vault read API](src/api/vault/README.md) (`/v1/vault/nav-history`, `/v1/vault/activity`, NAV sampler and `nav:backfill`) and [portfolio read API](src/api/portfolio/README.md) (`/v1/portfolio/:address`).
+- [Contract scripts and safety rules](src/scripts/contracts/README.md): deployment/upgrade and the vault-only smoke run without a database; the Keeper smokes require PostgreSQL, Redis and the actual keeper.
+- [Operator runbook](../docs/runbook.md), [contract documentation](../contracts/README.md) and the archived [SOW 1 evidence](../docs/sow-1/README.md).
 
 Do not auto-resubmit unresolved transactions or delete journals in `backend/.contracts-testnet/`. Repeat deployment requires explicit `--fresh`; follow the script runbook before any live action.
 

@@ -1,5 +1,7 @@
 # Week 3 — Next.js 1-click investor application
 
+> **Archived — SOW 1 (26 Oct–24 Nov 2026), closed 2026-12-03.** Frozen record; only relative links were updated. Package index: [SOW 1 handover](README.md). Current operations: [runbook](../runbook.md).
+
 > **TESTNET MOCK ONLY.** Unsigned Mock Pyth, fixed $100 prices, issuer-controlled stocks and atomic Mock SODAX fills. Do not use real funds.
 
 ## What was built
@@ -12,7 +14,7 @@
 - **Redemption:** USDC redeem with _Max_ and _Max via USDC_ (exact idle-liquidity boundary); `min_usdc` = quote − 0.5%. If the amount exceeds idle USDC, the panel offers an explicit **in-kind** fallback with a payout preview and a one-transaction "add missing stock trustlines" step.
 - **Live NAV:** recomputed every 15 s (unsigned simulation), with the ledger and the time since the last update. The basket table shows actual custody weights against targets (USDC reserve from `execution_config()`, stocks share the remainder).
 - **Keeper tracking:** polls `GET /v1/keeper/intents?triggerTx=<investor tx>` and `/v1/keeper/status` every 5 s until a terminal state. Possible states: indexing, _no swaps needed_, executing (n/m legs), complete, or attention (FAILED/EXPIRED leg). If the backend is down, the tracker degrades to "unavailable", and the investor's transaction is unaffected.
-- **Backend:** new `triggerTx` filter (any trigger type: DEPOSIT, REDEEM, REDEEM_IN_KIND), alongside the unchanged `depositTx`. New operator script `keeper:cursor:advance` for RPC retention gaps (see [Keeper README](../backend/src/background/keeper/README.md#operator-backfill-rpc-retention-gap)).
+- **Backend:** new `triggerTx` filter (any trigger type: DEPOSIT, REDEEM, REDEEM_IN_KIND), alongside the unchanged `depositTx`. New operator script `keeper:cursor:advance` for RPC retention gaps (see [Keeper README](../../backend/src/background/keeper/README.md#operator-backfill-rpc-retention-gap)).
 
 ## Live verification (2026-11-21, Stellar Testnet)
 

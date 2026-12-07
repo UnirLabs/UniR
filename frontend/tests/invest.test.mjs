@@ -221,7 +221,7 @@ test("wallet, network and contract errors map to bounded investor messages", () 
 });
 
 test("keeper schemas accept the committed week-2 API evidence and reject lossy numbers", () => {
-  const evidence = json("../../contracts/deployments/testnet-week2-keeper-api.json");
+  const evidence = json("../../contracts/deployments/sow-1/testnet-week2-keeper-api.json");
   const status = KeeperStatusSchema.parse(evidence.status);
   assert.equal(status.cursor.lastLedger, 5552857n);
   const intent = evidence.status.latestIntent;

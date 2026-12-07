@@ -1,6 +1,6 @@
 # Standalone TESTNET contract scripts
 
-These scripts use the existing Stellar SDK and `@nestjs/config`, not a Nest application. Deployment/upgrade and week-1 smoke need no database or worker. **Week-2 smoke requires PostgreSQL, Redis and the actual Nest Keeper**; it submits only investor transactions. The oracle is an **unsigned mock**; never use these scripts/contracts with real funds or mainnet keys.
+These scripts use the existing Stellar SDK and `@nestjs/config`, not a Nest application. Deployment/upgrade and the vault-only smoke (`contracts:e2e:testnet`) need no database or worker. **The Keeper smokes (`contracts:e2e:week2:testnet`, `contracts:e2e:week4:testnet`) require PostgreSQL, Redis and the actual Nest Keeper**; they submit only investor transactions. The `week2`/`week4` names refer to the SOW 1 weeks in which the scripts were written. The oracle is an **unsigned mock**; never use these scripts/contracts with real funds or mainnet keys.
 
 ## Run from repository root, after deployment approval
 
@@ -25,9 +25,9 @@ Deployment reads the **already-built** `contracts/target/wasm32v1-none/release/{
 - A default deploy preserves an existing manifest. To resume an interrupted `--fresh` deployment while the old manifest remains, pass `--fresh` again. Previous manifests and completed deployment journals are archived locally when replaced.
 - A lock serializes the scripts. If killed, confirm no script is running and reconcile all public receipts before manually removing `backend/.contracts-testnet/scripts.lock`.
 - If a receipt remains `NOT_FOUND`, do **not** infer non-execution, especially outside RPC retention. Reconcile its hash/time bounds/account sequence using a reliable source before any operator-directed recovery. No automatic retry/replacement is provided.
-- Week-1 E2E is intentionally single-use per vault, including interrupted runs. It refuses any existing E2E journal, shares, custody balances or virtual-share dust. Inspect/reconcile a stopped run, then explicitly deploy a fresh vault rather than compounding the fixture.
+- The vault-only E2E is intentionally single-use per vault, including interrupted runs. It refuses any existing E2E journal, shares, custody balances or virtual-share dust. Inspect/reconcile a stopped run, then explicitly deploy a fresh vault rather than compounding the fixture.
 
-## Week-2 upgrade and actual-worker smoke
+## In-place upgrade and Keeper smoke
 
 ```sh
 pnpm --filter @unir/backend contracts:upgrade:testnet
@@ -55,9 +55,9 @@ stage, completed and unresolved runs reject; no generic `--resume` is supported.
 RPC protocol 30 omits the old event success flag and uses AddressV2 auth; the
 verifier handles both without relaxing actual SUCCESS/receipt/source checks.
 
-See the [complete runbook and evidence](../../../../docs/week2-sodax-keeper.md).
+The completed SOW 1 run and its evidence are archived in [docs/sow-1/week2-sodax-keeper.md](../../../../docs/sow-1/week2-sodax-keeper.md).
 
-## Week-4 final acceptance smoke
+## Final acceptance smoke
 
 ```sh
 # API + Keeper worker running (KEEPER_ENABLED=true). Fee override only after explicit approval.
@@ -68,7 +68,7 @@ UNIR_SMOKE_API_URL=http://localhost:3002 \
 The script signs only investor transactions; every swap must come from the real worker. It works against the current live vault, even one with an existing supply, and leaves earlier investor positions untouched.
 
 1. **Preflight:** WASM hashes, `execution_config()`, investor trustlines, ≥ 2 USDC, and a Keeper API (`UNIR_SMOKE_API_URL`, HTTPS or `http://localhost`) that is enabled and ready with zero PLANNED/SUBMITTED/FAILED/EXPIRED intents. The Keeper seed is never loaded.
-2. **Deposit:** 2 USDC with `min_shares` set to the exact quote. Wait for 4 BUY fills, each verified the same way as in week 2 (signer, envelope, receipt, custody and AM deltas).
+2. **Deposit:** 2 USDC with `min_shares` set to the exact quote. Wait for 4 BUY fills, each verified the same way as in the Keeper smoke above (signer, envelope, receipt, custody and AM deltas).
 3. **API cross-check:** every fill is looked up by intent ID (`/v1/keeper/intents/<id>`). The trigger attribution, including `triggerTx` row counts, is recorded rather than assumed.
 4. **Negatives:** simulation-only deposit slippage (#11) and redeem above idle cash (#12), with custody unchanged.
 5. **Redeem:** a USDC redeem that drains 90% of idle cash, then 4 SELL fills that restore the reserve.
@@ -80,15 +80,11 @@ Journal and report: `backend/.contracts-testnet/e2e-week4-<vault>.json` and `.re
 - `--resume-confirmed` is allowed only for a STOPPED report whose recorded `deposit` / `redeem-drain-reserve` receipts are all SUCCESS. Each one is re-verified on chain (hash, source, ledger, method, arguments, return value) before anything else happens, the original snapshots are reused, and nothing is resent.
 - In-kind or unresolved receipts are never resumed.
 
-The completed run is published as [`contracts/deployments/testnet-week4-smoke.json`](../../../../contracts/deployments/testnet-week4-smoke.json). Shared read/verification helpers live in `smoke-kit.ts`; week 2 uses them too.
+The completed SOW 1 run is published as [`contracts/deployments/sow-1/testnet-week4-smoke.json`](../../../../contracts/deployments/sow-1/testnet-week4-smoke.json) and described in [docs/sow-1/week4-final-smoke.md](../../../../docs/sow-1/week4-final-smoke.md). Shared read/verification helpers live in `smoke-kit.ts`; the Keeper smoke above uses them too. Publish future reports under `contracts/deployments/sow-<n>/`.
 
-## Historical week-1 assertions and reports
+## Vault-only smoke assertions
 
-E2E deposits 2 USDC, mints 0.005 of each mock stock directly to the vault at $100 (adds $2 NAV), then deposits 1 USDC for fewer shares per USDC. It checks exact balances, custody NAV, NAV/share, minted shares, confirmed receipts and source-account auth. Negative tests are **simulation-only**, assert exact root `VaultError` codes (stale=7, older per-feed=9, slippage=11, insufficient liquidity=12), and compare all balances, supply and vault instance storage before/after. Slippage tests include the >1bp floor-rounding rejection with nonzero computed shares.
-
-It then redeems 0.5 shares for USDC, creates missing stock trustlines, and redeems all remaining shares in kind. Expected payouts are `(usdc_balance + 1) * shares / (supply + 1)` for USDC and `stock_balance * shares / (supply + 1)` for stocks; virtual-share dust is asserted, not swept. Payloads use current ledger/wall microsecond timestamps for each operation (with intentional stale/older fields only in negative cases).
-
-Public incremental reports live at `backend/.contracts-testnet/e2e-<vault>.report.json`, with named balance/NAV snapshots, assertions, rejection classifications, confirmed hashes and Stellar Expert links. A stopped run retains its report and journal. Raw SDK errors/stacks and credentials are never logged.
+`contracts:e2e:testnet` deposits, seeds mock holdings, makes a NAV-priced second deposit, redeems for USDC and then in kind. It asserts exact balances, custody NAV, NAV/share, minted shares, receipts and source-account auth, plus simulation-only negatives with exact `VaultError` codes (stale=7, older per-feed=9, slippage=11, insufficient liquidity=12). Incremental public reports are written to `backend/.contracts-testnet/e2e-<vault>.report.json`; raw SDK errors and credentials are never logged. The full assertion list and the SOW 1 run are archived in [docs/sow-1/week1-vault-oracle.md](../../../../docs/sow-1/week1-vault-oracle.md#historical-week-1-assertions-and-reports).
 
 ## Offline verification
 
