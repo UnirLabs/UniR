@@ -16,9 +16,11 @@ This is the single entry point for reviewing the 30-day Instaward ([SOW](sow.md)
 | [week3-investor-app.md](week3-investor-app.md)                       | Week 3: Next.js investor app, live UI run                                          |
 | [week4-final-smoke.md](week4-final-smoke.md)                         | Week 4: final acceptance smoke procedure                                           |
 | this page                                                            | Week 4 handover and the reviewer entry point                                       |
-| [proof-of-work.html](proof-of-work.html) / `proof-of-work.docx`      | Proof of Work as submitted on 2026-12-03                                           |
+| [proof-of-work.html](proof-of-work.html) / [Word version]            | Proof of Work as submitted on 2026-12-03                                           |
 | [evidence/screenshots/](evidence/screenshots/)                       | UI screenshots from 2026-11-21                                                     |
 | [`contracts/deployments/sow-1/`](../../contracts/deployments/sow-1/) | Smoke, API and dispatcher JSON reports (the live manifest stays at `testnet.json`) |
+
+[Word version]: unir-proof-of-work.docx
 
 ## Summary
 
@@ -118,7 +120,7 @@ Follow the [runbook](../runbook.md): §2 to start the stack, §6 for the offline
 
 Added when SOW 1 was archived. The sections above are unchanged apart from relative links.
 
-- **Proof of Work** was submitted on 2026-12-03: [proof-of-work.html](proof-of-work.html) (also `proof-of-work.docx`).
+- **Proof of Work** was submitted on 2026-12-03: [proof-of-work.html](proof-of-work.html) (also available as a [Word version]).
 - **Hosted Testnet demo.** The "No hosted deployment" limitation above no longer applies: the app runs at [unir-stellar.vercel.app](https://unir-stellar.vercel.app/).
 - **Prices.** After handover, the mock oracle payloads are anchored to delayed Yahoo Finance quotes by default (`MOCK_PRICE_SOURCE=yahoo`). The fixed $100 prices described on this page apply to the SOW 1 runs; `MOCK_PRICE_SOURCE=fixed` restores them for deterministic smokes.
 - **UI.** `/invest` now redirects to `/vault?action=deposit`, and a `/portfolio` page was added. The screenshots above show the SOW 1 layout.
